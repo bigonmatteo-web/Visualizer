@@ -131,9 +131,9 @@
         #lessonVideoWrapper:-webkit-full-screen #fsRightLessonPanel,
         .fake-fullscreen #fsRightLessonPanel {
             display: flex !important;
-            flex: 0 0 17% !important;
-            max-width: 210px !important;
-            min-width: 120px !important;
+            flex: 0 0 24% !important;
+            max-width: 280px !important;
+            min-width: 155px !important;
             height: 100% !important;
         }
         #lessonVideoWrapper:fullscreen #lmExternalBottomBar,
@@ -407,36 +407,109 @@
 
             <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
                 <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
                         <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-slate-200">
-                            Profilo Intervalli Brano in Corso
+                            Profilo Intensità &amp; Intervalli Brano
                         </h3>
+                        <span id="prepCurrentZoneBadge" class="font-mono text-xs font-black px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+                            65% • Z2
+                        </span>
                     </div>
-                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-300">
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-600 border border-slate-400"></span>Sella</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-600"></span>Incremento (Sella)</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span>Ritmo</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-600"></span>Mantieni</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600"></span>Jump x8</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-green-600"></span>Jump x4</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-600"></span>Jump x2</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-600"></span>Running</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-fuchsia-700"></span>Incremento (R)</span>
+                    <div class="flex flex-wrap items-center gap-2.5 text-[11px] font-bold text-slate-300">
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#2563eb]"></span>Z1 50-60%</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#16a34a]"></span>Z2 60-70%</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#eab308]"></span>Z3 70-80%</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#f97316]"></span>Z4 80-90%</span>
+                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-[#dc2626]"></span>Z5 90-100%</span>
                     </div>
                 </div>
 
-                <div class="relative pt-7 pb-6 select-none">
-                    <div id="trackTimelineContainer" onclick="handleTimelineClick(event)"
-                        class="relative w-full h-24 sm:h-28 bg-slate-950 rounded-2xl border-2 border-slate-800 overflow-hidden flex cursor-pointer group"></div>
+                <div class="relative pt-7 pb-4 select-none">
+                    <!-- CURVA MULTI-ZONA STILE ICG SUL BRANO CORRENTE -->
+                    <div id="prepTrackGraphWrapper" onclick="handleTimelineClick(event)"
+                        class="relative w-full h-36 sm:h-44 bg-slate-950 rounded-t-2xl border-x-2 border-t-2 border-slate-800 overflow-hidden cursor-pointer">
+                        <svg id="prepTrackZoneSvg" viewBox="0 0 1000 200" preserveAspectRatio="none" class="w-full h-full block">
+                            <defs>
+                                <clipPath id="prepTrackDoneClip">
+                                    <rect id="prepTrackDoneClipRect" x="0" y="0" width="0" height="200"></rect>
+                                </clipPath>
+                                <clipPath id="prepTrackTodoClip">
+                                    <rect id="prepTrackTodoClipRect" x="0" y="0" width="1000" height="200"></rect>
+                                </clipPath>
+                                <clipPath id="prepTrackCurveClip">
+                                    <polygon id="prepTrackCurvePolygon" points="0,200 1000,200"></polygon>
+                                </clipPath>
+                                <linearGradient id="prepWhiteUnderGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+                                    <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Sfondo scuro grigliato -->
+                            <rect x="0" y="0" width="1000" height="40" fill="#450a0a" opacity="0.35"/>
+                            <rect x="0" y="40" width="1000" height="40" fill="#431407" opacity="0.35"/>
+                            <rect x="0" y="80" width="1000" height="40" fill="#422006" opacity="0.35"/>
+                            <rect x="0" y="120" width="1000" height="40" fill="#052e16" opacity="0.35"/>
+                            <rect x="0" y="160" width="1000" height="40" fill="#172554" opacity="0.35"/>
 
+                            <!-- Fasce 5 zone sotto la curva (Passato = saturo, Futuro = semitrasparente) -->
+                            <g clip-path="url(#prepTrackCurveClip)">
+                                <g clip-path="url(#prepTrackDoneClip)">
+                                    <rect x="0" y="0" width="1000" height="40" fill="#dc2626" opacity="0.95"/>
+                                    <rect x="0" y="40" width="1000" height="40" fill="#f97316" opacity="0.95"/>
+                                    <rect x="0" y="80" width="1000" height="40" fill="#eab308" opacity="0.95"/>
+                                    <rect x="0" y="120" width="1000" height="40" fill="#16a34a" opacity="0.95"/>
+                                    <rect x="0" y="160" width="1000" height="40" fill="#2563eb" opacity="0.95"/>
+                                    <polygon id="prepTrackDoneHighlight" points="0,200 1000,200" fill="url(#prepWhiteUnderGrad)"/>
+                                </g>
+                                <g clip-path="url(#prepTrackTodoClip)">
+                                    <rect x="0" y="0" width="1000" height="40" fill="#dc2626" opacity="0.32"/>
+                                    <rect x="0" y="40" width="1000" height="40" fill="#f97316" opacity="0.32"/>
+                                    <rect x="0" y="80" width="1000" height="40" fill="#eab308" opacity="0.32"/>
+                                    <rect x="0" y="120" width="1000" height="40" fill="#16a34a" opacity="0.32"/>
+                                    <rect x="0" y="160" width="1000" height="40" fill="#2563eb" opacity="0.32"/>
+                                </g>
+                            </g>
+
+                            <!-- Linee guida orizzontali -->
+                            <line x1="0" y1="40" x2="1000" y2="40" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 4"/>
+                            <line x1="0" y1="80" x2="1000" y2="80" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 4"/>
+                            <line x1="0" y1="120" x2="1000" y2="120" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 4"/>
+                            <line x1="0" y1="160" x2="1000" y2="160" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" stroke-dasharray="4 4"/>
+
+                            <!-- Divisori verticali intervalli -->
+                            <g id="prepTrackGridLines"></g>
+
+                            <!-- Profilo bianco superiore + pallini sui vertici -->
+                            <polyline id="prepTrackProfileLine" points="" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+                            <g id="prepTrackPeakDots"></g>
+                        </svg>
+
+                        <!-- Etichette zone a sinistra -->
+                        <div class="absolute left-2 top-1.5 bottom-1.5 flex flex-col justify-between text-[9px] font-mono font-extrabold text-white/75 pointer-events-none">
+                            <span>90%</span>
+                            <span>80%</span>
+                            <span>70%</span>
+                            <span>60%</span>
+                        </div>
+                    </div>
+
+                    <!-- BARRA INTERVALLI TESTUALI SINCRONIZZATA SOTTO LA CURVA -->
+                    <div id="trackTimelineContainer" onclick="handleTimelineClick(event)"
+                        class="relative w-full h-11 sm:h-12 bg-slate-950 rounded-b-2xl border-2 border-slate-800 overflow-hidden flex cursor-pointer group"></div>
+
+                    <!-- PLAYHEAD UNICO SU CURVA + BARRA -->
                     <div id="timelinePlayhead" style="left: 0%;"
-                        class="absolute top-1 bottom-1 w-1 bg-white playhead-glow pointer-events-none z-20 transition-none">
+                        class="absolute top-1 bottom-2 w-0.5 bg-white playhead-glow pointer-events-none z-20 transition-none">
                         <div id="playheadTimeBadge"
                             class="absolute -top-1 -translate-x-1/2 px-2 py-0.5 rounded-md bg-white text-slate-950 font-mono text-xs font-black shadow-lg whitespace-nowrap">
                             00:00
                         </div>
-                        <div class="absolute -bottom-1 -translate-x-1/2 w-3 h-3 bg-white rotate-45"></div>
+                        <div id="prepPlayheadPctTag"
+                            class="absolute top-6 left-2 px-1.5 py-0.5 rounded bg-black/80 border border-white/30 text-white font-mono text-[10px] font-black shadow whitespace-nowrap">
+                            65%
+                        </div>
+                        <div class="absolute -bottom-1 -translate-x-1/2 w-2.5 h-2.5 bg-white rotate-45"></div>
                     </div>
 
                     <div id="timelineTicksContainer" class="relative w-full h-5 mt-1.5 font-mono text-[11px] text-slate-400"></div>
@@ -548,43 +621,91 @@
                             <video id="lessonVideoPlayer" class="w-full h-full object-contain bg-black" muted playsinline loop></video>
                         </div>
 
-                        <!-- PANNELLO DESTRO SCHERMO INTERO: PROFILO ULTRA-SEMPLIFICATO (3 LIVELLI) -->
-                        <div id="fsRightLessonPanel" class="hidden flex-col justify-between bg-slate-950/95 border border-slate-800 rounded-2xl p-2 overflow-hidden select-none">
-                            <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800 shrink-0">
-                                <span class="text-[10px] font-black uppercase tracking-wider text-rose-400 truncate">PROFILO</span>
-                                <span id="fsLessonProgressPct" class="font-mono text-[11px] font-extrabold text-rose-400 shrink-0">0%</span>
+                        <!-- PANNELLO DESTRO SCHERMO INTERO: PROFILO 5 ZONE STILE ICG + MINI-MAPPA -->
+                        <div id="fsRightLessonPanel" class="hidden flex-col justify-between bg-slate-950/95 border border-slate-700/80 rounded-2xl p-2 overflow-hidden select-none shadow-2xl">
+                            <!-- Intestazione + Mini-mappa intera lezione -->
+                            <div class="flex flex-col gap-1 pb-1.5 border-b border-slate-800 shrink-0">
+                                <div class="flex items-center justify-between gap-1">
+                                    <span id="fsEffortIntensityPct" class="font-mono text-xs font-black text-amber-400">65%</span>
+                                    <span id="fsLessonProgressPct" class="font-mono text-[10px] font-extrabold text-slate-300">0% LEZ.</span>
+                                </div>
+                                <!-- Mini-mappa compatta dell'intera lezione (stile riquadro rosso/bianco in alto) -->
+                                <div class="w-full h-6 bg-slate-900 rounded border border-white/20 overflow-hidden relative">
+                                    <svg id="fsMiniMapSvg" viewBox="0 0 200 40" preserveAspectRatio="none" class="w-full h-full block">
+                                        <polygon id="fsMiniMapArea" points="0,40 200,40" fill="#ef4444" opacity="0.35"/>
+                                        <polyline id="fsMiniMapLine" points="" fill="none" stroke="#ffffff" stroke-width="1.8"/>
+                                        <rect id="fsMiniMapViewport" x="0" y="0" width="25" height="40" fill="#ffffff" opacity="0.22" stroke="#ffffff" stroke-width="1.2"/>
+                                    </svg>
+                                </div>
                             </div>
 
-                            <div class="flex-1 min-h-0 w-full relative my-1">
-                                <svg id="fsEffortSvg" viewBox="0 0 200 240" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                            <!-- Grafico principale a 5 zone colorate (Finestra scorrevole centrata sul cursore live) -->
+                            <div class="flex-1 min-h-0 w-full relative my-1 rounded-lg overflow-hidden bg-slate-900/90 border border-white/10">
+                                <svg id="fsEffortSvg" viewBox="0 0 240 220" preserveAspectRatio="none" class="w-full h-full block">
                                     <defs>
                                         <clipPath id="fsDoneClip">
-                                            <rect id="fsDoneClipRect" x="0" y="-10" width="0" height="260"></rect>
+                                            <rect id="fsDoneClipRect" x="0" y="0" width="96" height="220"></rect>
                                         </clipPath>
-                                        <linearGradient id="fsRedAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.32"/>
-                                            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
+                                        <clipPath id="fsTodoClip">
+                                            <rect id="fsTodoClipRect" x="96" y="0" width="144" height="220"></rect>
+                                        </clipPath>
+                                        <clipPath id="fsCurveClip">
+                                            <polygon id="fsEffortCurvePoly" points="0,220 240,220"></polygon>
+                                        </clipPath>
+                                        <linearGradient id="fsUnderWhiteGrad" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38"/>
+                                            <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
                                         </linearGradient>
                                     </defs>
-                                    <!-- Solo 3 linee guida pulite: Alto, Medio, Basso -->
-                                    <line x1="0" y1="45" x2="200" y2="45" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-                                    <line x1="0" y1="120" x2="200" y2="120" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-                                    <line x1="0" y1="195" x2="200" y2="195" stroke="#334155" stroke-width="1"/>
-                                    <!-- Area già percorsa -->
-                                    <polygon id="fsEffortAreaRed" points="0,195 200,195" fill="url(#fsRedAreaGrad)" clip-path="url(#fsDoneClip)"/>
-                                    <!-- Linea futura bianca -->
-                                    <polyline id="fsEffortLineWhite" points="" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-                                    <!-- Linea trascorsa rossa -->
-                                    <polyline id="fsEffortLineRed" points="" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#fsDoneClip)"/>
-                                    <!-- Cursore live -->
-                                    <line id="fsEffortCursorLine" x1="0" y1="30" x2="0" y2="208" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 2"/>
-                                    <circle id="fsEffortCursorDot" cx="0" cy="195" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
+
+                                    <!-- Sfondo griglia zone -->
+                                    <rect x="0" y="0" width="240" height="44" fill="#450a0a" opacity="0.45"/>
+                                    <rect x="0" y="44" width="240" height="44" fill="#431407" opacity="0.45"/>
+                                    <rect x="0" y="88" width="240" height="44" fill="#422006" opacity="0.45"/>
+                                    <rect x="0" y="132" width="240" height="44" fill="#052e16" opacity="0.45"/>
+                                    <rect x="0" y="176" width="240" height="44" fill="#172554" opacity="0.45"/>
+
+                                    <!-- Fasce colorate sotto la curva: saturo a sinistra (fatto), semitrasparente a destra (futuro) -->
+                                    <g clip-path="url(#fsCurveClip)">
+                                        <g clip-path="url(#fsDoneClip)">
+                                            <rect x="0" y="0" width="240" height="44" fill="#dc2626" opacity="0.96"/>
+                                            <rect x="0" y="44" width="240" height="44" fill="#f97316" opacity="0.96"/>
+                                            <rect x="0" y="88" width="240" height="44" fill="#eab308" opacity="0.96"/>
+                                            <rect x="0" y="132" width="240" height="44" fill="#16a34a" opacity="0.96"/>
+                                            <rect x="0" y="176" width="240" height="44" fill="#2563eb" opacity="0.96"/>
+                                            <polygon id="fsEffortUnderHighlight" points="0,220 240,220" fill="url(#fsUnderWhiteGrad)"/>
+                                        </g>
+                                        <g clip-path="url(#fsTodoClip)">
+                                            <rect x="0" y="0" width="240" height="44" fill="#dc2626" opacity="0.34"/>
+                                            <rect x="0" y="44" width="240" height="44" fill="#f97316" opacity="0.34"/>
+                                            <rect x="0" y="88" width="240" height="44" fill="#eab308" opacity="0.34"/>
+                                            <rect x="0" y="132" width="240" height="44" fill="#16a34a" opacity="0.34"/>
+                                            <rect x="0" y="176" width="240" height="44" fill="#2563eb" opacity="0.34"/>
+                                        </g>
+                                    </g>
+
+                                    <!-- Linee tratteggiate orizzontali -->
+                                    <line x1="0" y1="44" x2="240" y2="44" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="3 3"/>
+                                    <line x1="0" y1="88" x2="240" y2="88" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="3 3"/>
+                                    <line x1="0" y1="132" x2="240" y2="132" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="3 3"/>
+                                    <line x1="0" y1="176" x2="240" y2="176" stroke="#ffffff" stroke-opacity="0.2" stroke-width="1" stroke-dasharray="3 3"/>
+
+                                    <!-- Separatori verticali brani/intervalli -->
+                                    <g id="fsEffortGridLines"></g>
+
+                                    <!-- Linea bianca profilo + picchi -->
+                                    <polyline id="fsEffortLineWhite" points="" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                                    <g id="fsEffortPeakDots"></g>
+
+                                    <!-- Linea verticale cursore live + pallino bianco/rosso -->
+                                    <line id="fsEffortCursorLine" x1="96" y1="0" x2="96" y2="220" stroke="#ffffff" stroke-width="1.6" stroke-opacity="0.85"/>
+                                    <circle id="fsEffortCursorDot" cx="96" cy="150" r="5" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
                                 </svg>
                             </div>
 
                             <div class="pt-1 border-t border-slate-800 flex items-center justify-between text-[10px] font-mono shrink-0">
-                                <span id="fsGlobalElapsed" class="text-rose-400 font-extrabold">00:00</span>
-                                <span id="fsEffortCurrentLabel" class="text-slate-300 font-bold truncate px-1">SELLA</span>
+                                <span id="fsGlobalElapsed" class="text-emerald-400 font-extrabold">00:00</span>
+                                <span id="fsEffortCurrentLabel" class="text-white font-black truncate px-1">SELLA</span>
                                 <span id="fsGlobalRemaining" class="text-slate-400">00:00</span>
                             </div>
                         </div>
@@ -672,14 +793,49 @@
                         </div>
                     </div>
 
-                    <!-- BARRA INFORMAZIONI / LAVORI ALL'ESTERNO IN BASSO (FUORI DALL'AREA VIDEO) -->
+                    <!-- BARRA INFORMAZIONI / LAVORI ALL'ESTERNO IN BASSO (CURVA ZONE + INTERVALLI) -->
                     <div id="lmExternalBottomBar" class="w-full bg-slate-950 border-t border-slate-800 px-3 pt-5 pb-2.5 z-20">
                         <div class="relative select-none">
+                            <!-- Mini-curva multi-zona del brano corrente -->
+                            <div onclick="handleTimelineClick(event)"
+                                class="relative w-full h-11 sm:h-12 bg-slate-900 rounded-t-xl border-x border-t border-slate-700 overflow-hidden cursor-pointer">
+                                <svg id="lmTrackZoneSvg" viewBox="0 0 1000 100" preserveAspectRatio="none" class="w-full h-full block">
+                                    <defs>
+                                        <clipPath id="lmDoneClip">
+                                            <rect id="lmDoneClipRect" x="0" y="0" width="0" height="100"></rect>
+                                        </clipPath>
+                                        <clipPath id="lmTodoClip">
+                                            <rect id="lmTodoClipRect" x="0" y="0" width="1000" height="100"></rect>
+                                        </clipPath>
+                                        <clipPath id="lmCurveClip">
+                                            <polygon id="lmCurvePolygon" points="0,100 1000,100"></polygon>
+                                        </clipPath>
+                                    </defs>
+                                    <g clip-path="url(#lmCurveClip)">
+                                        <g clip-path="url(#lmDoneClip)">
+                                            <rect x="0" y="0" width="1000" height="20" fill="#dc2626" opacity="0.95"/>
+                                            <rect x="0" y="20" width="1000" height="20" fill="#f97316" opacity="0.95"/>
+                                            <rect x="0" y="40" width="1000" height="20" fill="#eab308" opacity="0.95"/>
+                                            <rect x="0" y="60" width="1000" height="20" fill="#16a34a" opacity="0.95"/>
+                                            <rect x="0" y="80" width="1000" height="20" fill="#2563eb" opacity="0.95"/>
+                                        </g>
+                                        <g clip-path="url(#lmTodoClip)">
+                                            <rect x="0" y="0" width="1000" height="20" fill="#dc2626" opacity="0.32"/>
+                                            <rect x="0" y="20" width="1000" height="20" fill="#f97316" opacity="0.32"/>
+                                            <rect x="0" y="40" width="1000" height="20" fill="#eab308" opacity="0.32"/>
+                                            <rect x="0" y="60" width="1000" height="20" fill="#16a34a" opacity="0.32"/>
+                                            <rect x="0" y="80" width="1000" height="20" fill="#2563eb" opacity="0.32"/>
+                                        </g>
+                                    </g>
+                                    <polyline id="lmProfileLine" points="" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+
                             <div id="lmTimelineContainer" onclick="handleTimelineClick(event)"
-                                class="relative w-full h-11 sm:h-13 bg-slate-900 rounded-xl border border-slate-700 overflow-hidden flex cursor-pointer"></div>
+                                class="relative w-full h-8 sm:h-9 bg-slate-900 rounded-b-xl border border-slate-700 overflow-hidden flex cursor-pointer"></div>
 
                             <div id="lmTimelinePlayhead" style="left: 0%;"
-                                class="absolute -top-1 -bottom-1 w-1 bg-white playhead-glow pointer-events-none z-20 transition-none">
+                                class="absolute -top-1 -bottom-1 w-0.5 bg-white playhead-glow pointer-events-none z-20 transition-none">
                                 <div id="lmPlayheadBadge"
                                     class="absolute -top-5 -translate-x-1/2 px-1.5 py-0.5 rounded bg-white text-slate-950 font-mono text-[10px] font-black shadow whitespace-nowrap">
                                     00:00
@@ -1514,95 +1670,340 @@
             renderFullLessonGraphFs();
         }
 
-        let fsEffortSamples = [];
+        let fsLessonProfileNodes = [];
+        let fsTrackBoundariesSec = [];
+        let currentTrackCurveNodes = [];
 
-        function computeTrackMacroEffortScore(track, segType) {
-            const clampedBpm = Math.max(50, Math.min(130, Number(track.bpm) || 100));
-            const climbFactor = (130 - clampedBpm) / 80;
+        function getSegmentIntensityRange(track, seg, segIdx, allSegments) {
+            const bpm = Number(track.bpm) || 120;
+            const isClimb = bpm <= 108;
+            const prevSeg = segIdx > 0 ? allSegments[segIdx - 1] : null;
+            const nextSeg = segIdx < allSegments.length - 1 ? allSegments[segIdx + 1] : null;
 
-            // Solo 3 livelli chiari: 0 (Basso), 1 (Medio), 2 (Alto)
-            if (segType === 'cooldown') return 0;
-            if (segType === 'running' || segType === 'running_inc' || segType === 'jump2' || segType === 'jump4') return 2;
-            if (segType === 'jump8' || segType === 'sella_inc') return 2;
-            if (segType === 'ritmo' || segType === 'mantieni') return 1;
-            if (segType === 'sella') return climbFactor > 0.45 ? 1 : 0;
-            return 1;
+            let startPct = 62;
+            let endPct = 64;
+
+            switch (seg.type) {
+                case 'cooldown':
+                    startPct = 58;
+                    endPct = 52;
+                    break;
+                case 'sella':
+                case 'base':
+                    if (isClimb) {
+                        startPct = 64;
+                        endPct = 67;
+                    } else {
+                        startPct = 60;
+                        endPct = 63;
+                    }
+                    // Se subito dopo c'è una progressione (sella_inc o running_inc), inizia a salire leggermente
+                    if (nextSeg && (nextSeg.type === 'sella_inc' || nextSeg.type === 'running_inc')) {
+                        endPct = startPct + 4;
+                    }
+                    break;
+                case 'ritmo':
+                    startPct = 68;
+                    endPct = 74;
+                    break;
+                case 'mantieni':
+                    startPct = 74;
+                    endPct = 75;
+                    break;
+                case 'sella_inc':
+                    startPct = prevSeg ? (prevSeg.type === 'sella' ? 72 : 76) : 72;
+                    endPct = 86;
+                    break;
+                case 'jump8':
+                    startPct = 76;
+                    endPct = 82;
+                    break;
+                case 'jump4':
+                    startPct = 81;
+                    endPct = 87;
+                    break;
+                case 'jump2':
+                    startPct = 86;
+                    endPct = 93;
+                    break;
+                case 'running':
+                    startPct = 82;
+                    endPct = 88;
+                    break;
+                case 'running_inc':
+                    startPct = 87;
+                    endPct = 95;
+                    break;
+                default:
+                    startPct = 64;
+                    endPct = 66;
+            }
+
+            return {
+                startPct: Math.max(50, Math.min(98, startPct)),
+                endPct: Math.max(50, Math.min(98, endPct))
+            };
+        }
+
+        function intensityPctToSvgY(pct, svgH) {
+            // Mappa 50% -> fondo (svgH), 100% -> cima (0)
+            const norm = Math.max(0, Math.min(1, (pct - 50) / 50));
+            return svgH * (1 - norm);
+        }
+
+        function buildTrackIntensityNodes(track) {
+            const nodes = [];
+            const dur = track.durationSec || 1;
+            const segs = track.segments || [];
+
+            segs.forEach(function(seg, idx) {
+                const range = getSegmentIntensityRange(track, seg, idx, segs);
+                const segDur = seg.end - seg.start;
+
+                // Per blocchi di Jump lunghi crea oscillazioni realistiche a dente di sega come nel grafico ICG
+                if ((seg.type === 'jump8' || seg.type === 'jump4' || seg.type === 'jump2') && segDur >= 28) {
+                    const numPeaks = Math.min(5, Math.max(2, Math.floor(segDur / 18)));
+                    const step = segDur / numPeaks;
+                    const valleyPct = Math.max(66, range.startPct - 7);
+                    nodes.push({ t: seg.start, pct: valleyPct, isPeak: false, type: seg.type });
+                    for (let p = 0; p < numPeaks; p++) {
+                        const peakT = seg.start + (p + 0.55) * step;
+                        const troughT = seg.start + (p + 1) * step;
+                        const peakVal = Math.min(96, range.endPct + (p === numPeaks - 1 ? 2 : 0));
+                        nodes.push({ t: peakT, pct: peakVal, isPeak: true, type: seg.type });
+                        if (p < numPeaks - 1) {
+                            nodes.push({ t: troughT, pct: valleyPct + 1, isPeak: false, type: seg.type });
+                        } else {
+                            nodes.push({ t: seg.end, pct: range.endPct - 2, isPeak: false, type: seg.type });
+                        }
+                    }
+                } else {
+                    nodes.push({ t: seg.start, pct: range.startPct, isPeak: false, type: seg.type });
+                    const isEndPeak = (range.endPct > range.startPct + 3) || seg.type === 'sella_inc' || seg.type === 'running_inc' || seg.type === 'running' || seg.type === 'jump2';
+                    nodes.push({ t: seg.end, pct: range.endPct, isPeak: isEndPeak, type: seg.type });
+                }
+            });
+
+            if (nodes.length === 0) {
+                nodes.push({ t: 0, pct: 60, isPeak: false, type: 'sella' });
+                nodes.push({ t: dur, pct: 60, isPeak: false, type: 'sella' });
+            }
+            return nodes;
+        }
+
+        function interpolateIntensityAtTime(nodes, tSec) {
+            if (!nodes || nodes.length === 0) return 62;
+            if (tSec <= nodes[0].t) return nodes[0].pct;
+            if (tSec >= nodes[nodes.length - 1].t) return nodes[nodes.length - 1].pct;
+
+            for (let i = 0; i < nodes.length - 1; i++) {
+                const a = nodes[i];
+                const b = nodes[i + 1];
+                if (tSec >= a.t && tSec <= b.t) {
+                    const span = b.t - a.t;
+                    if (span <= 0.001) return b.pct;
+                    const ratio = (tSec - a.t) / span;
+                    return a.pct + (b.pct - a.pct) * ratio;
+                }
+            }
+            return nodes[nodes.length - 1].pct;
+        }
+
+        function renderTrackZoneCurves(track) {
+            currentTrackCurveNodes = buildTrackIntensityNodes(track);
+            const dur = track.durationSec || 1;
+
+            // 1. Grafico grande in Preparazione (1000 x 200)
+            const prepPoly = document.getElementById('prepTrackCurvePolygon');
+            const prepHighlight = document.getElementById('prepTrackDoneHighlight');
+            const prepLine = document.getElementById('prepTrackProfileLine');
+            const prepGrid = document.getElementById('prepTrackGridLines');
+            const prepDots = document.getElementById('prepTrackPeakDots');
+
+            // 2. Grafico compatto nella barra inferiore Lezione (1000 x 100)
+            const lmPoly = document.getElementById('lmCurvePolygon');
+            const lmLine = document.getElementById('lmProfileLine');
+
+            const prepPts = [];
+            const lmPts = [];
+            let dotsHtml = '';
+            let gridHtml = '';
+
+            currentTrackCurveNodes.forEach(function(n) {
+                const x = (n.t / dur) * 1000;
+                const yPrep = intensityPctToSvgY(n.pct, 200);
+                const yLm = intensityPctToSvgY(n.pct, 100);
+                prepPts.push(x.toFixed(1) + ',' + yPrep.toFixed(1));
+                lmPts.push(x.toFixed(1) + ',' + yLm.toFixed(1));
+
+                if (n.isPeak && x > 8 && x < 992) {
+                    dotsHtml += '<circle cx="' + x.toFixed(1) + '" cy="' + yPrep.toFixed(1) + '" r="4.5" fill="#0f172a" stroke="#ffffff" stroke-width="2.2"/>';
+                }
+            });
+
+            (track.segments || []).forEach(function(seg) {
+                if (seg.start > 0 && seg.start < dur) {
+                    const gx = (seg.start / dur) * 1000;
+                    gridHtml += '<line x1="' + gx.toFixed(1) + '" y1="0" x2="' + gx.toFixed(1) + '" y2="200" stroke="#ffffff" stroke-opacity="0.16" stroke-width="1" stroke-dasharray="3 3"/>';
+                }
+            });
+
+            const prepPtsStr = prepPts.join(' ');
+            const lmPtsStr = lmPts.join(' ');
+
+            if (prepLine) prepLine.setAttribute('points', prepPtsStr);
+            if (prepPoly) prepPoly.setAttribute('points', '0,200 ' + prepPtsStr + ' 1000,200');
+            if (prepHighlight) prepHighlight.setAttribute('points', '0,200 ' + prepPtsStr + ' 1000,200');
+            if (prepGrid) prepGrid.innerHTML = gridHtml;
+            if (prepDots) prepDots.innerHTML = dotsHtml;
+
+            if (lmLine) lmLine.setAttribute('points', lmPtsStr);
+            if (lmPoly) lmPoly.setAttribute('points', '0,100 ' + lmPtsStr + ' 1000,100');
         }
 
         function renderFullLessonGraphFs() {
-            const lineWhite = document.getElementById('fsEffortLineWhite');
-            const lineRed = document.getElementById('fsEffortLineRed');
-            const areaRed = document.getElementById('fsEffortAreaRed');
             const totalDur = getTotalLessonDuration() || 1;
+            fsLessonProfileNodes = [];
+            fsTrackBoundariesSec = [];
 
-            const svgW = 200;
-            const levelY = [195, 120, 45]; // 0 = Basso, 1 = Medio, 2 = Alto
-            const levelNames = ['BASSO', 'MEDIO', 'ALTO'];
-
-            const points = [];
-            fsEffortSamples = [];
-
-            let prevLevel = null;
-            let blockStartSec = 0;
-
-            const macroBlocks = [];
+            let offsetSec = 0;
             state.tracks.forEach(function(track, tIdx) {
-                const trackStart = getLessonElapsedBeforeTrack(tIdx);
-                const mainSeg = track.segments.reduce(function(best, s) {
-                    const durBest = best ? (best.end - best.start) : 0;
-                    return (s.end - s.start) > durBest ? s : best;
-                }, null) || { type: 'sella' };
-                const lvl = computeTrackMacroEffortScore(track, mainSeg.type);
-
-                if (prevLevel === null) {
-                    prevLevel = lvl;
-                    blockStartSec = trackStart;
-                } else if (lvl !== prevLevel) {
-                    macroBlocks.push({
-                        startSec: blockStartSec,
-                        endSec: trackStart,
-                        level: prevLevel
-                    });
-                    prevLevel = lvl;
-                    blockStartSec = trackStart;
+                if (tIdx > 0) {
+                    fsTrackBoundariesSec.push(offsetSec);
                 }
+                const tNodes = buildTrackIntensityNodes(track);
+                tNodes.forEach(function(n) {
+                    fsLessonProfileNodes.push({
+                        gSec: offsetSec + n.t,
+                        pct: n.pct,
+                        isPeak: n.isPeak,
+                        type: n.type
+                    });
+                });
+                offsetSec += track.durationSec;
             });
 
-            if (prevLevel !== null) {
-                macroBlocks.push({
-                    startSec: blockStartSec,
-                    endSec: totalDur,
-                    level: prevLevel
-                });
+            // Aggiorna la mini-mappa dell'intera lezione (200 x 40)
+            const miniLine = document.getElementById('fsMiniMapLine');
+            const miniArea = document.getElementById('fsMiniMapArea');
+            if (miniLine && fsLessonProfileNodes.length > 0) {
+                const miniPts = fsLessonProfileNodes.map(function(n) {
+                    const mx = (n.gSec / totalDur) * 200;
+                    const my = intensityPctToSvgY(n.pct, 40);
+                    return mx.toFixed(1) + ',' + my.toFixed(1);
+                }).join(' ');
+                miniLine.setAttribute('points', miniPts);
+                if (miniArea) {
+                    miniArea.setAttribute('points', '0,40 ' + miniPts + ' 200,40');
+                }
+            }
+        }
+
+        function updateFullscreenRollingGraph(globalElapsed, totalDur, currentLabel) {
+            const svgW = 240;
+            const svgH = 220;
+            // Finestra scorrevole stile ICG: mostra ~4 min passati a sinistra e ~7 min futuri a destra (totale 11 min = 660s)
+            const windowSpanSec = Math.min(totalDur, 660);
+            const cursorRatio = 0.36; // Il cursore sta al 36% da sinistra (passato a sinistra, futuro a destra)
+            const cursorX = svgW * cursorRatio;
+
+            let winStart = globalElapsed - windowSpanSec * cursorRatio;
+            let winEnd = winStart + windowSpanSec;
+
+            // Clamp agli estremi della lezione mantenendo il cursore coerente
+            let actualCursorX = cursorX;
+            if (winStart < 0) {
+                winStart = 0;
+                winEnd = windowSpanSec;
+                actualCursorX = (globalElapsed / (windowSpanSec || 1)) * svgW;
+            } else if (winEnd > totalDur) {
+                winEnd = totalDur;
+                winStart = Math.max(0, totalDur - windowSpanSec);
+                actualCursorX = ((globalElapsed - winStart) / ((winEnd - winStart) || 1)) * svgW;
+            }
+            actualCursorX = Math.max(0, Math.min(svgW, actualCursorX));
+            const span = (winEnd - winStart) || 1;
+
+            const startPct = interpolateIntensityAtTime(fsLessonProfileNodes, winStart);
+            const endPct = interpolateIntensityAtTime(fsLessonProfileNodes, winEnd);
+            const curPct = interpolateIntensityAtTime(fsLessonProfileNodes, globalElapsed);
+
+            const visiblePts = [{ x: 0, y: intensityPctToSvgY(startPct, svgH), isPeak: false }];
+            fsLessonProfileNodes.forEach(function(n) {
+                if (n.gSec > winStart && n.gSec < winEnd) {
+                    const x = ((n.gSec - winStart) / span) * svgW;
+                    const y = intensityPctToSvgY(n.pct, svgH);
+                    visiblePts.push({ x: x, y: y, isPeak: n.isPeak });
+                }
+            });
+            visiblePts.push({ x: svgW, y: intensityPctToSvgY(endPct, svgH), isPeak: false });
+
+            const ptsStr = visiblePts.map(function(p) {
+                return p.x.toFixed(1) + ',' + p.y.toFixed(1);
+            }).join(' ');
+
+            const lineEl = document.getElementById('fsEffortLineWhite');
+            const polyEl = document.getElementById('fsEffortCurvePoly');
+            const underEl = document.getElementById('fsEffortUnderHighlight');
+            const doneClip = document.getElementById('fsDoneClipRect');
+            const todoClip = document.getElementById('fsTodoClipRect');
+            const cursorLine = document.getElementById('fsEffortCursorLine');
+            const cursorDot = document.getElementById('fsEffortCursorDot');
+            const gridEl = document.getElementById('fsEffortGridLines');
+            const dotsEl = document.getElementById('fsEffortPeakDots');
+            const pctLabelEl = document.getElementById('fsEffortIntensityPct');
+            const phaseLabelEl = document.getElementById('fsEffortCurrentLabel');
+            const miniViewport = document.getElementById('fsMiniMapViewport');
+
+            if (lineEl) lineEl.setAttribute('points', ptsStr);
+            if (polyEl) polyEl.setAttribute('points', '0,' + svgH + ' ' + ptsStr + ' ' + svgW + ',' + svgH);
+            if (underEl) underEl.setAttribute('points', '0,' + svgH + ' ' + ptsStr + ' ' + svgW + ',' + svgH);
+
+            if (doneClip) doneClip.setAttribute('width', actualCursorX.toFixed(1));
+            if (todoClip) {
+                todoClip.setAttribute('x', actualCursorX.toFixed(1));
+                todoClip.setAttribute('width', Math.max(0, svgW - actualCursorX).toFixed(1));
             }
 
-            macroBlocks.forEach(function(b) {
-                const y = levelY[b.level];
-                const xStart = (b.startSec / totalDur) * svgW;
-                const xEnd = (b.endSec / totalDur) * svgW;
+            const curY = intensityPctToSvgY(curPct, svgH);
+            if (cursorLine) {
+                cursorLine.setAttribute('x1', actualCursorX.toFixed(1));
+                cursorLine.setAttribute('x2', actualCursorX.toFixed(1));
+            }
+            if (cursorDot) {
+                cursorDot.setAttribute('cx', actualCursorX.toFixed(1));
+                cursorDot.setAttribute('cy', curY.toFixed(1));
+            }
 
-                points.push(xStart.toFixed(1) + ',' + y);
-                points.push(xEnd.toFixed(1) + ',' + y);
-
-                fsEffortSamples.push({
-                    startSec: b.startSec,
-                    endSec: b.endSec,
-                    xStart: xStart,
-                    xEnd: xEnd,
-                    y: y,
-                    label: levelNames[b.level]
+            if (gridEl) {
+                let gHtml = '';
+                fsTrackBoundariesSec.forEach(function(bSec) {
+                    if (bSec > winStart && bSec < winEnd) {
+                        const bx = ((bSec - winStart) / span) * svgW;
+                        gHtml += '<line x1="' + bx.toFixed(1) + '" y1="0" x2="' + bx.toFixed(1) + '" y2="' + svgH + '" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2" stroke-dasharray="2 2"/>';
+                    }
                 });
-            });
+                gridEl.innerHTML = gHtml;
+            }
 
-            const ptsStr = points.join(' ');
-            if (lineWhite) lineWhite.setAttribute('points', ptsStr);
-            if (lineRed) lineRed.setAttribute('points', ptsStr);
-            if (areaRed) {
-                if (points.length > 0) {
-                    areaRed.setAttribute('points', '0,195 ' + ptsStr + ' ' + svgW + ',195');
-                } else {
-                    areaRed.setAttribute('points', '0,195 ' + svgW + ',195');
-                }
+            if (dotsEl) {
+                let dHtml = '';
+                visiblePts.forEach(function(p) {
+                    if (p.isPeak && p.x > 6 && p.x < svgW - 6) {
+                        dHtml += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.4" fill="#0f172a" stroke="#ffffff" stroke-width="1.8"/>';
+                    }
+                });
+                dotsEl.innerHTML = dHtml;
+            }
+
+            if (pctLabelEl) pctLabelEl.textContent = Math.round(curPct) + '%';
+            if (phaseLabelEl) phaseLabelEl.textContent = currentLabel;
+
+            if (miniViewport) {
+                const vx = (winStart / totalDur) * 200;
+                const vw = Math.max(8, (span / totalDur) * 200);
+                miniViewport.setAttribute('x', vx.toFixed(1));
+                miniViewport.setAttribute('width', vw.toFixed(1));
             }
         }
 
@@ -1708,6 +2109,7 @@
             document.getElementById('rpmHintDisplay').textContent = rpmHint;
             document.getElementById('lmRpmHint').textContent = shortRpmHint;
 
+            renderTrackZoneCurves(track);
             renderTimelineBlocksInto(document.getElementById('trackTimelineContainer'), track, false);
             renderTimelineBlocksInto(document.getElementById('lmTimelineContainer'), track, true);
 
@@ -1939,36 +2341,32 @@
             if (fsGlobEl) fsGlobEl.textContent = formatSeconds(globalElapsed);
             if (fsGlobRem) fsGlobRem.textContent = formatSeconds(globalRemaining);
 
-            const svgW = 200;
-            const curX = (globalPct / 100) * svgW;
-            const clipRect = document.getElementById('fsDoneClipRect');
-            const cursorLine = document.getElementById('fsEffortCursorLine');
-            const cursorDot = document.getElementById('fsEffortCursorDot');
-            const effortLabelEl = document.getElementById('fsEffortCurrentLabel');
+            // Aggiorna clip e percentuale sui grafici del brano corrente (Preparazione + Barra Lezione)
+            const trackPctVal = Math.round(interpolateIntensityAtTime(currentTrackCurveNodes, elapsed));
+            const zoneNum = trackPctVal >= 90 ? 'Z5' : (trackPctVal >= 80 ? 'Z4' : (trackPctVal >= 70 ? 'Z3' : (trackPctVal >= 60 ? 'Z2' : 'Z1')));
+            const prepZoneBadge = document.getElementById('prepCurrentZoneBadge');
+            const prepPctTag = document.getElementById('prepPlayheadPctTag');
+            if (prepZoneBadge) prepZoneBadge.textContent = trackPctVal + '% • ' + zoneNum;
+            if (prepPctTag) prepPctTag.textContent = trackPctVal + '%';
 
-            if (clipRect) clipRect.setAttribute('width', curX.toFixed(1));
-            if (cursorLine) {
-                cursorLine.setAttribute('x1', curX.toFixed(1));
-                cursorLine.setAttribute('x2', curX.toFixed(1));
+            const trackX1000 = Math.max(0, Math.min(1000, pct * 10));
+            const prepDoneRect = document.getElementById('prepTrackDoneClipRect');
+            const prepTodoRect = document.getElementById('prepTrackTodoClipRect');
+            if (prepDoneRect) prepDoneRect.setAttribute('width', trackX1000.toFixed(1));
+            if (prepTodoRect) {
+                prepTodoRect.setAttribute('x', trackX1000.toFixed(1));
+                prepTodoRect.setAttribute('width', (1000 - trackX1000).toFixed(1));
             }
 
-            let curY = 214;
-            let curLabel = style.short;
-            for (let i = 0; i < fsEffortSamples.length; i++) {
-                const s = fsEffortSamples[i];
-                if (globalElapsed >= s.startSec && globalElapsed <= s.endSec) {
-                    curY = s.y;
-                    curLabel = s.label;
-                    break;
-                }
+            const lmDoneRect = document.getElementById('lmDoneClipRect');
+            const lmTodoRect = document.getElementById('lmTodoClipRect');
+            if (lmDoneRect) lmDoneRect.setAttribute('width', trackX1000.toFixed(1));
+            if (lmTodoRect) {
+                lmTodoRect.setAttribute('x', trackX1000.toFixed(1));
+                lmTodoRect.setAttribute('width', (1000 - trackX1000).toFixed(1));
             }
-            if (cursorDot) {
-                cursorDot.setAttribute('cx', curX.toFixed(1));
-                cursorDot.setAttribute('cy', curY.toFixed(1));
-            }
-            if (effortLabelEl) {
-                effortLabelEl.textContent = curLabel;
-            }
+
+            updateFullscreenRollingGraph(globalElapsed, totalDur, style.short);
 
             state.tracks.forEach(function(_, idx) {
                 const fill = document.getElementById('globalSegFill_' + idx);
@@ -2493,8 +2891,10 @@
         function normalizeTitle(str) {
             return str.toLowerCase()
                 .replace(/\(.*?\)|\[.*?\]/g, '')
-                .replace(/-.*$/g, '')
-                .replace(/[^a-z0-9àèéìòù]/g, '')
+                .replace(/\s+-\s+.*$/g, '')
+                .replace(/-(?=\s*\d|\s*remix|\s*radio|\s*edit|\s*mix|\s*version).*$/g, '')
+                .replace(/[^a-z0-9àèéìòù\s]/g, ' ')
+                .replace(/\s+/g, ' ')
                 .trim();
         }
 
@@ -2521,23 +2921,41 @@
         function findMatchingTrackIndex(spotifyTitle) {
             const normSpotify = normalizeTitle(spotifyTitle);
             if (!normSpotify) return -1;
+            const compactSpotify = normSpotify.replace(/\s+/g, '');
 
             const exactIdx = state.tracks.findIndex(function(t) {
                 const normNote = normalizeTitle(t.title);
-                return normNote && (normSpotify.indexOf(normNote) !== -1 || normNote.indexOf(normSpotify) !== -1);
+                const compactNote = normNote.replace(/\s+/g, '');
+                return compactNote && (compactSpotify.indexOf(compactNote) !== -1 || compactNote.indexOf(compactSpotify) !== -1);
             });
             if (exactIdx !== -1) return exactIdx;
+
+            const stopWords = { a: 1, an: 1, the: 1, on: 1, in: 1, of: 1, is: 1, il: 1, la: 1, di: 1, del: 1 };
+            const spotifyWords = normSpotify.split(' ').filter(function(w) { return w.length > 1 && !stopWords[w]; });
 
             let bestIdx = -1;
             let bestSimilarity = 0;
             state.tracks.forEach(function(t, idx) {
                 const normNote = normalizeTitle(t.title);
                 if (!normNote) return;
-                const maxLen = Math.max(normSpotify.length, normNote.length);
-                const dist = levenshteinDistance(normSpotify, normNote);
-                const similarity = (maxLen - dist) / maxLen;
-                if (similarity >= 0.72 && similarity > bestSimilarity) {
-                    bestSimilarity = similarity;
+                const compactNote = normNote.replace(/\s+/g, '');
+
+                const maxLen = Math.max(compactSpotify.length, compactNote.length);
+                const dist = levenshteinDistance(compactSpotify, compactNote);
+                const charSim = (maxLen - dist) / maxLen;
+
+                const noteWords = normNote.split(' ').filter(function(w) { return w.length > 1 && !stopWords[w]; });
+                let wordOverlap = 0;
+                if (noteWords.length > 0 && spotifyWords.length > 0) {
+                    const matchedWords = noteWords.filter(function(nw) {
+                        return spotifyWords.some(function(sw) { return sw === nw || sw.indexOf(nw) === 0 || nw.indexOf(sw) === 0; });
+                    }).length;
+                    wordOverlap = matchedWords / noteWords.length;
+                }
+
+                const score = Math.max(charSim, wordOverlap * 0.9);
+                if (score >= 0.65 && score > bestSimilarity) {
+                    bestSimilarity = score;
                     bestIdx = idx;
                 }
             });
