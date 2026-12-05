@@ -566,44 +566,46 @@
                                                 <rect id="fsDoneClipRect" x="0" y="-10" width="0" height="130"></rect>
                                             </clipPath>
                                             <clipPath id="fsFartlekShapeClip">
-                                                <path id="fsFartlekClipPath" d="M 0 96 L 200 96 Z"></path>
+                                                <path id="fsFartlekClipPath" d="M 0 98 L 200 98 Z"></path>
                                             </clipPath>
-                                            <linearGradient id="fsFartlekZoneGrad" x1="0" y1="12" x2="0" y2="96" gradientUnits="userSpaceOnUse">
-                                                <stop offset="0%" stop-color="#ec4899" stop-opacity="0.95"/>
-                                                <stop offset="28%" stop-color="#f97316" stop-opacity="0.92"/>
-                                                <stop offset="62%" stop-color="#eab308" stop-opacity="0.88"/>
-                                                <stop offset="100%" stop-color="#22c55e" stop-opacity="0.85"/>
-                                            </linearGradient>
-                                            <filter id="fsGlowFartlek" x="-20%" y="-20%" width="140%" height="140%">
-                                                <feGaussianBlur stdDeviation="1.6" result="blur"/>
-                                                <feMerge>
-                                                    <feMergeNode in="blur"/>
-                                                    <feMergeNode in="SourceGraphic"/>
-                                                </feMerge>
-                                            </filter>
                                         </defs>
-                                        <!-- Fasce orizzontali colorate stile profilo Fartlek (rosa/magenta -> arancio -> giallo -> verde) -->
+                                        <!-- Fasce orizzontali a zone di intensità (stile profilo ICG/montagna) -->
+                                        <rect x="0" y="10" width="200" height="18" fill="#881337" opacity="0.55"/>
+                                        <rect x="0" y="28" width="200" height="20" fill="#78350f" opacity="0.52"/>
+                                        <rect x="0" y="48" width="200" height="18" fill="#854d0e" opacity="0.50"/>
+                                        <rect x="0" y="66" width="200" height="16" fill="#166534" opacity="0.52"/>
+                                        <rect x="0" y="82" width="200" height="16" fill="#0e7490" opacity="0.52"/>
+
+                                        <!-- Area profilo colorata ritagliata sotto la curva -->
                                         <g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)">
-                                            <rect x="0" y="10" width="200" height="24" fill="#ec4899" opacity="0.85"/>
-                                            <rect x="0" y="34" width="200" height="24" fill="#f97316" opacity="0.88"/>
-                                            <rect x="0" y="58" width="200" height="20" fill="#eab308" opacity="0.88"/>
-                                            <rect x="0" y="78" width="200" height="20" fill="#22c55e" opacity="0.88"/>
+                                            <rect x="0" y="10" width="200" height="18" fill="#be123c" opacity="0.92"/>
+                                            <rect x="0" y="28" width="200" height="20" fill="#b45309" opacity="0.92"/>
+                                            <rect x="0" y="48" width="200" height="18" fill="#eab308" opacity="0.95"/>
+                                            <rect x="0" y="66" width="200" height="16" fill="#22c55e" opacity="0.95"/>
+                                            <rect x="0" y="82" width="200" height="16" fill="#06b6d4" opacity="0.95"/>
                                             <!-- Velo scuro sulla parte ancora da percorrere -->
-                                            <rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#070a11" opacity="0.48"/>
+                                            <rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity="0.42"/>
                                         </g>
+
                                         <!-- Linee guida orizzontali -->
-                                        <line x1="0" y1="34" x2="200" y2="34" stroke="#ffffff" stroke-opacity="0.14" stroke-width="0.7" stroke-dasharray="2 2"/>
-                                        <line x1="0" y1="58" x2="200" y2="58" stroke="#ffffff" stroke-opacity="0.14" stroke-width="0.7" stroke-dasharray="2 2"/>
-                                        <line x1="0" y1="78" x2="200" y2="78" stroke="#ffffff" stroke-opacity="0.14" stroke-width="0.7" stroke-dasharray="2 2"/>
-                                        <line x1="0" y1="96" x2="200" y2="96" stroke="#475569" stroke-width="1"/>
-                                        <!-- Profilo Fartlek completo -->
-                                        <path id="fsEffortPathWhite" d="" fill="none" stroke="#fef08a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+                                        <line x1="0" y1="28" x2="200" y2="28" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
+                                        <line x1="0" y1="48" x2="200" y2="48" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
+                                        <line x1="0" y1="66" x2="200" y2="66" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
+                                        <line x1="0" y1="82" x2="200" y2="82" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
+                                        <line x1="0" y1="98" x2="200" y2="98" stroke="#64748b" stroke-width="1"/>
+
+                                        <!-- Marcatori verticali e picchi -->
+                                        <g id="fsEffortMarkers"></g>
+
+                                        <!-- Profilo poligonale completo -->
+                                        <path id="fsEffortPathWhite" d="" fill="none" stroke="#f8fafc" stroke-width="1.6" stroke-linejoin="miter" opacity="0.85"/>
                                         <!-- Tratto già completato evidenziato -->
-                                        <path id="fsEffortPathRed" d="" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#fsDoneClip)" filter="url(#fsGlowFartlek)"/>
+                                        <path id="fsEffortPathRed" d="" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="miter" clip-path="url(#fsDoneClip)"/>
+
                                         <!-- Cursore posizione attuale -->
-                                        <line id="fsEffortCursorLine" x1="0" y1="10" x2="0" y2="100" stroke="#ffffff" stroke-width="1.4" stroke-dasharray="2.5 2"/>
-                                        <circle id="fsEffortCursorHalo" cx="0" cy="96" r="7" fill="#ffffff" opacity="0.28"/>
-                                        <circle id="fsEffortCursorDot" cx="0" cy="96" r="3.8" fill="#ffffff" stroke="#ec4899" stroke-width="1.8"/>
+                                        <line id="fsEffortCursorLine" x1="0" y1="10" x2="0" y2="100" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="2 2"/>
+                                        <circle id="fsEffortCursorHalo" cx="0" cy="98" r="6.5" fill="#ffffff" opacity="0.30"/>
+                                        <circle id="fsEffortCursorDot" cx="0" cy="98" r="3.6" fill="#0f172a" stroke="#ffffff" stroke-width="1.8"/>
                                     </svg>
                                 </div>
 
@@ -1667,39 +1669,67 @@
             return { y: last.y, label: last.label };
         }
 
-        function getPhaseEffortLevel(track, segType) {
-            const bpm = Number(track && track.bpm) || 100;
-            // Carico legato alla cadenza: salite pesanti (BPM bassi) o andature veloci (BPM alti)
-            const speedFactor = Math.max(0, Math.min(1, (bpm - 75) / 95)); // 0..1
-            const climbFactor = Math.max(0, Math.min(1, (135 - bpm) / 65)); // 0..1
+        function computeSegmentDurationBuildup(elapsedInSeg, segDur) {
+            // Più prolungato il tempo nel segmento/lavoro, più lo sforzo si intensifica progressivamente
+            const elapsedFactor = Math.min(0.22, (Math.max(0, elapsedInSeg) / 75) * 0.22);
+            const totalSpanFactor = Math.min(0.14, (Math.max(0, segDur) / 110) * 0.14);
+            return elapsedFactor + totalSpanFactor;
+        }
 
+        function getPhaseEffortLevel(track, segType, elapsedInSeg, segDur) {
+            const bpm = Number(track && track.bpm) || 100;
+            const buildup = computeSegmentDurationBuildup(elapsedInSeg || 0, segDur || 30);
+
+            // Sotto gli 85 RPM: sforzo duro / intenso (salita pesante / resistenza alta)
+            let hardLowRpmBoost = 0;
+            if (bpm < 85) {
+                hardLowRpmBoost = Math.min(0.36, ((85 - bpm) / 20) * 0.34);
+            }
+
+            // Andature veloci / cadenze elevate (> 125 RPM): contributo moderato ("un po' più blando")
+            const fastCadenceBoost = bpm > 125 ? Math.min(0.16, ((bpm - 125) / 45) * 0.16) : 0;
+
+            let base = 0.30;
             switch (segType) {
                 case 'cooldown':
-                    return 0.14;
+                    base = 0.14;
+                    break;
                 case 'sella':
-                    // Base in sella: più alto se c'è salita lenta/pesante o base veloce moderata
-                    return Math.max(0.24, Math.min(0.56, 0.28 + climbFactor * 0.18 + speedFactor * 0.08));
+                    base = 0.30 + hardLowRpmBoost * 0.85 + fastCadenceBoost * 0.35;
+                    break;
                 case 'ritmo':
-                    return Math.max(0.42, Math.min(0.68, 0.44 + speedFactor * 0.14));
+                    base = 0.44 + hardLowRpmBoost * 0.55 + fastCadenceBoost * 0.55;
+                    break;
                 case 'mantieni':
-                    return Math.max(0.46, Math.min(0.72, 0.48 + speedFactor * 0.14));
+                    base = 0.48 + hardLowRpmBoost * 0.50 + fastCadenceBoost * 0.55;
+                    break;
                 case 'sella_inc':
-                    // Incremento di resistenza in sella (es. A > B > C)
-                    return Math.max(0.60, Math.min(0.86, 0.64 + climbFactor * 0.12 + speedFactor * 0.08));
+                    base = 0.64 + hardLowRpmBoost * 0.75 + fastCadenceBoost * 0.45;
+                    break;
                 case 'jump8':
-                    return Math.max(0.62, Math.min(0.84, 0.64 + speedFactor * 0.14));
+                    base = 0.64 + hardLowRpmBoost * 0.55 + fastCadenceBoost * 0.65;
+                    break;
                 case 'jump4':
-                    return Math.max(0.72, Math.min(0.92, 0.74 + speedFactor * 0.14));
+                    base = 0.74 + hardLowRpmBoost * 0.50 + fastCadenceBoost * 0.70;
+                    break;
                 case 'running':
-                    return Math.max(0.78, Math.min(0.95, 0.80 + speedFactor * 0.13));
+                    base = 0.80 + hardLowRpmBoost * 0.45 + fastCadenceBoost * 0.75;
+                    break;
                 case 'jump2':
-                    return Math.max(0.82, Math.min(0.97, 0.84 + speedFactor * 0.12));
+                    base = 0.84 + hardLowRpmBoost * 0.40 + fastCadenceBoost * 0.75;
+                    break;
                 case 'running_inc':
-                    // Incremento di resistenza in running (massimo picco di lavoro)
-                    return Math.max(0.88, Math.min(1.00, 0.90 + speedFactor * 0.09));
+                    base = 0.90 + hardLowRpmBoost * 0.35 + fastCadenceBoost * 0.60;
+                    break;
                 default:
-                    return 0.35;
+                    base = 0.35;
             }
+
+            const finalEffort = segType === 'cooldown'
+                ? Math.max(0.10, Math.min(0.28, base + buildup * 0.25))
+                : Math.max(0.15, Math.min(1.00, base + buildup));
+
+            return finalEffort;
         }
 
         function evaluateLessonWorkFunction(globalSec) {
@@ -1707,74 +1737,51 @@
             const totalDur = getTotalLessonDuration() || 1;
             const t = Math.max(0, Math.min(totalDur, globalSec));
 
-            // Costruisce i nodi temporali reali dei segmenti di lavoro di tutta la lezione
             let acc = 0;
-            const knots = [];
-
             for (let i = 0; i < state.tracks.length; i++) {
                 const track = state.tracks[i];
                 const tStart = acc;
                 const tEnd = acc + track.durationSec;
 
-                if (track.segments && track.segments.length > 0) {
-                    for (let j = 0; j < track.segments.length; j++) {
-                        const seg = track.segments[j];
-                        const sAbs = tStart + seg.start;
-                        const eAbs = tStart + seg.end;
-                        const lvl = getPhaseEffortLevel(track, seg.type);
-                        // Se il segmento ha incrementi multipli (es. 3+ punti in una riga), amplifica progressivamente
-                        knots.push({ start: sAbs, end: eAbs, value: lvl, type: seg.type });
+                if (t >= tStart && t <= tEnd || i === state.tracks.length - 1) {
+                    const localSec = Math.max(0, Math.min(track.durationSec, t - tStart));
+                    const segs = track.segments && track.segments.length > 0
+                        ? track.segments
+                        : [{ start: 0, end: track.durationSec, type: 'sella' }];
+
+                    let activeSeg = segs[segs.length - 1];
+                    for (let j = 0; j < segs.length; j++) {
+                        if (localSec >= segs[j].start && localSec <= segs[j].end) {
+                            activeSeg = segs[j];
+                            break;
+                        }
                     }
-                } else {
-                    knots.push({ start: tStart, end: tEnd, value: getPhaseEffortLevel(track, 'sella'), type: 'sella' });
+
+                    const segDur = Math.max(1, activeSeg.end - activeSeg.start);
+                    const elapsedInSeg = Math.max(0, localSec - activeSeg.start);
+                    return getPhaseEffortLevel(track, activeSeg.type, elapsedInSeg, segDur);
                 }
 
                 acc = tEnd;
             }
 
-            if (knots.length === 0) return 0.25;
-
-            // Trova il segmento attivo all'istante t
-            let idx = knots.findIndex(function(k) { return t >= k.start && t <= k.end; });
-            if (idx === -1) idx = knots.length - 1;
-
-            const curr = knots[idx];
-            const prev = idx > 0 ? knots[idx - 1] : null;
-            const next = idx < knots.length - 1 ? knots[idx + 1] : null;
-
-            const segDur = Math.max(0.1, curr.end - curr.start);
-            const posInSeg = t - curr.start;
-            const remInSeg = curr.end - t;
-            const rampLen = Math.min(3.0, segDur * 0.22);
-
-            // Raccordo continuo (smoothstep) all'ingresso e all'uscita del segmento
-            let y = curr.value;
-            if (prev && posInSeg < rampLen) {
-                const u = posInSeg / rampLen;
-                const smooth = u * u * (3 - 2 * u);
-                y = prev.value + (curr.value - prev.value) * smooth;
-            } else if (next && remInSeg < rampLen) {
-                const u = 1 - (remInSeg / rampLen);
-                const smooth = u * u * (3 - 2 * u);
-                y = curr.value + (next.value - curr.value) * smooth;
-            }
-
-            return Math.max(0.08, Math.min(1.0, y));
+            return 0.25;
         }
 
         function renderFullLessonGraphFs() {
             const pathWhite = document.getElementById('fsEffortPathWhite');
             const pathRed = document.getElementById('fsEffortPathRed');
             const clipPathEl = document.getElementById('fsFartlekClipPath');
+            const markersGroup = document.getElementById('fsEffortMarkers');
             const totalDur = getTotalLessonDuration() || 1;
 
             const svgW = 200;
-            const baseY = 96;
+            const baseY = 98;
             const topY = 12;
             const spanY = baseY - topY;
 
-            // Campionamento ad alta risoluzione basato sui tempi reali dei brani e delle fasi
-            const steps = Math.min(360, Math.max(140, Math.round(totalDur / 6)));
+            // Costruzione poligonale a picchi e valli lungo l'intera lezione (stile grafico 74627)
+            const steps = Math.min(280, Math.max(120, Math.round(totalDur / 8)));
             fsEffortSamples = [];
             const pts = [];
 
@@ -1790,7 +1797,7 @@
             for (let i = 0; i < pts.length; i++) {
                 const p = pts[i];
                 const nextSec = (i < pts.length - 1) ? pts[i + 1].sec : totalDur;
-                const lvlLabel = p.val >= 0.78 ? 'ALTO' : (p.val >= 0.50 ? 'MEDIO' : 'BASSO');
+                const lvlLabel = p.val >= 0.78 ? 'INTENSO' : (p.val >= 0.52 ? 'MEDIO' : 'BASE');
                 fsEffortSamples.push({
                     startSec: p.sec,
                     endSec: nextSec,
@@ -1811,6 +1818,49 @@
                 if (pathWhite) pathWhite.setAttribute('d', d);
                 if (pathRed) pathRed.setAttribute('d', d);
                 if (clipPathEl) clipPathEl.setAttribute('d', areaD);
+            }
+
+            // Marcatori verticali tratteggiati e punti sui picchi principali (stile immagine di riferimento)
+            if (markersGroup) {
+                markersGroup.innerHTML = '';
+                let accSec = 0;
+                state.tracks.forEach(function(track, tIdx) {
+                    if (tIdx > 0 && tIdx % 2 === 0) {
+                        const xMark = (accSec / totalDur) * svgW;
+                        const vLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        vLine.setAttribute('x1', xMark.toFixed(1));
+                        vLine.setAttribute('y1', '12');
+                        vLine.setAttribute('x2', xMark.toFixed(1));
+                        vLine.setAttribute('y2', String(baseY));
+                        vLine.setAttribute('stroke', '#ffffff');
+                        vLine.setAttribute('stroke-opacity', '0.18');
+                        vLine.setAttribute('stroke-width', '0.6');
+                        vLine.setAttribute('stroke-dasharray', '1.8 2.2');
+                        markersGroup.appendChild(vLine);
+                    }
+
+                    // Trova il punto di massimo sforzo del brano per mettere un pallino picco
+                    let bestPt = null;
+                    for (let k = 0; k < pts.length; k++) {
+                        if (pts[k].sec >= accSec && pts[k].sec <= accSec + track.durationSec) {
+                            if (!bestPt || pts[k].y < bestPt.y) {
+                                bestPt = pts[k];
+                            }
+                        }
+                    }
+                    if (bestPt && bestPt.val >= 0.65) {
+                        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                        dot.setAttribute('cx', bestPt.x.toFixed(1));
+                        dot.setAttribute('cy', bestPt.y.toFixed(1));
+                        dot.setAttribute('r', '2.1');
+                        dot.setAttribute('fill', '#0f172a');
+                        dot.setAttribute('stroke', '#ffffff');
+                        dot.setAttribute('stroke-width', '1.1');
+                        markersGroup.appendChild(dot);
+                    }
+
+                    accSec += track.durationSec;
+                });
             }
         }
 
