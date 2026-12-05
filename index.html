@@ -547,39 +547,112 @@
                             <video id="lessonVideoPlayer" class="w-full h-full object-cover object-[center_bottom] bg-black" muted playsinline loop></video>
                         </div>
 
-                        <!-- PANNELLO DESTRO SCHERMO INTERO: PROFILO ULTRA-SEMPLIFICATO (3 LIVELLI) -->
-                        <div id="fsRightLessonPanel" class="hidden flex-col justify-between bg-slate-950/95 border border-slate-800 rounded-2xl p-2 overflow-hidden select-none">
-                            <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800 shrink-0">
-                                <span class="text-[10px] font-black uppercase tracking-wider text-rose-400 truncate">PROFILO</span>
-                                <span id="fsLessonProgressPct" class="font-mono text-[11px] font-extrabold text-rose-400 shrink-0">0%</span>
+                        <!-- PANNELLO DESTRO SCHERMO INTERO: DOPPIO GRAFICO TELEMETRICO (LEZIONE + PEZZO ATTUALE) -->
+                        <div id="fsRightLessonPanel" class="hidden flex-col justify-between gap-1.5 bg-slate-950/95 border border-slate-800/90 rounded-2xl p-2 overflow-hidden select-none shadow-2xl">
+                            <!-- SEZIONE 1: GRAFICO INTERA LEZIONE -->
+                            <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
+                                <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider text-rose-400 truncate">LEZIONE</span>
+                                    </div>
+                                    <span id="fsLessonProgressPct" class="font-mono text-[10px] font-black text-white bg-rose-500/20 border border-rose-500/40 px-1.5 rounded shrink-0">0%</span>
+                                </div>
+
+                                <div class="flex-1 min-h-0 w-full relative my-1">
+                                    <svg id="fsEffortSvg" viewBox="0 0 200 110" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                                        <defs>
+                                            <clipPath id="fsDoneClip">
+                                                <rect id="fsDoneClipRect" x="0" y="-10" width="0" height="130"></rect>
+                                            </clipPath>
+                                            <linearGradient id="fsLessonFutureGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#94a3b8" stop-opacity="0.16"/>
+                                                <stop offset="100%" stop-color="#94a3b8" stop-opacity="0.01"/>
+                                            </linearGradient>
+                                            <linearGradient id="fsRedAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#f43f5e" stop-opacity="0.48"/>
+                                                <stop offset="65%" stop-color="#fb7185" stop-opacity="0.14"/>
+                                                <stop offset="100%" stop-color="#f43f5e" stop-opacity="0.02"/>
+                                            </linearGradient>
+                                            <filter id="fsGlowRed" x="-20%" y="-20%" width="140%" height="140%">
+                                                <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                                                <feMerge>
+                                                    <feMergeNode in="blur"/>
+                                                    <feMergeNode in="SourceGraphic"/>
+                                                </feMerge>
+                                            </filter>
+                                        </defs>
+                                        <line x1="0" y1="18" x2="200" y2="18" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2.5 2.5"/>
+                                        <line x1="0" y1="56" x2="200" y2="56" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2.5 2.5"/>
+                                        <line x1="0" y1="94" x2="200" y2="94" stroke="#334155" stroke-width="1"/>
+                                        <path id="fsEffortAreaFuture" d="M 0 94 L 200 94 Z" fill="url(#fsLessonFutureGrad)"/>
+                                        <path id="fsEffortPathWhite" d="" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.8"/>
+                                        <path id="fsEffortAreaRed" d="M 0 94 L 200 94 Z" fill="url(#fsRedAreaGrad)" clip-path="url(#fsDoneClip)"/>
+                                        <path id="fsEffortPathRed" d="" fill="none" stroke="#fb7185" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#fsDoneClip)" filter="url(#fsGlowRed)"/>
+                                        <line id="fsEffortCursorLine" x1="0" y1="8" x2="0" y2="100" stroke="#fb7185" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+                                        <circle id="fsEffortCursorHalo" cx="0" cy="94" r="7" fill="#f43f5e" opacity="0.28"/>
+                                        <circle id="fsEffortCursorDot" cx="0" cy="94" r="3.8" fill="#f43f5e" stroke="#ffffff" stroke-width="1.6"/>
+                                    </svg>
+                                </div>
+
+                                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
+                                    <span id="fsGlobalElapsed" class="text-rose-400 font-extrabold">00:00</span>
+                                    <span id="fsEffortCurrentLabel" class="text-slate-300 font-bold truncate px-0.5">MEDIO</span>
+                                    <span id="fsGlobalRemaining" class="text-slate-400">00:00</span>
+                                </div>
                             </div>
 
-                            <div class="flex-1 min-h-0 w-full relative my-1">
-                                <svg id="fsEffortSvg" viewBox="0 0 200 240" preserveAspectRatio="none" class="w-full h-full overflow-visible">
-                                    <defs>
-                                        <clipPath id="fsDoneClip">
-                                            <rect id="fsDoneClipRect" x="0" y="-10" width="0" height="260"></rect>
-                                        </clipPath>
-                                        <linearGradient id="fsRedAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                                            <stop offset="0%" stop-color="#ef4444" stop-opacity="0.32"/>
-                                            <stop offset="100%" stop-color="#ef4444" stop-opacity="0.02"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <line x1="0" y1="45" x2="200" y2="45" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-                                    <line x1="0" y1="120" x2="200" y2="120" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-                                    <line x1="0" y1="195" x2="200" y2="195" stroke="#334155" stroke-width="1"/>
-                                    <polygon id="fsEffortAreaRed" points="0,195 200,195" fill="url(#fsRedAreaGrad)" clip-path="url(#fsDoneClip)"/>
-                                    <polyline id="fsEffortLineWhite" points="" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
-                                    <polyline id="fsEffortLineRed" points="" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#fsDoneClip)"/>
-                                    <line id="fsEffortCursorLine" x1="0" y1="30" x2="0" y2="208" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="3 2"/>
-                                    <circle id="fsEffortCursorDot" cx="0" cy="195" r="5.5" fill="#ef4444" stroke="#ffffff" stroke-width="2"/>
-                                </svg>
-                            </div>
+                            <!-- SEZIONE 2: GRAFICO PEZZO ATTUALE -->
+                            <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
+                                <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider text-sky-400 truncate">BRANO</span>
+                                    </div>
+                                    <span id="fsTrackProgressPct" class="font-mono text-[10px] font-black text-sky-300 bg-sky-500/20 border border-sky-500/40 px-1.5 rounded shrink-0">0%</span>
+                                </div>
 
-                            <div class="pt-1 border-t border-slate-800 flex items-center justify-between text-[10px] font-mono shrink-0">
-                                <span id="fsGlobalElapsed" class="text-rose-400 font-extrabold">00:00</span>
-                                <span id="fsEffortCurrentLabel" class="text-slate-300 font-bold truncate px-1">SELLA</span>
-                                <span id="fsGlobalRemaining" class="text-slate-400">00:00</span>
+                                <div class="flex-1 min-h-0 w-full relative my-1">
+                                    <svg id="fsTrackSvg" viewBox="0 0 200 110" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                                        <defs>
+                                            <clipPath id="fsTrackDoneClip">
+                                                <rect id="fsTrackDoneClipRect" x="0" y="-10" width="0" height="130"></rect>
+                                            </clipPath>
+                                            <linearGradient id="fsTrackFutureGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
+                                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01"/>
+                                            </linearGradient>
+                                            <linearGradient id="fsTrackActiveGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52"/>
+                                                <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.16"/>
+                                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+                                            </linearGradient>
+                                            <filter id="fsGlowSky" x="-20%" y="-20%" width="140%" height="140%">
+                                                <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                                                <feMerge>
+                                                    <feMergeNode in="blur"/>
+                                                    <feMergeNode in="SourceGraphic"/>
+                                                </feMerge>
+                                            </filter>
+                                        </defs>
+                                        <line x1="0" y1="18" x2="200" y2="18" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2.5 2.5"/>
+                                        <line x1="0" y1="56" x2="200" y2="56" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2.5 2.5"/>
+                                        <line x1="0" y1="94" x2="200" y2="94" stroke="#334155" stroke-width="1"/>
+                                        <path id="fsTrackAreaFuture" d="M 0 94 L 200 94 Z" fill="url(#fsTrackFutureGrad)"/>
+                                        <path id="fsTrackPathWhite" d="" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+                                        <path id="fsTrackAreaActive" d="M 0 94 L 200 94 Z" fill="url(#fsTrackActiveGrad)" clip-path="url(#fsTrackDoneClip)"/>
+                                        <path id="fsTrackPathActive" d="" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#fsTrackDoneClip)" filter="url(#fsGlowSky)"/>
+                                        <line id="fsTrackCursorLine" x1="0" y1="8" x2="0" y2="100" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+                                        <circle id="fsTrackCursorHalo" cx="0" cy="94" r="7" fill="#38bdf8" opacity="0.30"/>
+                                        <circle id="fsTrackCursorDot" cx="0" cy="94" r="3.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1.6"/>
+                                    </svg>
+                                </div>
+
+                                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
+                                    <span id="fsTrackGraphElapsed" class="text-sky-400 font-extrabold">00:00</span>
+                                    <span id="fsTrackGraphPhase" class="text-slate-200 font-bold truncate px-0.5">SELLA</span>
+                                    <span id="fsTrackGraphRemaining" class="text-slate-400">-00:00</span>
+                                </div>
                             </div>
                         </div>
 
@@ -1498,94 +1571,147 @@
         }
 
         let fsEffortSamples = [];
+        let fsTrackGraphSamples = [];
 
-        function computeTrackMacroEffortScore(track, segType) {
-            const clampedBpm = Math.max(50, Math.min(130, Number(track.bpm) || 100));
-            const climbFactor = (130 - clampedBpm) / 80;
-
-            if (segType === 'cooldown') return 0;
-            if (segType === 'running' || segType === 'running_inc' || segType === 'jump2' || segType === 'jump4') return 2;
-            if (segType === 'jump8' || segType === 'sella_inc') return 2;
-            if (segType === 'ritmo' || segType === 'mantieni') return 1;
-            if (segType === 'sella') return climbFactor > 0.45 ? 1 : 0;
-            return 1;
+        function computePhaseIntensityValue(track, segType) {
+            const bpm = Number(track && track.bpm) || 100;
+            // Normalized intensity from 0.12 (low recovery) to 0.96 (max sprint/running/jump2)
+            const rpmBonus = Math.max(0, Math.min(0.14, (bpm - 85) / 85 * 0.14));
+            const baseMap = {
+                cooldown: 0.14,
+                sella: bpm <= 105 ? 0.36 : 0.28,
+                ritmo: 0.48,
+                mantieni: 0.54,
+                sella_inc: 0.68,
+                jump8: 0.72,
+                jump4: 0.80,
+                running: 0.85,
+                jump2: 0.90,
+                running_inc: 0.95
+            };
+            const base = baseMap[segType] !== undefined ? baseMap[segType] : 0.42;
+            return Math.max(0.12, Math.min(0.96, base + (segType === 'cooldown' ? 0 : rpmBonus * 0.5)));
         }
 
-        function renderFullLessonGraphFs() {
-            const lineWhite = document.getElementById('fsEffortLineWhite');
-            const lineRed = document.getElementById('fsEffortLineRed');
-            const areaRed = document.getElementById('fsEffortAreaRed');
-            const totalDur = getTotalLessonDuration() || 1;
+        function buildSmoothSteppedProfile(blocks, totalDur, svgW, baseY, topY) {
+            // Converts intervals [{startSec, endSec, intensity, label}] into smooth telemetry curve points + lookup samples
+            const curvePts = [];
+            const samples = [];
+            const spanY = baseY - topY;
 
-            const svgW = 200;
-            const levelY = [195, 120, 45];
-            const levelNames = ['BASSO', 'MEDIO', 'ALTO'];
-
-            const points = [];
-            fsEffortSamples = [];
-
-            let prevLevel = null;
-            let blockStartSec = 0;
-
-            const macroBlocks = [];
-            state.tracks.forEach(function(track, tIdx) {
-                const trackStart = getLessonElapsedBeforeTrack(tIdx);
-                const mainSeg = track.segments.reduce(function(best, s) {
-                    const durBest = best ? (best.end - best.start) : 0;
-                    return (s.end - s.start) > durBest ? s : best;
-                }, null) || { type: 'sella' };
-                const lvl = computeTrackMacroEffortScore(track, mainSeg.type);
-
-                if (prevLevel === null) {
-                    prevLevel = lvl;
-                    blockStartSec = trackStart;
-                } else if (lvl !== prevLevel) {
-                    macroBlocks.push({
-                        startSec: blockStartSec,
-                        endSec: trackStart,
-                        level: prevLevel
-                    });
-                    prevLevel = lvl;
-                    blockStartSec = trackStart;
-                }
-            });
-
-            if (prevLevel !== null) {
-                macroBlocks.push({
-                    startSec: blockStartSec,
-                    endSec: totalDur,
-                    level: prevLevel
-                });
-            }
-
-            macroBlocks.forEach(function(b) {
-                const y = levelY[b.level];
+            blocks.forEach(function(b, idx) {
+                const y = baseY - (b.intensity * spanY);
                 const xStart = (b.startSec / totalDur) * svgW;
                 const xEnd = (b.endSec / totalDur) * svgW;
+                const segW = xEnd - xStart;
+                const ramp = Math.min(3.5, segW * 0.18);
 
-                points.push(xStart.toFixed(1) + ',' + y);
-                points.push(xEnd.toFixed(1) + ',' + y);
+                if (idx === 0) {
+                    curvePts.push({ x: xStart, y: y });
+                } else {
+                    curvePts.push({ x: xStart + ramp, y: y });
+                }
+                if (idx < blocks.length - 1) {
+                    curvePts.push({ x: Math.max(xStart + ramp, xEnd - ramp), y: y });
+                } else {
+                    curvePts.push({ x: xEnd, y: y });
+                }
 
-                fsEffortSamples.push({
+                samples.push({
                     startSec: b.startSec,
                     endSec: b.endSec,
                     xStart: xStart,
                     xEnd: xEnd,
                     y: y,
-                    label: levelNames[b.level]
+                    label: b.label
                 });
             });
 
-            const ptsStr = points.join(' ');
-            if (lineWhite) lineWhite.setAttribute('points', ptsStr);
-            if (lineRed) lineRed.setAttribute('points', ptsStr);
-            if (areaRed) {
-                if (points.length > 0) {
-                    areaRed.setAttribute('points', '0,195 ' + ptsStr + ' ' + svgW + ',195');
-                } else {
-                    areaRed.setAttribute('points', '0,195 ' + svgW + ',195');
+            if (curvePts.length === 0) {
+                return { lineD: '', areaD: 'M 0 ' + baseY + ' L ' + svgW + ' ' + baseY + ' Z', samples: [] };
+            }
+
+            // Build smooth cubic bezier SVG path through points
+            let lineD = 'M ' + curvePts[0].x.toFixed(1) + ' ' + curvePts[0].y.toFixed(1);
+            for (let i = 1; i < curvePts.length; i++) {
+                const p0 = curvePts[i - 1];
+                const p1 = curvePts[i];
+                const midX = ((p0.x + p1.x) / 2).toFixed(1);
+                lineD += ' C ' + midX + ' ' + p0.y.toFixed(1) + ', ' + midX + ' ' + p1.y.toFixed(1) + ', ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1);
+            }
+            const areaD = lineD + ' L ' + svgW + ' ' + baseY + ' L 0 ' + baseY + ' Z';
+            return { lineD: lineD, areaD: areaD, samples: samples };
+        }
+
+        function interpolateCursorY(samples, elapsedSec, fallbackY) {
+            if (!samples || samples.length === 0) return { y: fallbackY, label: '' };
+            for (let i = 0; i < samples.length; i++) {
+                const s = samples[i];
+                if (elapsedSec >= s.startSec && elapsedSec <= s.endSec) {
+                    return { y: s.y, label: s.label };
                 }
             }
+            const last = samples[samples.length - 1];
+            return { y: last.y, label: last.label };
+        }
+
+        function renderFullLessonGraphFs() {
+            const pathWhite = document.getElementById('fsEffortPathWhite');
+            const pathRed = document.getElementById('fsEffortPathRed');
+            const areaFuture = document.getElementById('fsEffortAreaFuture');
+            const areaRed = document.getElementById('fsEffortAreaRed');
+            const totalDur = getTotalLessonDuration() || 1;
+
+            const blocks = [];
+            state.tracks.forEach(function(track, tIdx) {
+                const trackStart = getLessonElapsedBeforeTrack(tIdx);
+                track.segments.forEach(function(seg) {
+                    const intensity = computePhaseIntensityValue(track, seg.type);
+                    const lvlLabel = intensity >= 0.72 ? 'ALTO' : (intensity >= 0.44 ? 'MEDIO' : 'BASSO');
+                    blocks.push({
+                        startSec: trackStart + seg.start,
+                        endSec: trackStart + seg.end,
+                        intensity: intensity,
+                        label: lvlLabel
+                    });
+                });
+            });
+
+            const profile = buildSmoothSteppedProfile(blocks, totalDur, 200, 94, 14);
+            fsEffortSamples = profile.samples;
+
+            if (pathWhite) pathWhite.setAttribute('d', profile.lineD);
+            if (pathRed) pathRed.setAttribute('d', profile.lineD);
+            if (areaFuture) areaFuture.setAttribute('d', profile.areaD);
+            if (areaRed) areaRed.setAttribute('d', profile.areaD);
+        }
+
+        function renderCurrentTrackGraphFs() {
+            const track = state.tracks[state.currentTrackIndex];
+            const pathWhite = document.getElementById('fsTrackPathWhite');
+            const pathActive = document.getElementById('fsTrackPathActive');
+            const areaFuture = document.getElementById('fsTrackAreaFuture');
+            const areaActive = document.getElementById('fsTrackAreaActive');
+
+            if (!track) return;
+            const dur = track.durationSec || 1;
+            const blocks = track.segments.map(function(seg) {
+                const style = PHASE_STYLES[seg.type] || PHASE_STYLES.sella;
+                return {
+                    startSec: seg.start,
+                    endSec: seg.end,
+                    intensity: computePhaseIntensityValue(track, seg.type),
+                    label: style.short
+                };
+            });
+
+            const profile = buildSmoothSteppedProfile(blocks, dur, 200, 94, 14);
+            fsTrackGraphSamples = profile.samples;
+
+            if (pathWhite) pathWhite.setAttribute('d', profile.lineD);
+            if (pathActive) pathActive.setAttribute('d', profile.lineD);
+            if (areaFuture) areaFuture.setAttribute('d', profile.areaD);
+            if (areaActive) areaActive.setAttribute('d', profile.areaD);
         }
 
         function renderPlaylistSidebar() {
@@ -1692,6 +1818,7 @@
 
             renderTimelineBlocksInto(document.getElementById('trackTimelineContainer'), track, false);
             renderTimelineBlocksInto(document.getElementById('lmTimelineContainer'), track, true);
+            renderCurrentTrackGraphFs();
 
             const ticksContainer = document.getElementById('timelineTicksContainer');
             ticksContainer.innerHTML = '';
@@ -1920,10 +2047,12 @@
             if (fsGlobRem) fsGlobRem.textContent = formatSeconds(globalRemaining);
 
             const svgW = 200;
+            // 1) Aggiornamento grafico LEZIONE
             const curX = (globalPct / 100) * svgW;
             const clipRect = document.getElementById('fsDoneClipRect');
             const cursorLine = document.getElementById('fsEffortCursorLine');
             const cursorDot = document.getElementById('fsEffortCursorDot');
+            const cursorHalo = document.getElementById('fsEffortCursorHalo');
             const effortLabelEl = document.getElementById('fsEffortCurrentLabel');
 
             if (clipRect) clipRect.setAttribute('width', curX.toFixed(1));
@@ -1932,22 +2061,48 @@
                 cursorLine.setAttribute('x2', curX.toFixed(1));
             }
 
-            let curY = 214;
-            let curLabel = style.short;
-            for (let i = 0; i < fsEffortSamples.length; i++) {
-                const s = fsEffortSamples[i];
-                if (globalElapsed >= s.startSec && globalElapsed <= s.endSec) {
-                    curY = s.y;
-                    curLabel = s.label;
-                    break;
-                }
-            }
+            const lessonCursor = interpolateCursorY(fsEffortSamples, globalElapsed, 94);
             if (cursorDot) {
                 cursorDot.setAttribute('cx', curX.toFixed(1));
-                cursorDot.setAttribute('cy', curY.toFixed(1));
+                cursorDot.setAttribute('cy', lessonCursor.y.toFixed(1));
+            }
+            if (cursorHalo) {
+                cursorHalo.setAttribute('cx', curX.toFixed(1));
+                cursorHalo.setAttribute('cy', lessonCursor.y.toFixed(1));
             }
             if (effortLabelEl) {
-                effortLabelEl.textContent = curLabel;
+                effortLabelEl.textContent = lessonCursor.label || style.short;
+            }
+
+            // 2) Aggiornamento grafico PEZZO ATTUALE
+            const trkCurX = (pct / 100) * svgW;
+            const trkPctEl = document.getElementById('fsTrackProgressPct');
+            const trkElapEl = document.getElementById('fsTrackGraphElapsed');
+            const trkRemEl = document.getElementById('fsTrackGraphRemaining');
+            const trkPhaseEl = document.getElementById('fsTrackGraphPhase');
+            const trkClipRect = document.getElementById('fsTrackDoneClipRect');
+            const trkCursorLine = document.getElementById('fsTrackCursorLine');
+            const trkCursorDot = document.getElementById('fsTrackCursorDot');
+            const trkCursorHalo = document.getElementById('fsTrackCursorHalo');
+
+            if (trkPctEl) trkPctEl.textContent = Math.round(pct) + '%';
+            if (trkElapEl) trkElapEl.textContent = elapsedStr;
+            if (trkRemEl) trkRemEl.textContent = remainingStr;
+            if (trkPhaseEl) trkPhaseEl.textContent = style.short;
+            if (trkClipRect) trkClipRect.setAttribute('width', trkCurX.toFixed(1));
+            if (trkCursorLine) {
+                trkCursorLine.setAttribute('x1', trkCurX.toFixed(1));
+                trkCursorLine.setAttribute('x2', trkCurX.toFixed(1));
+            }
+
+            const trackCursor = interpolateCursorY(fsTrackGraphSamples, elapsed, 94);
+            if (trkCursorDot) {
+                trkCursorDot.setAttribute('cx', trkCurX.toFixed(1));
+                trkCursorDot.setAttribute('cy', trackCursor.y.toFixed(1));
+            }
+            if (trkCursorHalo) {
+                trkCursorHalo.setAttribute('cx', trkCurX.toFixed(1));
+                trkCursorHalo.setAttribute('cy', trackCursor.y.toFixed(1));
             }
 
             state.tracks.forEach(function(_, idx) {
