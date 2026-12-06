@@ -987,8 +987,8 @@
 
         const PHASE_STYLES = {
             lesson_cooldown: {label:'TERMINE LEZIONE DEFATICAMENTO',short:'TERMINE LEZIONE DEFATICAMENTO',badge:'DEFATICAMENTO',desc:'Scarico finale',cardClass:'bg-indigo-600 border-indigo-400',barColor:'#6366f1',textColor:'text-white'},
-            ritmo_inc: {label:'RITMO • INCREMENTO ↑',short:'↑ INC RITMO',badge:'↑ RESISTENZA',desc:'Incrementa la resistenza',cardClass:'bg-orange-700 border-orange-400',barColor:'#ea580c',textColor:'text-white'},
-            ritmo_dec: {label:'RITMO • DIMINUZIONE ↓',short:'↓ DEC RITMO',badge:'↓ RESISTENZA',desc:'Diminuisci la resistenza',cardClass:'bg-amber-600 border-amber-400',barColor:'#f59e0b',textColor:'text-white'},
+            ritmo_inc: {label:'INCREMENTO RESISTENZA',short:'↑ INCREMENTO RESISTENZA',badge:'↑ RESISTENZA',desc:'Incrementa la resistenza',cardClass:'bg-orange-700 border-orange-400',barColor:'#ea580c',textColor:'text-white'},
+            ritmo_dec: {label:'DIMINUZIONE RESISTENZA',short:'↓ DIMINUZIONE RESISTENZA',badge:'↓ RESISTENZA',desc:'Diminuisci la resistenza',cardClass:'bg-amber-600 border-amber-400',barColor:'#f59e0b',textColor:'text-white'},
             jump_mixed: { label: 'JUMP MISTI', short: 'JUMP MISTI', badge: 'JUMP MISTI', desc: 'Alternanza di Jump di diversa durata', cardClass: 'bg-orange-700 border-orange-400', barColor: '#ea580c', textColor: 'text-white' },
             jump_mixed_short: { label: 'JUMP MISTI', short: 'JUMP MISTI', badge: 'JUMP MISTI', desc: 'Alternanza di Jump brevi', cardClass: 'bg-red-600 border-red-300', barColor: '#dc2626', textColor: 'text-white' },
             running_hard: { label: 'RUNNING INTENSO', short: 'RUNNING INTENSO', badge: 'RUNNING INTENSO', desc: 'Running lento con resistenza elevata', cardClass: 'bg-fuchsia-700 border-fuchsia-400', barColor: '#a21caf', textColor: 'text-white' },
@@ -2022,13 +2022,34 @@
                 block.style.backgroundColor = style.barColor;
                 block.className = 'h-full border-r border-black/50 flex flex-col items-center justify-center px-0.5 overflow-hidden relative';
 
-                if (widthPct > (compact ? 4.5 : 5.5)) {
-                    block.innerHTML =
-                        '<span class="' + (compact ? 'text-[10px] sm:text-xs' : 'text-[11px] sm:text-xs') + ' font-black tracking-tight ' + style.textColor + ' uppercase truncate max-w-full">' +
-                            style.short +
-                        '</span>' +
-                        (widthPct > 9 ? '<span class="text-[9px] sm:text-[10px] font-mono font-bold ' + style.textColor + ' opacity-90">' + formatSeconds(seg.start) + '</span>' : '');
+                block.style.minWidth = '0';
+                block.style.flexShrink = '0';
+                block.title = style.label + ' • ' + formatSeconds(seg.start);
+                const label = document.createElement('span');
+                label.className = 'font-black tracking-tight ' + style.textColor + ' uppercase text-center';
+                label.style.cssText = 'max-width:100%;line-height:1.05;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(7px, 1.6vw, 12px)';
+                label.textContent = style.short;
+                const time = document.createElement('span');
+                time.className = 'font-mono font-bold ' + style.textColor + ' opacity-90';
+                time.style.cssText = 'white-space:nowrap;line-height:1.1;flex-shrink:0;font-size:clamp(7px, 1.5vw, 10px)';
+                time.textContent = formatSeconds(seg.start);
+                block.appendChild(label);
+                block.appendChild(time);
+                const fitTime = () => {
+                    const available = block.clientWidth - 2;
+                    if (available <= 0) return;
+                    time.style.transform = '';
+                    if (time.scrollWidth > available) time.style.transform = 'scaleX(' + (available / time.scrollWidth) + ')';
+                };
+                if (typeof ResizeObserver !== 'undefined') {
+                    // Observe the block only while it is attached.
+                    const observer = new ResizeObserver(() => {
+                        if (!block.isConnected) { observer.disconnect(); return; }
+                        fitTime();
+                    });
+                    observer.observe(block);
                 }
+                requestAnimationFrame(fitTime);
                 containerEl.appendChild(block);
             });
         }
