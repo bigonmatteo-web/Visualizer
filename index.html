@@ -986,6 +986,13 @@
         ].join('\n');
 
         const PHASE_STYLES = {
+            jump_mixed: { label: 'JUMP MISTI', short: 'JUMP MISTI', badge: 'JUMP MISTI', desc: 'Alternanza di Jump di diversa durata', cardClass: 'bg-orange-700 border-orange-400', barColor: '#ea580c', textColor: 'text-white' },
+            jump_mixed_short: { label: 'JUMP MISTI', short: 'JUMP MISTI', badge: 'JUMP MISTI', desc: 'Alternanza di Jump brevi', cardClass: 'bg-red-600 border-red-300', barColor: '#dc2626', textColor: 'text-white' },
+            running_hard: { label: 'RUNNING INTENSO', short: 'RUNNING INTENSO', badge: 'RUNNING INTENSO', desc: 'Running lento con resistenza elevata', cardClass: 'bg-fuchsia-700 border-fuchsia-400', barColor: '#a21caf', textColor: 'text-white' },
+            speed_hard: { label: 'VELOCITÀ INTENSA', short: 'VELOCITÀ INTENSA', badge: 'VELOCITÀ INTENSA', desc: 'Pedalata veloce intensa', cardClass: 'bg-red-600 border-red-300', barColor: '#dc2626', textColor: 'text-white' },
+            sella_mantieni: { label: 'SELLA MANTIENI', short: 'SELLA MANTIENI', badge: 'SELLA MANTIENI', desc: 'Ritorna in sella e mantieni', cardClass: 'bg-yellow-700 border-yellow-400', barColor: '#ca8a04', textColor: 'text-white' },
+            sella_dec: { label: 'SELLA • DIMINUZIONE ↓', short: 'SELLA • DIMINUZIONE ↓', badge: 'SELLA • DIMINUZIONE ↓', desc: 'Diminuisci la resistenza in sella', cardClass: 'bg-slate-800 border-slate-500', barColor: '#475569', textColor: 'text-white' },
+            running_dec: { label: 'RUNNING • DIMINUZIONE ↓', short: 'RUNNING • DIMINUZIONE ↓', badge: 'RUNNING • DIMINUZIONE ↓', desc: 'Diminuisci la resistenza in running', cardClass: 'bg-purple-600 border-purple-300', barColor: '#9333ea', textColor: 'text-white' },
             sella: {
                 label: 'SELLA',
                 short: 'SELLA',
@@ -1408,6 +1415,18 @@
             return tracks;
         }
 
+        function notePhase(prefix) {
+            const p = prefix.toUpperCase().replace(/\s+/g, '');
+            if (p === 'R+') return 'running_hard';
+            if (p === 'V+') return 'speed_hard';
+            if (p === 'R') return 'running';
+            if (p === 'JX8') return 'jump8';
+            if (p === 'JX4') return 'jump4';
+            if (p === 'JX2') return 'jump2';
+            if (/^JX[842]{2,}$/.test(p)) return p.includes('8') ? 'jump_mixed' : 'jump_mixed_short';
+            return 'sella';
+        }
+
         function finalizeTrackSegments(track) {
             const dur = track.durationSec;
             const rawIntervals = [];
@@ -1424,13 +1443,14 @@
                     let prefix = '';
                     let timePart = line;
 
-                    const prefixMatch = line.match(/^(ri|ritmo|J\s*x\s*\d+|R)\s+(.*)$/i);
+                    const prefixMatch = line.match(/^(ri|ritmo|J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+(.*)$/i);
                     if (prefixMatch) {
                         prefix = prefixMatch[1].toUpperCase().replace(/\s+/g, '');
                         timePart = prefixMatch[2];
                     }
 
-                    const points = timePart.split('>').map(function(p) { return p.trim(); });
+                    const signedPoints = timePart.split('>').map(function(p) { return p.trim(); });
+                    const points = signedPoints.map(p => p.replace(/^-\s*/, ''));
 
                     if (prefix === 'RI' || prefix === 'RITMO') {
                         const t1 = parseTimeToSeconds(points[0]);
@@ -1441,11 +1461,7 @@
                         continue;
                     }
 
-                    let baseType = 'sella';
-                    if (prefix === 'JX8') baseType = 'jump8';
-                    else if (prefix === 'JX4') baseType = 'jump4';
-                    else if (prefix === 'JX2') baseType = 'jump2';
-                    else if (prefix === 'R') baseType = 'running';
+                    let baseType = notePhase(prefix);
 
                     if (points.length === 2) {
                         const start = parseTimeToSeconds(points[0]);
@@ -1454,29 +1470,28 @@
                             rawIntervals.push({ start: start, end: end, type: baseType });
                         }
                     } else if (points.length >= 3) {
+                        let resistanceStep = 0;
                         for (let i = 0; i < points.length - 1; i++) {
                             const s = parseTimeToSeconds(points[i]);
                             const e = points[i + 1] ? parseTimeToSeconds(points[i + 1]) : null;
                             if (s !== null) {
                                 let segType = baseType;
                                 if (i >= 1) {
-                                    if (baseType === 'running') segType = 'running_inc';
-                                    else if (baseType === 'sella') segType = 'sella_inc';
+                                    const down = /^-/.test(signedPoints[i]);
+                                    resistanceStep += down ? -1 : 1;
+                                    if (baseType === 'running') segType = down ? 'running_dec' : 'running_inc';
+                                    else if (baseType === 'sella') segType = down ? 'sella_dec' : 'sella_inc';
                                 }
-                                rawIntervals.push({ start: s, end: e, type: segType });
+                                rawIntervals.push({ start: s, end: e, type: segType, resistanceStep: /^(sella|running)$/.test(baseType) ? resistanceStep : undefined, resistanceBase: baseType });
                             }
                         }
                     }
                 } else {
-                    const singleMatch = line.match(/^(?:(J\s*x\s*\d+|R)\s+)?(\d{1,2}[:.]\d{2})$/i);
+                    const singleMatch = line.match(/^(?:(J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+)?(\d{1,2}[:.]\d{2})$/i);
                     if (singleMatch) {
                         const pfx = (singleMatch[1] || '').toUpperCase().replace(/\s+/g, '');
                         const s = parseTimeToSeconds(singleMatch[2]);
-                        let segType = 'sella';
-                        if (pfx === 'JX8') segType = 'jump8';
-                        else if (pfx === 'JX4') segType = 'jump4';
-                        else if (pfx === 'JX2') segType = 'jump2';
-                        else if (pfx === 'R') segType = 'running';
+                        let segType = notePhase(pfx);
                         if (s !== null) {
                             rawIntervals.push({ start: s, end: null, type: segType });
                         }
@@ -1500,7 +1515,7 @@
                 e = Math.max(s, Math.min(dur, e));
 
                 if (e > s) {
-                    expanded.push({ start: s, end: e, type: iv.type });
+                    expanded.push({ start: s, end: e, type: iv.type, resistanceStep: iv.resistanceStep, resistanceBase: iv.resistanceBase });
                 }
 
                 if (iv.isMantieniTrigger && iv.end !== null) {
@@ -1533,13 +1548,14 @@
                     segments.push({ start: cursor, end: seg.start, type: 'sella' });
                 }
                 if (seg.end > seg.start) {
-                    segments.push({ start: seg.start, end: seg.end, type: seg.type });
+                    segments.push({ start: seg.start, end: seg.end, type: seg.type, resistanceStep: seg.resistanceStep, resistanceBase: seg.resistanceBase });
                     cursor = seg.end;
                 }
             }
 
             if (cursor < dur) {
-                segments.push({ start: cursor, end: dur, type: 'sella' });
+                const last = segments[segments.length - 1];
+                segments.push({ start: cursor, end: dur, type: last && /^running/.test(last.type) ? 'sella_mantieni' : 'mantieni' });
             }
 
             track.segments = segments;
@@ -1587,11 +1603,24 @@
         let fsEffortSamples = [];
         let fsTrackGraphSamples = [];
 
-        function computePhaseIntensityValue(track, segType) {
+        function resistanceIntensity(segment) {
+            const center = segment.resistanceBase === 'running' ? 0.68 : 0.50;
+            const step = segment.resistanceStep;
+            return center + (step >= 0 ? (0.93 - center) : (center - 0.18)) * step / (Math.abs(step) + 2);
+        }
+
+        function computePhaseIntensityValue(track, segType, segment) {
             const bpm = Number(track && track.bpm) || 100;
             // Normalized intensity from 0.12 (low recovery) to 0.96 (max sprint/running/jump2)
             const rpmBonus = Math.max(0, Math.min(0.14, (bpm - 85) / 85 * 0.14));
             const baseMap = {
+                jump_mixed: 0.83,
+                jump_mixed_short: 0.9,
+                running_hard: 0.95,
+                speed_hard: 0.94,
+                sella_mantieni: 0.54,
+                sella_dec: 0.25,
+                running_dec: 0.65,
                 cooldown: 0.14,
                 sella: bpm <= 105 ? 0.36 : 0.28,
                 ritmo: 0.48,
@@ -1603,7 +1632,7 @@
                 jump2: 0.90,
                 running_inc: 0.95
             };
-            const base = baseMap[segType] !== undefined ? baseMap[segType] : 0.42;
+            const base = segment && Number.isFinite(segment.resistanceStep) ? resistanceIntensity(segment) : (baseMap[segType] !== undefined ? baseMap[segType] : 0.42);
             return Math.max(0.12, Math.min(0.96, base + (segType === 'cooldown' ? 0 : rpmBonus * 0.5)));
         }
 
@@ -1691,6 +1720,27 @@
 
             let base = 0.30;
             switch (segType) {
+                case 'jump_mixed':
+                    base = 0.77;
+                    break;
+                case 'jump_mixed_short':
+                    base = 0.84;
+                    break;
+                case 'running_hard':
+                    base = 0.94;
+                    break;
+                case 'speed_hard':
+                    base = 0.92;
+                    break;
+                case 'sella_mantieni':
+                    base = 0.48;
+                    break;
+                case 'sella_dec':
+                    base = 0.25;
+                    break;
+                case 'running_dec':
+                    base = 0.6;
+                    break;
                 case 'cooldown':
                     base = 0.14;
                     break;
@@ -1759,6 +1809,7 @@
 
                     const segDur = Math.max(1, activeSeg.end - activeSeg.start);
                     const elapsedInSeg = Math.max(0, localSec - activeSeg.start);
+                    if (Number.isFinite(activeSeg.resistanceStep)) return resistanceIntensity(activeSeg);
                     return getPhaseEffortLevel(track, activeSeg.type, elapsedInSeg, segDur);
                 }
 
@@ -1878,7 +1929,7 @@
                 return {
                     startSec: seg.start,
                     endSec: seg.end,
-                    intensity: computePhaseIntensityValue(track, seg.type),
+                    intensity: computePhaseIntensityValue(track, seg.type, seg),
                     label: style.short
                 };
             });
