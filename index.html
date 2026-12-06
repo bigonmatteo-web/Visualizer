@@ -986,6 +986,9 @@
         ].join('\n');
 
         const PHASE_STYLES = {
+            lesson_cooldown: {label:'TERMINE LEZIONE DEFATICAMENTO',short:'TERMINE LEZIONE DEFATICAMENTO',badge:'DEFATICAMENTO',desc:'Scarico finale',cardClass:'bg-indigo-600 border-indigo-400',barColor:'#6366f1',textColor:'text-white'},
+            ritmo_inc: {label:'RITMO • INCREMENTO ↑',short:'↑ INC RITMO',badge:'↑ RESISTENZA',desc:'Incrementa la resistenza',cardClass:'bg-orange-700 border-orange-400',barColor:'#ea580c',textColor:'text-white'},
+            ritmo_dec: {label:'RITMO • DIMINUZIONE ↓',short:'↓ DEC RITMO',badge:'↓ RESISTENZA',desc:'Diminuisci la resistenza',cardClass:'bg-amber-600 border-amber-400',barColor:'#f59e0b',textColor:'text-white'},
             jump_mixed: { label: 'JUMP MISTI', short: 'JUMP MISTI', badge: 'JUMP MISTI', desc: 'Alternanza di Jump di diversa durata', cardClass: 'bg-orange-700 border-orange-400', barColor: '#ea580c', textColor: 'text-white' },
             jump_mixed_short: { label: 'JUMP MISTI', short: 'JUMP MISTI', badge: 'JUMP MISTI', desc: 'Alternanza di Jump brevi', cardClass: 'bg-red-600 border-red-300', barColor: '#dc2626', textColor: 'text-white' },
             running_hard: { label: 'RUNNING INTENSO', short: 'RUNNING INTENSO', badge: 'RUNNING INTENSO', desc: 'Running lento con resistenza elevata', cardClass: 'bg-fuchsia-700 border-fuchsia-400', barColor: '#a21caf', textColor: 'text-white' },
@@ -1385,8 +1388,10 @@
 
             const headerRegex = /^(.*?)\s+(?:(\d{1,2}[:.]\d{2})\s+(\d{2,3})|(\d{2,3})\s+(\d{1,2}[:.]\d{2}))$/;
 
-            for (const line of lines) {
-                const headerMatch = line.match(headerRegex);
+            for (let li = 0; li < lines.length; li++) {
+                const line = lines[li];
+                const coolHeader = /^defaticamento$/i.test(lines[li+1] || '') ? line.match(/^(.+?)\s+(\d{1,2}[:.]\d{2})$/) : null;
+                const headerMatch = line.match(headerRegex) || (coolHeader ? [line,coolHeader[1],coolHeader[2],'60'] : null);
                 if (headerMatch) {
                     if (currentTrack) {
                         tracks.push(finalizeTrackSegments(currentTrack));
@@ -1429,6 +1434,10 @@
 
         function finalizeTrackSegments(track) {
             const dur = track.durationSec;
+            if (track.rawEvents.some(l => /^defaticamento$/i.test(l))) {
+                track.segments = [{start:0,end:dur,type:'lesson_cooldown'}];
+                return track;
+            }
             const rawIntervals = [];
             let ritmoOpenStart = null;
 
@@ -1443,14 +1452,30 @@
                     let prefix = '';
                     let timePart = line;
 
-                    const prefixMatch = line.match(/^(ri|ritmo|J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+(.*)$/i);
+                    const prefixMatch = line.match(/^(ri|ritmo|V\s+resistenza|J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+(.*)$/i);
                     if (prefixMatch) {
                         prefix = prefixMatch[1].toUpperCase().replace(/\s+/g, '');
                         timePart = prefixMatch[2];
                     }
 
                     const signedPoints = timePart.split('>').map(function(p) { return p.trim(); });
-                    const points = signedPoints.map(p => p.replace(/^-\s*/, ''));
+                    const points = signedPoints.map(p => p.replace(/^[+-]\s*/, ''));
+                    if (prefix === 'VRESISTENZA' || ((prefix === 'RI' || prefix === 'RITMO') && points.length >= 3) || signedPoints.some(p => /^[+-]/.test(p))) {
+                        const base = /^(RI|RITMO)$/.test(prefix) ? 'ritmo' : notePhase(prefix);
+                        let step = 0;
+                        for (let i=0;i<points.length;i++) {
+                            const signed = /^[+-]/.test(signedPoints[i]);
+                            if (i===points.length-1 && !signed) break;
+                            const start = parseTimeToSeconds(points[i]);
+                            if (start===null) continue;
+                            const change = signed ? (signedPoints[i][0]==='-'?-1:1) : (i>0?1:0);
+                            step += change;
+                            const family = base==='ritmo'?'ritmo':base==='running'?'running':'sella';
+                            const type = change===0?base:family+(change>0?'_inc':'_dec');
+                            rawIntervals.push({start,end:points[i+1]?parseTimeToSeconds(points[i+1]):null,type,resistanceStep:step,resistanceBase:base});
+                        }
+                        continue;
+                    }
 
                     if (prefix === 'RI' || prefix === 'RITMO') {
                         const t1 = parseTimeToSeconds(points[0]);
@@ -1621,6 +1646,7 @@
                 sella_mantieni: 0.54,
                 sella_dec: 0.25,
                 running_dec: 0.65,
+                lesson_cooldown: 0.14,
                 cooldown: 0.14,
                 sella: bpm <= 105 ? 0.36 : 0.28,
                 ritmo: 0.48,
@@ -1741,6 +1767,7 @@
                 case 'running_dec':
                     base = 0.6;
                     break;
+                case 'lesson_cooldown':
                 case 'cooldown':
                     base = 0.14;
                     break;
@@ -1840,7 +1867,8 @@
                 const frac = i / steps;
                 const sec = frac * totalDur;
                 const x = frac * svgW;
-                const val = evaluateLessonWorkFunction(sec);
+                const rawVal = evaluateLessonWorkFunction(sec);
+                const val = rawVal <= 0.2 ? rawVal : 0.2 + 0.78 * (rawVal - 0.2);
                 const y = baseY - (val * spanY);
                 pts.push({ x: x, y: y, sec: sec, val: val });
             }
