@@ -3,15 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AllSpinning – Versione candidata</title>
+    <title>AllSpinning – Collaudo editor note V19</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <script>
         
-const previewStorage = {getItem:k=>localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>localStorage.removeItem('allspinning_preview_v2:'+k)};
-const previewSessionStorage = {getItem:k=>sessionStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>sessionStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>sessionStorage.removeItem('allspinning_preview_v2:'+k)};
 tailwind.config = {
             darkMode: 'class',
             theme: {
@@ -160,9 +158,9 @@ tailwind.config = {
             flex: 0 0 auto !important;
             background: #070b14 !important;
             border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
-            padding: 12px 8px 4px 8px !important;
+            padding: 0px 8px 4px 8px !important;
         }
-    body[data-device-layout="large"] #lessonVideoWrapper:is(:fullscreen,.fake-fullscreen) #lessonVideoViewport{padding-top:clamp(72px,11vh,110px)!important}
+        body[data-device-layout="large"] #lessonVideoWrapper:is(:fullscreen,.fake-fullscreen) #lessonVideoViewport{padding-top:clamp(72px,11vh,110px)!important}
 body[data-device-layout="large"] #lessonVideoWrapper:is(:fullscreen,.fake-fullscreen) #fsRightLessonPanel{flex:0 0 25%!important;max-width:460px!important;min-width:180px!important}
 body[data-device-layout="large"] #fsTopHud{height:clamp(64px,10vh,100px);gap:8px}
 body[data-device-layout="large"] #fsTopHud span,body[data-device-layout="large"] #fsTopHud button,body[data-device-layout="large"] #fsTopHud #fsPhaseCard>div,body[data-device-layout="large"] #fsTrackTitle{font-size:clamp(12px,1.5vw,24px)!important}
@@ -176,14 +174,27 @@ body[data-device-layout="large"] #lmTimelineContainer span{font-size:clamp(13px,
 body[data-device-layout="large"] #fsIntensityBars{gap:4px!important}
 body[data-device-layout="large"] #fsIntensityBars span{height:16px!important;border:1px solid #94a3b8;box-sizing:border-box}
 body[data-device-layout="large"] #fsIntensityBars span[style*="51, 65, 85"]{background:#64748b!important}
+#lmTimelinePlayhead,#timelinePlayhead {background:transparent!important;width:3px!important;opacity:1!important;box-shadow:none!important;z-index:40!important}
+#lmTimelinePlayhead::before,#timelinePlayhead::before {content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='20' viewBox='0 0 5 20' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 0h5v20H0z'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 0 1px #fff);pointer-events:none}
+
 </style>
-</head>
+<style>
+#notesModal > div {overflow-y:auto;overscroll-behavior:contain;max-height:92vh;max-height:92dvh;}
+#notesModal > div > * {flex-shrink:0;}
+#notesTextarea {height:clamp(190px,32vh,420px);min-height:190px;flex:none;}
+#noteEditorTrackText {min-height:145px;resize:vertical;}
+#noteEditorTimeline {height:44px;}
+body[data-device-layout="large"] #noteEditorTimeline {height:clamp(58px,9vh,90px);}
+body[data-device-layout="large"] #noteEditorTimeline span {font-size:clamp(13px,1.5vw,24px)!important;}
+#noteEditorTimeline.note-editor-wide {min-width:760px;}
+#noteEditorModeBar button[aria-pressed="true"],#noteEditorTrackList button[aria-expanded="true"] {background:#15304c;border-color:#38bdf8;color:white;}
+</style></head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
 
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO DISPLAY — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;previewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;previewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO EDITOR NOTE V19 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;editorPreviewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;editorPreviewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -907,11 +918,35 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 </div>
             </div>
 
-            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><div id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></div><div class="my-3 flex-1 flex flex-col min-h-0">
-                <textarea id="notesTextarea" spellcheck="false"
+            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><div id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></div><div class="my-3 flex flex-col gap-2 min-w-0">
+ <div id="noteEditorModeBar" class="flex gap-2" role="group" aria-label="Visualizzazione delle note">
+ <button id="noteEditorSingleBtn" type="button" aria-pressed="true" onclick="setNoteEditorMode('single')" class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs font-bold">Nota unica</button>
+ <button id="noteEditorTracksBtn" type="button" aria-pressed="false" onclick="setNoteEditorMode('tracks')" class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs font-bold">Singoli brani</button></div>
+ <div id="noteEditorSinglePane" class="flex flex-col gap-2">
+ <p class="text-xs text-slate-400">Incolla tutte le note. Lascia almeno una riga vuota fra i brani. Puoi tornare qui in qualsiasi momento.</p>
+ <textarea id="notesTextarea" spellcheck="false"
                     class="w-full flex-1 min-h-[220px] bg-slate-950 border border-slate-700 rounded-2xl p-4 font-mono text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-500 resize-none leading-relaxed"
                     placeholder="Incolla qui il testo della tua nota..."></textarea>
-            </div>
+ <button type="button" onclick="setNoteEditorMode('tracks')" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-bold">Dividi in singoli brani ›</button></div>
+ <div id="noteEditorTracksPane" class="hidden flex flex-col gap-2">
+ <p id="noteEditorSummary" class="text-xs text-slate-300" aria-live="polite"></p>
+ <div id="noteEditorTrackList" class="flex flex-col gap-2"></div>
+ <button type="button" onclick="setNoteEditorMode('single')" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm font-bold text-white">← Torna alla nota unica</button></div>
+ <div id="noteEditorPanel" class="hidden flex flex-col gap-2 bg-slate-950/80 rounded-xl p-2 border border-slate-700">
+ <label for="noteEditorTrackText" class="text-xs font-bold text-slate-300">Note del brano (titolo, durata, RPM ed esercizi)</label>
+ <textarea id="noteEditorTrackText" spellcheck="false" oninput="noteEditorSyncTrack()" class="w-full bg-slate-900 rounded-xl p-3 border border-slate-700 font-mono text-sm text-white leading-relaxed"></textarea>
+ <p class="text-[11px] text-slate-400">Le modifiche restano nella bozza. Usa Salva e Genera Grafico solo quando hai finito.</p>
+ <button type="button" onclick="noteEditorCheckBar()" class="px-4 py-3 rounded-xl bg-sky-600 text-white text-sm font-black">Controlla barra</button>
+ <div id="noteEditorBarResult" class="hidden flex flex-col gap-2" aria-live="polite">
+ <p id="noteEditorBarHeading" class="font-bold text-sm text-white"></p>
+ <div id="noteEditorWarnings" class="hidden whitespace-pre-wrap text-xs text-amber-300 bg-amber-950/30 rounded-lg p-2"></div>
+ <div id="noteEditorBarContent" class="flex flex-col gap-2">
+ <div class="flex items-center justify-between gap-2"><span class="text-xs text-slate-400">Anteprima modalità lezione</span>
+ <button id="noteEditorWideBtn" type="button" onclick="noteEditorToggleWide()" aria-pressed="false" class="px-2 py-1 bg-slate-800 rounded-lg text-xs font-bold text-white">Barra larga</button></div>
+ <div class="overflow-x-auto w-full"><div id="noteEditorTimeline" class="relative w-full bg-slate-900 rounded-xl border border-slate-700 overflow-hidden flex"></div></div>
+ <div class="flex justify-between font-mono text-xs text-slate-400"><span>00:00</span><span id="noteEditorBarDuration"></span></div>
+ <div id="noteEditorDetails" class="flex flex-col gap-1"></div>
+ </div></div></div></div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
                 <button type="button" onclick="restoreDefaultNotes()"
@@ -941,6 +976,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
     </div>
 
     <script>
+        const editorPreviewStorage={getItem:k=>window.localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>window.localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>window.localStorage.removeItem('allspinning_preview_v2:'+k)};
         const DEFAULT_SPOTIFY_CLIENT_ID = '727a38fd77cf494eb67c8955d5512279';
         const STORAGE_LESSONS_KEY = 'spinning_saved_lessons_v1';
         const STORAGE_ACTIVE_ID_KEY = 'spinning_active_lesson_id_v1';
@@ -1152,7 +1188,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if (!force && (now - lastResumeSaveMs) < 2000) return;
             lastResumeSaveMs = now;
             try {
-                previewStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
+                editorPreviewStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
                     lessonId: state.activeLessonId,
                     trackIndex: state.currentTrackIndex,
                     elapsedSec: state.trackElapsedSec,
@@ -1162,12 +1198,12 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function clearPlaybackResumePosition() {
-            try { previewStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
+            try { editorPreviewStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
         }
 
         function restorePlaybackResumePosition() {
             try {
-                const raw = previewStorage.getItem(STORAGE_RESUME_KEY);
+                const raw = editorPreviewStorage.getItem(STORAGE_RESUME_KEY);
                 if (!raw) return;
                 const data = JSON.parse(raw);
                 if (!data || data.lessonId !== state.activeLessonId) return;
@@ -1203,29 +1239,29 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         function initLessonsArchive() {
             let saved = [];
             try {
-                const raw = previewStorage.getItem(STORAGE_LESSONS_KEY);
+                const raw = editorPreviewStorage.getItem(STORAGE_LESSONS_KEY);
                 if (raw) saved = JSON.parse(raw);
             } catch (e) {
                 saved = [];
             }
 
             if (!Array.isArray(saved) || saved.length === 0) {
-                const legacyTitle = previewStorage.getItem('spinning_lesson_title') || 'All spinning 014';
-                const legacyNotes = previewStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
+                const legacyTitle = editorPreviewStorage.getItem('spinning_lesson_title') || 'All spinning 014';
+                const legacyNotes = editorPreviewStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
                 saved = [{
                     id: 'lesson_014',
                     title: legacyTitle,
                     notes: legacyNotes,
                     updatedAt: Date.now()
                 }];
-                previewStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
+                editorPreviewStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
             }
 
             state.lessons = saved;
-            const activeId = previewStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+            const activeId = editorPreviewStorage.getItem(STORAGE_ACTIVE_ID_KEY);
             const found = state.lessons.find(function(l) { return l.id === activeId; }) || state.lessons[0];
             state.activeLessonId = found.id;
-            previewStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
+            editorPreviewStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
 
             document.getElementById('lessonTitleInput').value = found.title;
             document.getElementById('lmLessonTitle').textContent = found.title;
@@ -1234,8 +1270,8 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function persistLessonsArchive() {
-            previewStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
-            previewStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
+            editorPreviewStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
+            editorPreviewStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
             renderLessonsDropdowns();
         }
 
@@ -1262,14 +1298,14 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if (!lesson) return;
 
             state.activeLessonId = lesson.id;
-            previewStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
+            editorPreviewStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
 
             document.getElementById('lessonTitleInput').value = lesson.title;
             document.getElementById('lmLessonTitle').textContent = lesson.title;
             const modalTitle = document.getElementById('modalLessonTitleInput');
             const modalText = document.getElementById('notesTextarea');
             if (modalTitle) modalTitle.value = lesson.title;
-            if (modalText) modalText.value = lesson.notes;
+            if (modalText) {modalText.value = lesson.notes;noteEditorReset();}
 
             state.tracks = parseSamsungNotes(lesson.notes);
             state.currentTrackIndex = 0;
@@ -1383,7 +1419,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                     const merged=state.lessons.slice();
                     imported.forEach((l,i)=>{if(!merged.some(x=>x.title===l.title && x.notes===l.notes)) merged.push({id:'import_'+Date.now()+'_'+i,title:l.title,notes:l.notes,updatedAt:Date.now()});});
                     const added=merged.length-state.lessons.length;
-                    previewStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
+                    editorPreviewStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
                     state.lessons=merged;
                     state.activeLessonId=merged[0].id;
                     persistLessonsArchive();
@@ -2769,7 +2805,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             state.mode='spotify';
             previewEmergency('disconnessione simulata');
         }
-        window.addEventListener('DOMContentLoaded',()=>{const layout=previewStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=previewStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
+        window.addEventListener('DOMContentLoaded',()=>{const layout=editorPreviewStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=editorPreviewStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
         async function previewSpotifyCheck(){
           if(!state.spotifyToken){showToast('Spotify non collegato. Premi Connetti Spotify.');return;}
           try{
@@ -2880,7 +2916,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             }
 
             if (inputEl) inputEl.value = clientId;
-            previewStorage.setItem('spinning_spotify_client_id', clientId);
+            editorPreviewStorage.setItem('spinning_spotify_client_id', clientId);
 
             if (!window.crypto || !window.crypto.subtle) {
                 showSpotifyError('Connessione sicura HTTPS o Web Crypto non disponibile in questo browser.');
@@ -2889,7 +2925,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
             try {
                 const codeVerifier = generateRandomString(64);
-                previewStorage.setItem('spinning_spotify_verifier', codeVerifier);
+                editorPreviewStorage.setItem('spinning_spotify_verifier', codeVerifier);
 
                 const hashed = await sha256(codeVerifier);
                 const codeChallenge = base64encode(hashed);
@@ -2930,8 +2966,8 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
             if (!code) return;
 
-            const clientId = previewStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
-            const codeVerifier = previewStorage.getItem('spinning_spotify_verifier');
+            const clientId = editorPreviewStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
+            const codeVerifier = editorPreviewStorage.getItem('spinning_spotify_verifier');
 
             if (!codeVerifier) {
                 setMode('spotify');
@@ -2955,7 +2991,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 const data = await response.json().catch(function() { return {}; });
 
                 if (response.ok && data.access_token) {
-                    previewStorage.removeItem('spinning_spotify_verifier');
+                    editorPreviewStorage.removeItem('spinning_spotify_verifier');
                     state.spotifyToken = data.access_token;
                     state.spotifyRefreshToken = data.refresh_token || null;
                     state.spotifyTokenExpiresAt = Date.now() + ((data.expires_in || 3600) * 1000);
@@ -3131,10 +3167,97 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         /* ==================== MODALE NOTE & SCALETTA ==================== */
+
+let noteEditorActiveRange=null, noteEditorSelectedIndex=-1;
+function splitNoteEditorBlocks(raw){
+ const blocks=[],sep=/\r?\n[ \t]*\r?\n(?:[ \t]*\r?\n)*/g;let start=0,m;
+ const add=end=>{const value=raw.slice(start,end);if(value.trim())blocks.push({start,end,value});};
+ while((m=sep.exec(raw))!==null){add(m.index);start=sep.lastIndex;}add(raw.length);return blocks;
+}
+function noteEditorDescribe(raw){
+ const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),first=lines[0]||'';
+ const head=parseSamsungNotes(first+(/^defaticamento$/i.test(lines[1]||'')?'\n'+lines[1]:''));
+ const parsed=parseSamsungNotes(raw);
+ return {first,parsed,valid:head.length===1&&parsed.length===1,head:head[0]};
+}
+function noteEditorClearPreview(){
+ document.getElementById('noteEditorBarResult').classList.add('hidden');
+ document.getElementById('noteEditorTimeline').replaceChildren();document.getElementById('noteEditorDetails').replaceChildren();
+}
+function setNoteEditorMode(mode){
+ const single=mode!=='tracks';noteEditorClearPreview();noteEditorActiveRange=null;noteEditorSelectedIndex=-1;
+ document.getElementById('noteEditorSinglePane').classList.toggle('hidden',!single);
+ document.getElementById('noteEditorTracksPane').classList.toggle('hidden',single);
+ document.getElementById('noteEditorSingleBtn').setAttribute('aria-pressed',String(single));
+ document.getElementById('noteEditorTracksBtn').setAttribute('aria-pressed',String(!single));
+ const panel=document.getElementById('noteEditorPanel');panel.classList.add('hidden');
+ document.getElementById('noteEditorTracksPane').after(panel);if(!single)noteEditorRenderList(-1);
+}
+function noteEditorReset(){setNoteEditorMode('single');document.getElementById('previewNotesReport').classList.add('hidden');}
+function noteEditorRenderList(selected){
+ const blocks=splitNoteEditorBlocks(document.getElementById('notesTextarea').value);
+ const list=document.getElementById('noteEditorTrackList'),panel=document.getElementById('noteEditorPanel');
+ document.getElementById('noteEditorTracksPane').after(panel);panel.classList.add('hidden');noteEditorClearPreview();
+ list.replaceChildren();noteEditorActiveRange=null;noteEditorSelectedIndex=-1;let problems=0;
+ blocks.forEach((b,i)=>{
+  const d=noteEditorDescribe(b.value);if(!d.valid)problems++;
+  const card=document.createElement('div');card.className='flex flex-col gap-2 min-w-0';
+  const btn=document.createElement('button');btn.type='button';btn.className='w-full text-left px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700';
+  btn.setAttribute('aria-expanded',String(i===selected));
+  const title=document.createElement('div');title.className='font-black text-sm text-white break-words';
+  title.textContent=(i+1)+'. '+(d.head?d.head.title:(d.first||'Blocco senza titolo'))+(i===selected?'  ▴':'  ▾');
+  const desc=document.createElement('div');desc.className='text-xs '+(d.valid?'text-slate-300':'text-amber-300');
+  desc.textContent=d.valid?formatSeconds(d.head.durationSec)+' · '+d.head.bpm+' RPM'+(isCooldownTrack(d.parsed[0])?' · Defaticamento':''):d.parsed.length>1?'Più brani nello stesso blocco: manca una riga vuota.':'Intestazione da verificare: torna alla nota unica.';
+  btn.append(title,desc);btn.addEventListener('click',()=>noteEditorRenderList(noteEditorSelectedIndex===i?-1:i));
+  card.appendChild(btn);list.appendChild(card);
+  if(i===selected){noteEditorActiveRange={start:b.start,end:b.end};noteEditorSelectedIndex=i;document.getElementById('noteEditorTrackText').value=b.value;card.appendChild(panel);panel.classList.remove('hidden');}
+ });
+ document.getElementById('noteEditorSummary').textContent=blocks.length?blocks.length+' blocchi individuati'+(problems?' · '+problems+' da verificare (separazioni o intestazioni).':' · Seleziona un brano.'):'Nessuna nota: torna alla nota unica per incollare la scaletta.';
+}
+function noteEditorSyncTrack(){
+ if(!noteEditorActiveRange)return;
+ const master=document.getElementById('notesTextarea'),edited=document.getElementById('noteEditorTrackText').value;
+ const {start,end}=noteEditorActiveRange;master.value=master.value.slice(0,start)+edited+master.value.slice(end);
+ noteEditorActiveRange.end=start+edited.length;noteEditorClearPreview();
+}
+function noteEditorToggleWide(){
+ const active=document.getElementById('noteEditorTimeline').classList.toggle('note-editor-wide'),btn=document.getElementById('noteEditorWideBtn');
+ btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'Adatta allo schermo':'Barra larga';
+}
+function noteEditorCheckBar(){
+ if(!noteEditorActiveRange)return;
+ const d=noteEditorDescribe(document.getElementById('noteEditorTrackText').value);
+ const result=document.getElementById('noteEditorBarResult'),content=document.getElementById('noteEditorBarContent'),warning=document.getElementById('noteEditorWarnings'),heading=document.getElementById('noteEditorBarHeading'),timeline=document.getElementById('noteEditorTimeline'),details=document.getElementById('noteEditorDetails');
+ timeline.replaceChildren();details.replaceChildren();result.classList.remove('hidden');
+ if(!d.valid){heading.textContent='Verifica la divisione dei brani';warning.textContent=d.parsed.length>1?'Più canzoni nello stesso blocco. Torna alla nota unica e inserisci una riga vuota tra i brani.':'Intestazione non riconosciuta. Controlla titolo, durata e RPM nella nota unica.';warning.classList.remove('hidden');content.classList.add('hidden');return;}
+ const track=d.parsed[0],warnings=[];
+ heading.textContent=track.title+' · '+formatSeconds(track.durationSec)+' · '+track.bpm+' RPM';content.classList.remove('hidden');
+ const chain=/^(?:(?:ri|ritmo|V\s+resistenza|J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+)?[+-]?\s*\d{1,2}[:.]\d{2}(?:\s*>\s*[+-]?\s*\d{1,2}[:.]\d{2})*\s*>?\s*$/i;
+ track.rawEvents.forEach(line=>{
+  if(/^defaticamento$/i.test(line))return;
+  if(/^J\s*x\s*[842]\s*-\s*[842]/i.test(line))warnings.push('Possibile Jump misto interpretato come resistenza: '+line+' (usa i numeri separati da spazi, es. J x 4 2).');
+  else if(!chain.test(line))warnings.push('Sintassi da verificare: '+line);
+  let prev=-1;(line.match(/\d{1,2}[:.]\d{2}/g)||[]).forEach(stamp=>{const n=parseTimeToSeconds(stamp);if(n>track.durationSec||Number(stamp.split(/[:.]/)[1])>59)warnings.push('Tempo fuori durata o non valido: '+stamp);if(n<=prev)warnings.push('Tempi non crescenti: '+line);prev=n;});
+ });
+ let cursor=0;track.segments.forEach(seg=>{if(seg.start<cursor)warnings.push('Fasi sovrapposte vicino a '+formatSeconds(seg.start)+'.');cursor=Math.max(cursor,seg.end);});
+ if(!track.rawEvents.length)warnings.push('Nessuna nota di esercizio: controlla se il brano è volutamente senza fasi.');
+ warning.textContent=warnings.join('\n');warning.classList.toggle('hidden',!warnings.length);
+ document.getElementById('noteEditorBarDuration').textContent=formatSeconds(track.durationSec);
+ renderTimelineBlocksInto(timeline,track,true);
+ track.segments.forEach(seg=>{
+  const phase=PHASE_STYLES[seg.type]||PHASE_STYLES.base,row=document.createElement('div');row.className='flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 border-b border-slate-800 text-xs';
+  const time=document.createElement('span');time.className='font-mono text-slate-300';time.textContent=formatSeconds(seg.start)+' – '+formatSeconds(seg.end);
+  const exercise=document.createElement('span');exercise.className='font-bold text-white flex items-center gap-1';
+  const chip=document.createElement('span');chip.style.cssText='display:inline-block;width:10px;height:10px;border-radius:2px;background:'+phase.barColor;
+  exercise.append(chip,document.createTextNode(phase.label+' · '+formatSeconds(seg.end-seg.start)));row.append(time,exercise);details.appendChild(row);
+ });
+}
+
         function openNotesModal() {
             const current = state.lessons.find(function(l) { return l.id === state.activeLessonId; }) || state.lessons[0];
             document.getElementById('modalLessonTitleInput').value = current ? current.title : 'All spinning 014';
             document.getElementById('notesTextarea').value = current ? current.notes : DEFAULT_NOTES_TEXT;
+            noteEditorReset();
             renderLessonsDropdowns();
             document.getElementById('notesModal').classList.remove('hidden');
         }
@@ -3145,6 +3268,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
         function restoreDefaultNotes() {
             document.getElementById('notesTextarea').value = DEFAULT_NOTES_TEXT;
+            noteEditorReset();
             document.getElementById('modalLessonTitleInput').value = 'All spinning 014';
             showToast('Scaletta predefinita "All spinning 014" caricata nel box');
         }
@@ -3221,9 +3345,9 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function initApp() {
-            const savedClientId = previewStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
+            const savedClientId = editorPreviewStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
             document.getElementById('spotifyClientIdInput').value = savedClientId;
-            previewStorage.setItem('spinning_spotify_client_id', savedClientId);
+            editorPreviewStorage.setItem('spinning_spotify_client_id', savedClientId);
 
             initLessonsArchive();
             restorePlaybackResumePosition();
