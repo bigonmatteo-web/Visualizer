@@ -587,7 +587,7 @@ tailwind.config = {
                                                 <path id="fsFartlekClipPath" d="M 0 98 L 200 98 Z"></path>
                                             </clipPath>
                                         </defs>
-                                        <defs><linearGradient id="fsCleanProfile" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f97316" stop-opacity=".85"/><stop offset="100%" stop-color="#f97316" stop-opacity=".08"/></linearGradient></defs>
+                                        <defs><linearGradient id="fsCleanProfile" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#f97316" stop-opacity=".85"/><stop offset="100%" stop-color="#f97316" stop-opacity=".08"/></linearGradient></defs>
 <g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)"><rect x="0" y="10" width="200" height="88" fill="url(#fsCleanProfile)"/><rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity=".25"/></g>
 <!-- Linee guida orizzontali -->
                                         <line x1="0" y1="28" x2="200" y2="28" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
@@ -613,12 +613,13 @@ tailwind.config = {
 
                                 <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
                                     <span id="fsGlobalElapsed" class="text-rose-400 font-extrabold">00:00</span>
-                                    <span id="fsEffortCurrentLabel" class="hidden">MEDIO</span><span id="fsIntensityMeter" class="font-black text-[9px] whitespace-nowrap">INTENSITÀ</span>
+                                    <span id="fsEffortCurrentLabel" class="hidden">MEDIO</span>
                                     <span id="fsGlobalRemaining" class="text-slate-400">00:00</span>
                                 </div>
                             </div>
 
-                            <!-- SEZIONE 2: GRAFICO PEZZO ATTUALE -->
+                            <div style="flex:none;min-width:0;padding:4px 5px;background:#111827;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:#e2e8f0"><span>INTENSITÀ</span><span id="fsIntensityMeter">5/10</span></div><div id="fsIntensityBars" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:3px"><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span></div></div>
+<!-- SEZIONE 2: GRAFICO PEZZO ATTUALE -->
                             <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
                                 <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
                                     <div class="flex items-center gap-1 min-w-0">
@@ -1860,21 +1861,24 @@ tailwind.config = {
             const topY = 12;
             const spanY = baseY - topY;
 
-            // Costruzione poligonale a picchi e valli lungo l'intera lezione (stile grafico 74627)
-            const steps = Math.min(280, Math.max(120, Math.round(totalDur / 8)));
+            // Profilo globale: media ponderata per finestre temporali, non oscillazioni artificiali.
+            const steps = Math.max(12, Math.min(32, Math.round(totalDur / 120)));
             fsEffortSamples = [];
             const pts = [];
-
-            for (let i = 0; i <= steps; i++) {
-                const frac = i / steps;
-                const sec = frac * totalDur;
-                const x = frac * svgW;
-                const rawVal = evaluateLessonWorkFunction(sec);
-                const val = rawVal <= 0.2 ? rawVal : 0.2 + 0.78 * (rawVal - 0.2);
-                const y = baseY - (val * spanY);
-                pts.push({ x: x, y: y, sec: sec, val: val });
+            const intervals = [];
+            let offset = 0;
+            state.tracks.forEach(t => {
+                t.segments.forEach(seg => intervals.push({start:offset+seg.start,end:offset+seg.end,val:computePhaseIntensityValue(t,seg.type,seg)}));
+                offset += t.durationSec;
+            });
+            const windowSize = totalDur / steps;
+            for (let i=0;i<=steps;i++){
+                const sec=i*windowSize, lo=Math.max(0,sec-windowSize/2), hi=Math.min(totalDur,sec+windowSize/2);
+                let sum=0, weight=0;
+                intervals.forEach(b=>{const w=Math.max(0,Math.min(hi,b.end)-Math.max(lo,b.start));sum+=w*b.val;weight+=w;});
+                const val=weight?sum/weight:0.15;
+                pts.push({x:sec/totalDur*svgW,y:baseY-val*spanY,sec:sec,val:val});
             }
-
             for (let i = 0; i < pts.length; i++) {
                 const p = pts[i];
                 const nextSec = (i < pts.length - 1) ? pts[i + 1].sec : totalDur;
@@ -2288,7 +2292,8 @@ tailwind.config = {
             const phaseRemaining = Math.max(0, Math.ceil(activeSeg.end - elapsed));
             const intensity = Math.max(1, Math.min(10, Math.round(computePhaseIntensityValue(track, activeSeg.type, activeSeg)*10)));
             const meter = document.getElementById('fsIntensityMeter');
-            meter.textContent = 'INTENSITÀ ' + intensity + '/10';
+            meter.textContent = intensity + '/10';
+            Array.from(document.getElementById('fsIntensityBars').children).forEach((el,i)=>{el.style.backgroundColor=i>=intensity?'#334155':i<4?'#22c55e':i<7?'#eab308':'#f97316';});
             meter.style.color = intensity >= 8 ? '#fb923c' : intensity >= 5 ? '#facc15' : '#86efac';
             fsNextPhaseName.style.color = phaseRemaining <= 10 ? '#ffff00' : '#ffffff';
             const phaseRemStr = formatSeconds(phaseRemaining);
