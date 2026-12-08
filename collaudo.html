@@ -1,0 +1,3237 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AllSpinning – Versione candidata</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+    <script>
+        
+const previewStorage = {getItem:k=>localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>localStorage.removeItem('allspinning_preview_v2:'+k)};
+const previewSessionStorage = {getItem:k=>sessionStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>sessionStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>sessionStorage.removeItem('allspinning_preview_v2:'+k)};
+tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        slate: {
+                            950: '#070a11',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070a11;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        @keyframes bpmPulse {
+            0%, 100% { transform: scale(1); color: #ffffff; text-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+            18% { transform: scale(1.22); color: #fbbf24; text-shadow: 0 0 18px rgba(251, 191, 36, 0.85); }
+            40% { transform: scale(1); color: #ffffff; text-shadow: 0 0 0 rgba(251, 191, 36, 0); }
+        }
+        .bpm-beat {
+            display: inline-block;
+            animation: bpmPulse var(--beat-duration, 0.6s) infinite ease-out;
+        }
+        .phase-prealert { position: relative; color-scheme: only light; }
+        .phase-prealert::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 20;
+            background: linear-gradient(#ffff00,#ffff00) top / 100% 3px no-repeat,
+                        linear-gradient(#ffff00,#ffff00) bottom / 100% 3px no-repeat,
+                        linear-gradient(#ffff00,#ffff00) left / 3px 100% no-repeat,
+                        linear-gradient(#ffff00,#ffff00) right / 3px 100% no-repeat;
+            animation: preAlertFlash 1s steps(1, end) infinite;
+            forced-color-adjust: none;
+        }
+        @keyframes preAlertFlash {
+            0%, 100% { visibility: visible; }
+            50% { visibility: hidden; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .phase-prealert::after { animation: none; visibility: visible; }
+        }
+        .playhead-glow {
+            box-shadow: 0 0 16px 3px rgba(255, 255, 255, 0.9), 0 0 32px 6px rgba(56, 189, 248, 0.6);
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        #lessonVideoWrapper:fullscreen,
+        #lessonVideoWrapper:-webkit-full-screen {
+            display: flex !important;
+            flex-direction: column !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            max-width: none !important;
+            max-height: none !important;
+            border-radius: 0 !important;
+            border: none !important;
+            background: #04070d !important;
+        }
+        .fake-fullscreen {
+            display: flex !important;
+            flex-direction: column !important;
+            position: fixed !important;
+            inset: 0 !important;
+            width: 100vw !important;
+            height: 100vh !important;
+            z-index: 9999 !important;
+            border-radius: 0 !important;
+            border: none !important;
+            background: #04070d !important;
+        }
+        #lessonVideoWrapper:fullscreen #lessonVideoViewport,
+        #lessonVideoWrapper:-webkit-full-screen #lessonVideoViewport,
+        .fake-fullscreen #lessonVideoViewport {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            width: 100% !important;
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: stretch !important;
+            justify-content: flex-start !important;
+            padding-top: 46px !important;
+            gap: 6px !important;
+            padding-left: 4px !important;
+            padding-right: 8px !important;
+            padding-bottom: 2px !important;
+        }
+        #lessonVideoWrapper:fullscreen #fsVideoStage,
+        #lessonVideoWrapper:-webkit-full-screen #fsVideoStage,
+        .fake-fullscreen #fsVideoStage {
+            flex: 1 1 83% !important;
+            min-width: 0 !important;
+            height: 100% !important;
+            display: flex !important;
+            align-items: stretch !important;
+            justify-content: center !important;
+            background: #000000 !important;
+            border-radius: 12px !important;
+            overflow: hidden !important;
+        }
+        #lessonVideoWrapper:fullscreen #lessonVideoPlayer,
+        #lessonVideoWrapper:-webkit-full-screen #lessonVideoPlayer,
+        .fake-fullscreen #lessonVideoPlayer {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            object-position: center bottom !important;
+        }
+        #lessonVideoWrapper:fullscreen #fsRightLessonPanel,
+        #lessonVideoWrapper:-webkit-full-screen #fsRightLessonPanel,
+        .fake-fullscreen #fsRightLessonPanel {
+            display: flex !important;
+            flex: 0 0 17% !important;
+            max-width: 210px !important;
+            min-width: 120px !important;
+            height: 100% !important;
+        }
+        #lessonVideoWrapper:fullscreen #lmExternalBottomBar,
+        #lessonVideoWrapper:-webkit-full-screen #lmExternalBottomBar,
+        .fake-fullscreen #lmExternalBottomBar {
+            flex: 0 0 auto !important;
+            background: #070b14 !important;
+            border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+            padding: 12px 8px 4px 8px !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
+
+    <!-- ===================================================================== -->
+    <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
+    <!-- ===================================================================== -->
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">VERSIONE CANDIDATA — Spotify — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;previewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+        <!-- HEADER PRINCIPALE -->
+        <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-lg shadow-rose-500/20 shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <input id="lessonTitleInput" type="text" value="All spinning 014"
+                                class="bg-transparent font-extrabold text-lg sm:text-xl tracking-tight text-white focus:outline-none focus:bg-slate-800 px-1.5 -ml-1.5 rounded-lg transition w-44 sm:w-60"
+                                title="Clicca per modificare il titolo della lezione">
+                            <span id="totalDurationBadge" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+                                00:00
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <select id="headerLessonSelect" onchange="loadLessonFromArchive(this.value)"
+                                class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-0.5 text-xs font-bold text-slate-200 focus:outline-none focus:border-sky-500 max-w-[190px] sm:max-w-[240px]"
+                                title="Seleziona una lezione salvata in archivio">
+                            </select>
+                            <button type="button" onclick="quickSaveCurrentLesson()"
+                                class="px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-[11px] font-extrabold transition"
+                                title="Salva modifiche nell'archivio">
+                                Salva
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                    <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex items-center">
+                        <button id="btnModeLocal" type="button" onclick="setMode('local')"
+                            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 shadow">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Timer Locale</span>
+                        </button>
+                        <button id="btnModeSpotify" type="button" onclick="setMode('spotify')"
+                            class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white">
+                            <svg class="w-4 h-4 text-emerald-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.72 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                            </svg>
+                            <span>Spotify Live</span>
+                        </button>
+                    </div>
+
+                    <button type="button" onclick="triggerVideoPicker()"
+                        class="px-3.5 py-2 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                        <span id="prepVideoBtnLabel">Carica Video MP4</span>
+                    </button>
+
+                    <button type="button" onclick="openNotesModal()"
+                        class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-sm">
+                        <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                        <span>Note / Scaletta</span>
+                    </button>
+
+                    <button type="button" onclick="enterLessonMode()"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-rose-600 to-orange-500 hover:from-rose-500 hover:to-orange-400 text-white font-black text-xs sm:text-sm transition flex items-center gap-2 shadow-lg shadow-rose-500/30">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                        </svg>
+                        <span>Modalità Lezione</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3">
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1">
+                    <span>AVANZAMENTO LEZIONE: <strong id="globalElapsedText" class="text-white">00:00</strong></span>
+                    <span id="globalRemainingText">RIMANENTI: 00:00</span>
+                </div>
+                <div id="globalProgressBar" class="w-full h-3 bg-slate-950 rounded-full overflow-hidden flex gap-0.5 p-0.5 border border-slate-800"></div>
+            </div>
+        </header>
+
+        <!-- BANNER SPOTIFY LIVE SYNC -->
+        <div id="spotifyPanel" class="hidden bg-emerald-950/40 border-b border-emerald-800/60">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span id="spotifyStatusDot" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+                    <div>
+                        <p id="spotifyStatusTitle" class="text-sm font-bold text-white">Spotify Live Sync non ancora connesso</p>
+                        <button type="button" onclick="previewSpotifyCheck()" class="px-3 py-2 rounded-lg bg-slate-800 text-emerald-300 text-xs font-bold">Verifica Spotify</button><p id="spotifyStatusSubtitle" class="text-xs text-emerald-200/80">Client ID precompilato: premi Connetti Spotify per sincronizzare l'account Premium.</p>
+                    </div>
+                </div>
+
+                <div id="spotifyAuthControls" class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                    <input id="spotifyClientIdInput" type="text" value="727a38fd77cf494eb67c8955d5512279" placeholder="Incolla Spotify Client ID..."
+                        class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-emerald-500 w-full sm:w-64">
+                    <button type="button" onclick="startSpotifyLogin()"
+                        class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20">
+                        Connetti Spotify
+                    </button>
+                    <button type="button" onclick="toggleSpotifyHelp()"
+                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700">
+                        URL Redirect
+                    </button>
+                </div>
+
+                <div id="spotifyConnectedControls" class="hidden flex items-center gap-3">
+                    <span id="spotifyDeviceBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">
+                        In ascolto...
+                    </span>
+                    <button type="button" onclick="disconnectSpotify()"
+                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-950 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-bold transition">
+                        Disconnetti
+                    </button>
+                </div>
+            </div>
+            <div id="spotifyHelpBox" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-3">
+                <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 text-xs text-slate-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <span class="font-bold text-emerald-400">Redirect URI da inserire su developer.spotify.com:</span>
+                        <code id="redirectUriDisplay" class="ml-1 px-2 py-0.5 bg-slate-950 rounded text-amber-300 font-mono select-all"></code>
+                    </div>
+                    <button type="button" onclick="copyRedirectUri()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold shrink-0">
+                        Copia URI
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT PREPARAZIONE -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex flex-col gap-5">
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span id="trackNumberBadge" class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30 font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider">
+                                TRACCIA 1 / 16
+                            </span>
+                            <span id="playbackStateBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono text-xs font-bold">
+                                IN PAUSA
+                            </span>
+                        </div>
+                        <h1 id="currentTrackTitle" class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white leading-tight mt-2 break-words">
+                            Ensename
+                        </h1>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-800/80">
+                        <div class="flex items-baseline justify-between mb-3">
+                            <div class="font-mono">
+                                <span id="trackElapsedDisplay" class="text-3xl sm:text-4xl font-extrabold text-white">00:00</span>
+                                <span class="text-slate-500 text-lg sm:text-xl font-bold"> / <span id="trackDurationDisplay">05:46</span></span>
+                            </div>
+                            <div class="text-right font-mono">
+                                <span class="text-xs text-slate-400 block">FINE BRANO</span>
+                                <span id="trackRemainingDisplay" class="text-base sm:text-lg font-bold text-slate-300">-05:46</span>
+                            </div>
+                        </div>
+
+                        <div id="localControlsBar" class="flex items-center justify-between gap-2 pt-2">
+                            <button type="button" onclick="prevTrack()" title="Brano Precedente"
+                                class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white transition border border-slate-700">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                            </button>
+
+                            <button id="btnPlayPause" type="button" onclick="togglePlayPause()"
+                                class="flex-1 py-3.5 px-6 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-slate-950 font-black text-base sm:text-lg tracking-wide transition shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2">
+                                <svg id="iconPlay" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                <svg id="iconPause" class="w-6 h-6 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                                <span id="btnPlayPauseText">AVVIA LEZIONE</span>
+                            </button>
+
+                            <button type="button" onclick="nextTrack()" title="Brano Successivo"
+                                class="p-3 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-white transition border border-slate-700">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            </button>
+
+                            <button type="button" onclick="resetLesson()" title="Azzera Lezione"
+                                class="p-3 rounded-2xl bg-slate-800 hover:bg-rose-950/80 hover:text-rose-400 active:scale-95 text-slate-400 transition border border-slate-700">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 flex flex-col items-center justify-center text-center shadow-xl relative overflow-hidden">
+                    <div class="absolute inset-0 bg-gradient-to-b from-amber-500/5 to-transparent pointer-events-none"></div>
+                    <span class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.2em] text-amber-400 mb-1">CADENZA PEDALATA</span>
+                    <div id="bpmPulseCircle" class="my-2 w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-slate-950 border-4 border-amber-500/60 flex flex-col items-center justify-center shadow-inner">
+                        <span id="currentBpmDisplay" class="font-mono text-5xl sm:text-6xl font-black text-white tracking-tighter">95</span>
+                        <span class="text-xs sm:text-sm font-black text-amber-400 tracking-widest mt-0.5">RPM</span>
+                    </div>
+                    <p id="rpmHintDisplay" class="text-xs text-slate-400 font-medium mt-2">
+                        Ritmo base / Salita controllata
+                    </p>
+                </div>
+
+                <div id="activeExerciseCard" class="lg:col-span-4 rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-xl border-2 transition-colors duration-300 bg-slate-900 border-slate-700">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="exerciseTagBadge" class="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-white/15 text-white">
+                            FASE ATTUALE
+                        </span>
+                        <span id="exerciseIntervalRange" class="font-mono text-xs sm:text-sm font-bold text-white/90">
+                            00:00 → 00:41
+                        </span>
+                    </div>
+
+                    <div class="my-3">
+                        <h2 id="activeExerciseTitle" class="text-3xl sm:text-4xl font-black uppercase tracking-tight text-white leading-none">
+                            RECUPERO / BASE
+                        </h2>
+                        <p id="activeExerciseSubtitle" class="text-sm font-semibold text-white/90 mt-1.5">
+                            Prepara il carico e ascolta il ritmo
+                        </p>
+                    </div>
+
+                    <div class="mb-2.5 bg-black/40 backdrop-blur-sm rounded-2xl px-3.5 py-2.5 border border-white/15 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="nextIntervalDot" class="w-3 h-3 rounded-full shrink-0 border border-white/40 bg-amber-500"></span>
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/70 block leading-none mb-0.5">
+                                    PROSSIMO INTERVALLO
+                                </span>
+                                <span id="nextIntervalName" class="text-xs sm:text-sm font-black text-white truncate block">
+                                    PRESA DEL RITMO
+                                </span>
+                            </div>
+                        </div>
+                        <span id="nextIntervalRange" class="font-mono text-xs font-extrabold text-white/90 bg-white/10 px-2 py-1 rounded-lg shrink-0">
+                            00:41 → 02:10
+                        </span>
+                    </div>
+
+                    <div class="bg-black/30 backdrop-blur-sm rounded-2xl p-3.5 border border-white/10 flex items-center justify-between">
+                        <div>
+                            <span id="countdownLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-white/75 block">
+                                CAMBIO FASE TRA
+                            </span>
+                            <span id="nextExercisePreview" class="text-xs sm:text-sm font-bold text-white truncate block max-w-[180px] sm:max-w-[210px]">
+                                Ritmo (0:41)
+                            </span>
+                        </div>
+                        <div id="phaseCountdownDisplay" class="font-mono text-3xl sm:text-4xl font-black text-white tracking-tight">
+                            00:41
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                        <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-slate-200">
+                            Profilo Intervalli Brano in Corso
+                        </h3>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-300">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-600 border border-slate-400"></span>Sella</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-600"></span>Incremento (Sella)</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span>Ritmo</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-yellow-600"></span>Mantieni</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-blue-600"></span>Jump x8</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-green-600"></span>Jump x4</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-600"></span>Jump x2</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-600"></span>Running</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-fuchsia-700"></span>Incremento (R)</span>
+                    </div>
+                </div>
+
+                <div class="relative pt-7 pb-6 select-none">
+                    <div id="trackTimelineContainer" onclick="handleTimelineClick(event)"
+                        class="relative w-full h-24 sm:h-28 bg-slate-950 rounded-2xl border-2 border-slate-800 overflow-hidden flex cursor-pointer group"></div>
+
+                    <div id="timelinePlayhead" style="left: 0%;"
+                        class="absolute top-1 bottom-1 w-1 bg-white playhead-glow pointer-events-none z-20 transition-none">
+                        <div id="playheadTimeBadge"
+                            class="absolute -top-1 -translate-x-1/2 px-2 py-0.5 rounded-md bg-white text-slate-950 font-mono text-xs font-black shadow-lg whitespace-nowrap">
+                            00:00
+                        </div>
+                        <div class="absolute -bottom-1 -translate-x-1/2 w-3 h-3 bg-white rotate-45"></div>
+                    </div>
+
+                    <div id="timelineTicksContainer" class="relative w-full h-5 mt-1.5 font-mono text-[11px] text-slate-400"></div>
+                </div>
+            </section>
+
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+                <div class="lg:col-span-4 bg-slate-900/90 border border-slate-800 rounded-3xl p-5 flex flex-col justify-between">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/></svg>
+                            PROSSIMO BRANO IN SCALETTA
+                        </span>
+                        <div id="nextTrackBox" class="mt-3"></div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
+                        <span>Clicca su un brano a destra per saltare</span>
+                        <span id="tracksCountInfo" class="font-mono font-bold text-slate-300">16 brani</span>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-8 bg-slate-900/90 border border-slate-800 rounded-3xl p-5">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-300">Scaletta Completa della Lezione</h3>
+                        <span class="text-xs text-slate-400">Seleziona una traccia per attivarla</span>
+                    </div>
+                    <div id="playlistContainer" class="max-h-72 overflow-y-auto pr-1 space-y-2"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODALITÀ LEZIONE (VISTA PROIETTORE / SCHERMO INTERO)                   -->
+    <!-- ===================================================================== -->
+    <div id="lessonModeContainer" class="hidden min-h-screen w-full bg-[#04070d] text-white overflow-y-auto p-2 sm:p-3">
+        <div class="max-w-[1920px] mx-auto flex flex-col gap-2.5">
+
+            <!-- FASCIA SUPERIORE: 4 RIQUADRI NELL'ORDINE RICHIESTO -->
+            <div class="grid grid-cols-2 lg:grid-cols-12 gap-2">
+
+                <!-- 1. RITMO IN RPM PULSANTE -->
+                <div class="col-span-1 lg:col-span-2 bg-slate-900/95 border border-slate-800 rounded-2xl px-3 py-2 flex flex-col items-center justify-center text-center shadow-lg">
+                    <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-amber-400">CADENZA</span>
+                    <div class="flex items-baseline justify-center gap-1 my-0.5">
+                        <span id="lmBpmValue" class="font-mono text-4xl sm:text-5xl font-black text-white leading-none">95</span>
+                        <span class="text-xs font-black text-amber-400">RPM</span>
+                    </div>
+                    <span id="lmRpmHint" class="text-[11px] text-slate-400 truncate max-w-full">Salita forza</span>
+                </div>
+
+                <!-- 2. FASE ATTUALE E QUELLO DOPO -->
+                <div id="lmPhaseCard" class="col-span-1 lg:col-span-4 rounded-2xl px-3.5 py-2 border-2 bg-slate-900 border-slate-700 flex flex-col justify-between transition-colors duration-300 shadow-lg">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-black uppercase tracking-wider text-white/80">FASE ATTUALE</span>
+                        <span id="lmPhaseRange" class="font-mono text-xs font-extrabold text-white/95">00:00 → 00:41</span>
+                    </div>
+                    <div class="text-lg sm:text-2xl font-black uppercase tracking-tight text-white truncate leading-tight my-0.5" id="lmPhaseTitle">
+                        RECUPERO / BASE
+                    </div>
+                    <div class="flex items-center justify-between gap-2 bg-black/35 px-2.5 py-1 rounded-xl border border-white/15">
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            <span id="lmNextDot" class="w-2.5 h-2.5 rounded-full shrink-0 bg-amber-500"></span>
+                            <span class="text-[10px] font-extrabold uppercase text-white/75 shrink-0">DOPO:</span>
+                            <span id="lmNextPhaseName" class="text-xs font-black text-white truncate">PRESA DEL RITMO</span>
+                        </div>
+                        <span id="lmNextPhaseRange" class="font-mono text-[11px] font-bold text-white/85 shrink-0">00:41</span>
+                    </div>
+                </div>
+
+                <!-- 3. CAMBIO TRA -->
+                <div class="col-span-1 lg:col-span-3 bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-2 flex flex-col justify-center shadow-lg">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="lmCountdownLabel" class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">CAMBIO TRA</span>
+                        <span id="lmCountdownValue" class="font-mono text-3xl sm:text-4xl font-black text-white leading-none">00:41</span>
+                    </div>
+                    <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800/80 pt-1">
+                        <span>Prossimo brano:</span>
+                        <span id="lmNextTrackHeader" class="font-bold text-slate-200 truncate max-w-[140px]">Mind Tricks</span>
+                    </div>
+                </div>
+
+                <!-- 4. INFORMAZIONI SUL BRANO -->
+                <div class="col-span-1 lg:col-span-3 bg-slate-900/95 border border-slate-800 rounded-2xl px-3.5 py-2 flex flex-col justify-between shadow-lg">
+                    <div class="flex items-center justify-between gap-1.5">
+                        <span id="lmTrackNumber" class="font-mono text-xs font-black text-sky-400">TRACCIA 1 / 16</span>
+                        <span id="lmModeBadge" class="font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-800 text-slate-300">IN PAUSA</span>
+                    </div>
+                    <div id="lmTrackTitle" class="text-lg sm:text-2xl font-black text-white truncate leading-tight my-0.5">
+                        Ensename
+                    </div>
+                    <div class="flex items-baseline justify-between font-mono text-xs sm:text-sm">
+                        <span><strong id="lmTrackElapsed" class="text-white">00:00</strong> <span class="text-slate-500">/ <span id="lmTrackDuration">05:46</span></span></span>
+                        <span id="lmTrackRemaining" class="text-slate-300 font-bold">-05:46</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CORPO PRINCIPALE: VIDEO MP4 A SINISTRA + COLONNA DESTRA -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+
+                <!-- AREA VIDEO MP4 (9 COLONNE SU DESKTOP/ORIZZONTALE) -->
+                <div id="lessonVideoWrapper" class="lg:col-span-9 bg-slate-950 rounded-2xl border border-slate-800 overflow-hidden flex flex-col justify-between shadow-2xl">
+                    <!-- VIEWPORT VIDEO + PROFILO INTERA LEZIONE A DESTRA IN SCHERMO INTERO -->
+                    <div id="lessonVideoViewport" class="relative w-full aspect-video lg:aspect-auto lg:flex-1 min-h-0 bg-black flex items-center justify-center overflow-hidden">
+                        <div id="fsVideoStage" class="w-full h-full flex items-center justify-center bg-black relative overflow-hidden">
+                            <video id="lessonVideoPlayer" class="w-full h-full object-cover object-[center_bottom] bg-black" muted playsinline loop></video>
+                        </div>
+
+                        <!-- PANNELLO DESTRO SCHERMO INTERO: DOPPIO GRAFICO TELEMETRICO (LEZIONE + PEZZO ATTUALE) -->
+                        <div id="fsRightLessonPanel" class="hidden flex-col justify-between gap-1.5 bg-slate-950/95 border border-slate-800/90 rounded-2xl p-2 overflow-hidden select-none shadow-2xl">
+                            <!-- SEZIONE 1: GRAFICO INTERA LEZIONE -->
+                            <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
+                                <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider text-orange-400 truncate">LEZIONE</span>
+                                    </div>
+                                    <span id="fsLessonProgressPct" class="font-mono text-[10px] font-black text-white bg-rose-500/20 border border-rose-500/40 px-1.5 rounded shrink-0">0%</span>
+                                </div>
+
+                                <div class="flex-1 min-h-0 w-full relative my-1">
+                                    <svg id="fsEffortSvg" viewBox="0 0 200 103" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                                        <defs>
+                                            <clipPath id="fsDoneClip">
+                                                <rect id="fsDoneClipRect" x="0" y="-10" width="0" height="130"></rect>
+                                            </clipPath>
+                                            <clipPath id="fsFartlekShapeClip">
+                                                <path id="fsFartlekClipPath" d="M 0 98 L 200 98 Z"></path>
+                                            </clipPath>
+                                        </defs>
+                                        <defs><linearGradient id="fsCleanProfile" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".95"/><stop offset="100%" stop-color="#ea580c" stop-opacity=".25"/></linearGradient></defs>
+<g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)"><rect x="0" y="10" width="200" height="88" fill="url(#fsCleanProfile)"/><rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity=".08"/></g>
+<!-- Linee guida orizzontali -->
+                                        <line x1="0" y1="28" x2="200" y2="28" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
+                                        <line x1="0" y1="48" x2="200" y2="48" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
+                                        <line x1="0" y1="66" x2="200" y2="66" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
+                                        <line x1="0" y1="82" x2="200" y2="82" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
+                                        <line x1="0" y1="98" x2="200" y2="98" stroke="#64748b" stroke-width="1"/>
+
+                                        <!-- Marcatori verticali e picchi -->
+                                        <g id="fsEffortMarkers"></g>
+
+                                        <!-- Profilo poligonale completo -->
+                                        <path id="fsEffortPathWhite" d="" fill="none" stroke="#fb923c" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity="0.85"/>
+                                        <!-- Tratto già completato evidenziato -->
+                                        <path id="fsEffortPathRed" d="" fill="none" stroke="#fdba74" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" clip-path="url(#fsDoneClip)"/>
+
+                                        <!-- Cursore posizione attuale -->
+                                        <line id="fsEffortCursorLine" x1="0" y1="10" x2="0" y2="100" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="2 2"/>
+                                        <circle id="fsEffortCursorHalo" cx="0" cy="98" r="6.5" fill="#ffffff" opacity="0"/>
+                                        <circle id="fsEffortCursorDot" cx="0" cy="98" r="3.6" fill="#ffff00" stroke="#ffffff" stroke-width="1.8"/>
+                                    </svg>
+                                </div>
+
+                                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
+                                    <span id="fsGlobalElapsed" class="text-rose-400 font-extrabold">00:00</span>
+                                    <span id="fsEffortCurrentLabel" class="hidden">MEDIO</span>
+                                    <span id="fsGlobalRemaining" class="text-slate-400">00:00</span>
+                                </div>
+                            </div>
+
+                            <div style="flex:none;min-width:0;padding:4px 5px;background:#111827;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:#e2e8f0"><span>INTENSITÀ</span><span id="fsIntensityMeter">5/10</span></div><div id="fsIntensityBars" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:3px"><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span></div></div>
+<!-- SEZIONE 2: GRAFICO PEZZO ATTUALE -->
+                            <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
+                                <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
+                                    <div class="flex items-center gap-1 min-w-0">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider text-sky-400 truncate">BRANO</span>
+                                    </div>
+                                    <span id="fsTrackProgressPct" class="font-mono text-[10px] font-black text-sky-300 bg-sky-500/20 border border-sky-500/40 px-1.5 rounded shrink-0">0%</span>
+                                </div>
+
+                                <div class="flex-1 min-h-0 w-full relative my-1">
+                                    <svg id="fsTrackSvg" viewBox="0 0 200 110" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                                        <defs>
+                                            <clipPath id="fsTrackDoneClip">
+                                                <rect id="fsTrackDoneClipRect" x="0" y="-10" width="0" height="130"></rect>
+                                            </clipPath>
+                                            <linearGradient id="fsTrackFutureGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
+                                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.01"/>
+                                            </linearGradient>
+                                            <linearGradient id="fsTrackActiveGrad" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52"/>
+                                                <stop offset="65%" stop-color="#0ea5e9" stop-opacity="0.16"/>
+                                                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+                                            </linearGradient>
+                                            <filter id="fsGlowSky" x="-20%" y="-20%" width="140%" height="140%">
+                                                <feGaussianBlur stdDeviation="2.2" result="blur"/>
+                                                <feMerge>
+                                                    <feMergeNode in="blur"/>
+                                                    <feMergeNode in="SourceGraphic"/>
+                                                </feMerge>
+                                            </filter>
+                                        </defs>
+                                        <line x1="0" y1="18" x2="200" y2="18" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2.5 2.5"/>
+                                        <line x1="0" y1="56" x2="200" y2="56" stroke="#1e293b" stroke-width="0.8" stroke-dasharray="2.5 2.5"/>
+                                        <line x1="0" y1="94" x2="200" y2="94" stroke="#334155" stroke-width="1"/>
+                                        <path id="fsTrackAreaFuture" d="M 0 94 L 200 94 Z" fill="url(#fsTrackFutureGrad)"/>
+                                        <path id="fsTrackPathWhite" d="" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+                                        <path id="fsTrackAreaActive" d="M 0 94 L 200 94 Z" fill="url(#fsTrackActiveGrad)" clip-path="url(#fsTrackDoneClip)"/>
+                                        <path id="fsTrackPathActive" d="" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" clip-path="url(#fsTrackDoneClip)" filter="url(#fsGlowSky)"/>
+                                        <line id="fsTrackCursorLine" x1="0" y1="8" x2="0" y2="100" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="2.5 2"/>
+                                        <circle id="fsTrackCursorHalo" cx="0" cy="94" r="7" fill="#38bdf8" opacity="0.30"/>
+                                        <circle id="fsTrackCursorDot" cx="0" cy="94" r="3.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1.6"/>
+                                    </svg>
+                                </div>
+
+                                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
+                                    <span id="fsTrackGraphElapsed" class="text-sky-400 font-extrabold">00:00</span>
+                                    <span id="fsTrackGraphPhase" class="text-slate-200 font-bold truncate px-0.5">SELLA</span>
+                                    <span id="fsTrackGraphRemaining" class="text-slate-400">-00:00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PLACEHOLDER SE NESSUN VIDEO CARICATO -->
+                        <div id="lmVideoPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 z-10">
+                            <div class="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center mb-3">
+                                <svg class="w-7 h-7 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            <p class="text-base sm:text-lg font-black text-white">Nessun percorso video MP4 caricato</p>
+                            <p class="text-xs text-slate-400 max-w-md mt-1 mb-4">Seleziona un video MP4 dalla memoria del telefono: verrà riprodotto senza audio (muto) sopra la barra dei lavori.</p>
+                            <button type="button" onclick="triggerVideoPicker()"
+                                class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm transition shadow-lg">
+                                Seleziona File MP4
+                            </button>
+                        </div>
+
+                        <!-- HUD COMPATTO VISIBILE SOLO A SCHERMO INTERO (SOPRA IL VIDEO) -->
+                        <div id="fsTopHud" class="hidden absolute top-1 left-1.5 right-1.5 z-30 grid grid-cols-4 gap-1 pointer-events-none">
+                            <div class="bg-black/75 backdrop-blur-md border border-white/15 rounded-lg px-2 py-0.5 flex flex-col items-center justify-center">
+                                <span class="text-[9px] font-extrabold uppercase text-amber-400">CADENZA</span>
+                                <div class="flex items-baseline gap-1">
+                                    <span id="fsBpmValue" class="font-mono text-lg sm:text-xl font-black text-white leading-none">95</span>
+                                    <span class="text-[10px] font-black text-amber-400">RPM</span>
+                                </div>
+                            </div>
+                            <div id="fsPhaseCard" style="color-scheme: only light;" class="bg-slate-900 border border-white/25 rounded-lg px-2 py-0.5 flex flex-col justify-center">
+                                <div id="fsPhaseTitle" class="text-[11px] sm:text-xs font-black uppercase text-white truncate leading-none">RECUPERO / BASE</div>
+                                <div class="text-[9px] sm:text-[10px] font-bold text-white/85 truncate leading-none mt-0.5">
+                                    Dopo: <span id="fsNextPhaseName" class="font-black">RITMO</span>
+                                </div>
+                            </div>
+                            <div class="bg-black/75 backdrop-blur-md border border-white/15 rounded-lg px-2 py-0.5 flex flex-col items-center justify-center">
+                                <span id="fsCountdownLabel" class="text-[9px] font-extrabold uppercase text-sky-400">CAMBIO TRA</span>
+                                <span id="fsCountdownValue" class="font-mono text-lg sm:text-xl font-black text-white leading-none">00:41</span>
+                            </div>
+                            <div class="bg-black/75 backdrop-blur-md border border-white/15 rounded-lg px-2 py-0.5 flex items-center justify-between gap-1">
+                                <div class="min-w-0 flex-1">
+                                    <div id="fsTrackTitle" class="text-[11px] sm:text-xs font-black text-white truncate leading-none">Ensename</div>
+                                    <div class="font-mono text-[10px] sm:text-xs text-slate-300 mt-0.5">
+                                        <span id="fsTrackElapsed">00:00</span> / <span id="fsTrackDuration">05:46</span>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="toggleVideoFullscreen()"
+                                    class="pointer-events-auto shrink-0 px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] sm:text-[11px] transition flex items-center gap-1 shadow">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>
+                                    </svg>
+                                    <span>Riduci</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- BARRA CONTROLLI VIDEO IN ALTO (SOLO VISTA NORMALE, NASCOSTA A SCHERMO INTERO) -->
+                        <div id="lmVideoTopControls" class="absolute top-2 left-2 right-2 z-20 flex flex-wrap items-center justify-between gap-1.5 pointer-events-none">
+                            <div class="flex items-center gap-1 bg-black/65 backdrop-blur-md px-2 py-1 rounded-lg border border-white/15 pointer-events-auto min-w-0 max-w-[44%] sm:max-w-[220px]">
+                                <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+                                <span id="lmVideoFileName" class="text-[10px] sm:text-[11px] font-bold text-slate-200 truncate">Nessun video</span>
+                                <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-emerald-400 shrink-0">MUTO</span>
+                            </div>
+
+                            <div class="flex items-center gap-1 pointer-events-auto shrink-0">
+                                <button type="button" onclick="triggerVideoPicker()"
+                                    class="px-2 py-1 rounded-lg bg-black/75 hover:bg-black/90 backdrop-blur-md text-white border border-white/20 text-[10px] sm:text-[11px] font-bold transition whitespace-nowrap">
+                                    MP4
+                                </button>
+                                <button id="btnVideoSyncMode" type="button" onclick="toggleVideoSyncMode()"
+                                    class="px-2 py-1 rounded-lg bg-sky-500/90 hover:bg-sky-500 backdrop-blur-md text-slate-950 text-[10px] sm:text-[11px] font-black transition whitespace-nowrap">
+                                    Auto
+                                </button>
+                                <button id="btnToggleFullscreen" type="button" onclick="toggleVideoFullscreen()"
+                                    class="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] sm:text-[11px] transition flex items-center gap-1 shadow-lg whitespace-nowrap">
+                                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                                    </svg>
+                                    <span id="btnFullscreenText">Intero</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BARRA INFORMAZIONI / LAVORI ALL'ESTERNO IN BASSO (FUORI DALL'AREA VIDEO) -->
+                    <div id="lmExternalBottomBar" class="w-full bg-slate-950 border-t border-slate-800 px-3 pt-5 pb-2.5 z-20">
+                        <div class="relative select-none">
+                            <div id="lmTimelineContainer" onclick="handleTimelineClick(event)"
+                                class="relative w-full h-11 sm:h-13 bg-slate-900 rounded-xl border border-slate-700 overflow-hidden flex cursor-pointer"></div>
+
+                            <div id="lmTimelinePlayhead" style="left: 0%;"
+                                class="absolute -top-1 -bottom-1 w-1 bg-white playhead-glow pointer-events-none z-20 transition-none">
+                                <div id="lmPlayheadBadge"
+                                    class="absolute -top-5 -translate-x-1/2 px-1.5 py-0.5 rounded bg-white text-slate-950 font-mono text-[10px] font-black shadow whitespace-nowrap">
+                                    00:00
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLONNA DESTRA (3 COLONNE SU DESKTOP/ORIZZONTALE) -->
+                <div class="lg:col-span-3 flex flex-col justify-between gap-2.5">
+                    <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between shadow-lg">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-1">
+                            <span>&raquo;</span> PROSSIMO BRANO
+                        </span>
+                        <div id="lmNextTrackTitle" class="text-lg sm:text-xl font-black text-white truncate mt-1">
+                            Mind Tricks
+                        </div>
+                        <div class="flex items-center gap-2 mt-1.5 font-mono text-xs">
+                            <span id="lmNextTrackBpm" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 font-extrabold">100 RPM</span>
+                            <span id="lmNextTrackDur" class="text-slate-400 font-bold">03:11</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 flex flex-col justify-between shadow-lg">
+                        <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                            <span>AVANZAMENTO LEZIONE</span>
+                            <span id="lmLessonTitle" class="text-slate-300 truncate max-w-[110px]">All spinning 014</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden my-2 border border-slate-800">
+                            <div id="lmGlobalProgressFill" class="h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-200" style="width: 0%;"></div>
+                        </div>
+                        <div class="flex items-center justify-between font-mono text-xs">
+                            <span>TRASC.: <strong id="lmGlobalElapsed" class="text-white">00:00</strong></span>
+                            <span>RIM.: <strong id="lmGlobalRemaining" class="text-emerald-400">00:00</strong></span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2 shadow-lg">
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="prevTrack()"
+                                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition border border-slate-700" title="Brano Precedente">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                            </button>
+                            <button id="lmBtnPlayPause" type="button" onclick="togglePlayPause()"
+                                class="flex-1 py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                                <span id="lmBtnPlayPauseText">AVVIA</span>
+                            </button>
+                            <button type="button" onclick="nextTrack()"
+                                class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition border border-slate-700" title="Brano Successivo">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                            </button>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-1.5">
+                            <button type="button" onclick="triggerVideoPicker()"
+                                class="py-2 px-2.5 rounded-xl bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 border border-indigo-500/40 font-bold text-xs transition text-center">
+                                Carica MP4
+                            </button>
+                            <button type="button" onclick="exitLessonMode()"
+                                class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-rose-950/70 text-slate-200 hover:text-rose-300 border border-slate-700 font-bold text-xs transition text-center">
+                                Esci da Lezione
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INPUT FILE VIDEO NASCOSTO -->
+    <input id="videoFileInput" type="file" accept="video/mp4,video/*" class="hidden" onchange="handleVideoFileSelected(event)">
+
+    <style>
+body[data-preview-theme="ice"] #lessonVideoWrapper {border-color:#38bdf8}
+body[data-preview-theme="ice"] #fsEffortPathWhite {stroke:#38bdf8}
+body[data-preview-theme="ice"] #fsEffortPathRed {stroke:#bae6fd}
+body[data-preview-theme="ice"] #fsCleanProfile stop:first-child {stop-color:#38bdf8}
+body[data-preview-theme="ice"] #fsCleanProfile stop:last-child {stop-color:#0369a1}
+body[data-preview-theme="lime"] #lessonVideoWrapper {border-color:#a3e635}
+body[data-preview-theme="lime"] #fsEffortPathWhite {stroke:#a3e635}
+body[data-preview-theme="lime"] #fsEffortPathRed {stroke:#d9f99d}
+body[data-preview-theme="lime"] #fsCleanProfile stop:first-child {stop-color:#a3e635}
+body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7c0f}
+</style>
+<!-- MODALE MODIFICA NOTE / ARCHIVIO LEZIONI -->
+    <div id="notesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl flex flex-col max-h-[92vh]">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+                <div>
+                    <h3 class="text-lg sm:text-xl font-black text-white">Archivio Lezioni &amp; Scaletta Note</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">Salva, carica ed elimina più lezioni in locale oppure esporta un backup JSON.</p>
+                </div>
+                <button type="button" onclick="closeNotesModal()" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- BARRA GESTIONE ARCHIVIO MULTI-LEZIONE -->
+            <div class="mt-3 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="modalLessonSelect" onchange="loadLessonFromArchive(this.value)"
+                        class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-sky-500">
+                    </select>
+                    <button type="button" onclick="createNewLesson()"
+                        class="px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-extrabold transition">
+                        + Nuova Lezione
+                    </button>
+                    <button type="button" onclick="deleteSelectedLesson()"
+                        class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-xs font-extrabold transition">
+                        Elimina
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="modalLessonTitleInput" type="text" placeholder="Nome lezione (es. All spinning 015)"
+                        class="flex-1 min-w-[180px] bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:border-sky-500">
+                    <button type="button" onclick="saveLessonAsNew()"
+                        class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-extrabold transition">
+                        Salva come Nuova
+                    </button>
+                    <button type="button" onclick="exportLessonsBackup()"
+                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+                        Esporta backup
+                    </button>
+                    <button type="button" onclick="document.getElementById('importJsonInput').click()"
+                        class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+                        Importa senza eliminare
+                    </button>
+                    <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="importLessonsBackup(event)">
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><pre id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></pre><div class="my-3 flex-1 flex flex-col min-h-0">
+                <textarea id="notesTextarea" spellcheck="false"
+                    class="w-full flex-1 min-h-[220px] bg-slate-950 border border-slate-700 rounded-2xl p-4 font-mono text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-500 resize-none leading-relaxed"
+                    placeholder="Incolla qui il testo della tua nota..."></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
+                <button type="button" onclick="restoreDefaultNotes()"
+                    class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold transition">
+                    Ripristina "All spinning 014"
+                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeNotesModal()"
+                        class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-bold transition">
+                        Annulla
+                    </button>
+                    <button type="button" onclick="saveAndParseNotes()"
+                        class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs sm:text-sm font-black transition shadow-lg shadow-sky-500/20">
+                        Salva e Genera Grafico
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICHE -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-[10000] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-800 border border-slate-600 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-sm font-bold">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span id="toastMessage">Operazione completata</span>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_SPOTIFY_CLIENT_ID = '727a38fd77cf494eb67c8955d5512279';
+        const STORAGE_LESSONS_KEY = 'spinning_saved_lessons_v1';
+        const STORAGE_ACTIVE_ID_KEY = 'spinning_active_lesson_id_v1';
+
+        const DEFAULT_NOTES_TEXT = [
+            'Ensename 5.46 95',
+            'Ritmo 0.41',
+            'J x 8 2.10 > 2.52',
+            'J x 4 3.23 > 4.05',
+            'J x 8 4.15 > 5.39',
+            '',
+            'Mind Tricks 3.11 100',
+            'J x 4 0.39 > 1.42',
+            'J x 4 2.03 > 3.01',
+            '',
+            'Chariots 6.46 130',
+            '1.53 > 2.51',
+            '3.06 > 4.05',
+            '5.09 > 6.23',
+            '',
+            'Su di noi 4.23 140',
+            'Ritmo 0.14',
+            '1.04 > 1.40',
+            '1.55 > 3.09 > 3.36',
+            '',
+            'Heaven is place 4.37 141',
+            '0.54 > 1.49',
+            '2.16 > 3.24 > 4.19',
+            '',
+            'Thunderstruck 6.10 145',
+            '0.27 > 0.52',
+            '1.20 > 2.12',
+            '3.20 > 4.12',
+            '4.40 > 5.32',
+            '',
+            'More 3.09 95',
+            '0.10 >',
+            '0.50 > 1.21',
+            '1.31 > 1.51',
+            '2.01 > 3.02',
+            '',
+            'Vois sur ton chemin 2.58 140',
+            '0.35 > 1.03',
+            '1.16 > 1.45',
+            '2.12 >',
+            '',
+            'Ameno 4.56 130',
+            '1.39 > 2.21',
+            '3.17 > 4.48',
+            '',
+            'Scatman 6.11 133',
+            '0.30 > 1.14',
+            '1.37 > 2.02 > 3.01',
+            '3.53 > 5.48',
+            '',
+            'Poker face 2.37 150',
+            '0.14 > 1.45',
+            '2.01 >',
+            '',
+            'River flows in you 2.33 170',
+            '0.24 > 0.57',
+            '1.36 > 2.19',
+            '',
+            'La vida es un carnaval 3.46 108',
+            'R 0.58 > 1.14',
+            'R 1.34 > 2.10',
+            'R 2.48 > 3.23',
+            '',
+            'La cosa più triste 2.57 126',
+            'Un domani 3.43 68',
+            'Ipernova 2.57 100'
+        ].join('\n');
+
+        const PHASE_STYLES = {
+            lesson_cooldown: {label:'TERMINE LEZIONE DEFATICAMENTO',short:'TERMINE LEZIONE DEFATICAMENTO',badge:'DEFATICAMENTO',desc:'Scarico finale',cardClass:'bg-indigo-600 border-indigo-400',barColor:'#6366f1',textColor:'text-white'},
+            ritmo_inc: {label:'INCREMENTO RESISTENZA',short:'↑ INCREMENTO RESISTENZA',badge:'↑ RESISTENZA',desc:'Incrementa la resistenza',cardClass:'bg-orange-700 border-orange-400',barColor:'#ea580c',textColor:'text-white'},
+            ritmo_dec: {label:'DIMINUZIONE RESISTENZA',short:'↓ DIMINUZIONE RESISTENZA',badge:'↓ RESISTENZA',desc:'Diminuisci la resistenza',cardClass:'bg-amber-600 border-amber-400',barColor:'#f59e0b',textColor:'text-white'},
+            jump_mixed: { label: 'JUMP MISTI', short: 'JUMP MISTI', badge: 'JUMP MISTI', desc: 'Alternanza di Jump di diversa durata', cardClass: 'bg-orange-700 border-orange-400', barColor: '#ea580c', textColor: 'text-white' },
+            jump_mixed_short: { label: 'JUMP MISTI', short: 'JUMP MISTI', badge: 'JUMP MISTI', desc: 'Alternanza di Jump brevi', cardClass: 'bg-red-600 border-red-300', barColor: '#dc2626', textColor: 'text-white' },
+            running_hard: { label: 'RUNNING INTENSO', short: 'RUNNING INTENSO', badge: 'RUNNING INTENSO', desc: 'Running lento con resistenza elevata', cardClass: 'bg-fuchsia-700 border-fuchsia-400', barColor: '#a21caf', textColor: 'text-white' },
+            speed_hard: { label: 'VELOCITÀ INTENSA', short: 'VELOCITÀ INTENSA', badge: 'VELOCITÀ INTENSA', desc: 'Pedalata veloce intensa', cardClass: 'bg-red-600 border-red-300', barColor: '#dc2626', textColor: 'text-white' },
+            sella_mantieni: { label: 'SELLA MANTIENI', short: 'SELLA MANTIENI', badge: 'SELLA MANTIENI', desc: 'Ritorna in sella e mantieni', cardClass: 'bg-yellow-700 border-yellow-400', barColor: '#ca8a04', textColor: 'text-white' },
+            sella_dec: { label: 'SELLA • DIMINUZIONE ↓', short: 'SELLA • DIMINUZIONE ↓', badge: 'SELLA • DIMINUZIONE ↓', desc: 'Diminuisci la resistenza in sella', cardClass: 'bg-slate-800 border-slate-500', barColor: '#475569', textColor: 'text-white' },
+            running_dec: { label: 'RUNNING • DIMINUZIONE ↓', short: 'RUNNING • DIMINUZIONE ↓', badge: 'RUNNING • DIMINUZIONE ↓', desc: 'Diminuisci la resistenza in running', cardClass: 'bg-purple-600 border-purple-300', barColor: '#9333ea', textColor: 'text-white' },
+            sella: {
+                label: 'SELLA',
+                short: 'SELLA',
+                badge: 'SELLA',
+                desc: 'Lavoro e pedalata svolti in sella',
+                cardClass: 'bg-slate-800 border-slate-500',
+                barColor: '#475569',
+                textColor: 'text-white'
+            },
+            sella_inc: {
+                label: 'SELLA • INCREMENTO ↑',
+                short: '↑ INC • SELLA',
+                badge: '↑ CARICO DA SELLA',
+                desc: 'Mantiene il lavoro in sella con incremento di resistenza',
+                cardClass: 'bg-orange-700 border-orange-400',
+                barColor: '#ea580c',
+                textColor: 'text-white'
+            },
+            ritmo: {
+                label: 'RITMO',
+                short: 'RITMO',
+                badge: 'RITMO',
+                desc: 'Aggancia le battute che definiscono il ritmo',
+                cardClass: 'bg-amber-600 border-amber-400',
+                barColor: '#f59e0b',
+                textColor: 'text-slate-950'
+            },
+            mantieni: {
+                label: 'MANTIENI',
+                short: 'MANTIENI',
+                badge: 'MANTIENI',
+                desc: 'Mantieni il ritmo anche senza battute di riferimento',
+                cardClass: 'bg-yellow-700 border-yellow-400',
+                barColor: '#ca8a04',
+                textColor: 'text-white'
+            },
+            jump8: {
+                label: 'JUMP x 8 TEMPI',
+                short: 'J x 8',
+                badge: 'J x 8',
+                desc: 'Alternanza ogni 8 battute',
+                cardClass: 'bg-blue-600 border-blue-300',
+                barColor: '#2563eb',
+                textColor: 'text-white'
+            },
+            jump4: {
+                label: 'JUMP x 4 TEMPI',
+                short: 'J x 4',
+                badge: 'J x 4',
+                desc: 'Alternanza ogni 4 battute',
+                cardClass: 'bg-green-600 border-green-300',
+                barColor: '#16a34a',
+                textColor: 'text-white'
+            },
+            jump2: {
+                label: 'JUMP x 2 TEMPI',
+                short: 'J x 2',
+                badge: 'J x 2',
+                desc: 'Alternanza veloce ogni 2 battute',
+                cardClass: 'bg-red-600 border-red-300',
+                barColor: '#dc2626',
+                textColor: 'text-white'
+            },
+            running: {
+                label: 'RUNNING',
+                short: 'RUNNING',
+                badge: 'RUNNING',
+                desc: 'Corsa in piedi sui pedali a ritmo',
+                cardClass: 'bg-purple-600 border-purple-300',
+                barColor: '#9333ea',
+                textColor: 'text-white'
+            },
+            running_inc: {
+                label: 'RUNNING • INCREMENTO ↑',
+                short: '↑ INC • R',
+                badge: '↑ CARICO DA RUNNING',
+                desc: 'Mantiene il running con incremento di resistenza senza sedersi',
+                cardClass: 'bg-fuchsia-700 border-fuchsia-400',
+                barColor: '#a21caf',
+                textColor: 'text-white'
+            },
+            cooldown: {
+                label: 'DEFATICAMENTO',
+                short: 'DEFATIC.',
+                badge: 'DEFATICAMENTO',
+                desc: 'Scarico graduale e scioglimento',
+                cardClass: 'bg-indigo-600 border-indigo-400',
+                barColor: '#6366f1',
+                textColor: 'text-white'
+            }
+        };
+
+        const STORAGE_RESUME_KEY = 'spinning_playback_resume_v1';
+        let wakeLockSentinel = null;
+        let lastResumeSaveMs = 0;
+
+        async function requestScreenWakeLock() {
+            try {
+                if ('wakeLock' in navigator && !wakeLockSentinel) {
+                    wakeLockSentinel = await navigator.wakeLock.request('screen');
+                    wakeLockSentinel.addEventListener('release', function() {
+                        wakeLockSentinel = null;
+                    });
+                }
+            } catch (e) {}
+        }
+
+        function releaseScreenWakeLock() {
+            try {
+                if (wakeLockSentinel) {
+                    wakeLockSentinel.release();
+                    wakeLockSentinel = null;
+                }
+            } catch (e) {}
+        }
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.visibilityState === 'visible' && (state.isPlaying || state.view === 'lesson')) {
+                requestScreenWakeLock();
+            }
+        });
+
+        function savePlaybackResumePosition(force) {
+            const now = Date.now();
+            if (!force && (now - lastResumeSaveMs) < 2000) return;
+            lastResumeSaveMs = now;
+            try {
+                previewStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
+                    lessonId: state.activeLessonId,
+                    trackIndex: state.currentTrackIndex,
+                    elapsedSec: state.trackElapsedSec,
+                    savedAt: now
+                }));
+            } catch (e) {}
+        }
+
+        function clearPlaybackResumePosition() {
+            try { previewStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
+        }
+
+        function restorePlaybackResumePosition() {
+            try {
+                const raw = previewStorage.getItem(STORAGE_RESUME_KEY);
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                if (!data || data.lessonId !== state.activeLessonId) return;
+                if (typeof data.trackIndex === 'number' && data.trackIndex >= 0 && data.trackIndex < state.tracks.length) {
+                    state.currentTrackIndex = data.trackIndex;
+                    const maxDur = state.tracks[data.trackIndex].durationSec || 0;
+                    state.trackElapsedSec = Math.max(0, Math.min(maxDur, Number(data.elapsedSec) || 0));
+                }
+            } catch (e) {}
+        }
+
+        let state = {
+            mode: 'local',
+            view: 'prep',
+            lessons: [],
+            activeLessonId: 'lesson_014',
+            tracks: [],
+            currentTrackIndex: 0,
+            trackElapsedSec: 0,
+            isPlaying: false,
+            lastFrameTime: null,
+            spotifyToken: null,
+            spotifyRefreshToken: null,
+            spotifyTokenExpiresAt: 0,
+            spotifyPollTimer: null,
+            videoObjectUrl: null,
+            videoFileName: '',
+            videoAutoSync: true,
+            isFakeFullscreen: false
+        };
+
+        /* ==================== ARCHIVIO MULTI-LEZIONE ==================== */
+        function initLessonsArchive() {
+            let saved = [];
+            try {
+                const raw = previewStorage.getItem(STORAGE_LESSONS_KEY);
+                if (raw) saved = JSON.parse(raw);
+            } catch (e) {
+                saved = [];
+            }
+
+            if (!Array.isArray(saved) || saved.length === 0) {
+                const legacyTitle = previewStorage.getItem('spinning_lesson_title') || 'All spinning 014';
+                const legacyNotes = previewStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
+                saved = [{
+                    id: 'lesson_014',
+                    title: legacyTitle,
+                    notes: legacyNotes,
+                    updatedAt: Date.now()
+                }];
+                previewStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
+            }
+
+            state.lessons = saved;
+            const activeId = previewStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+            const found = state.lessons.find(function(l) { return l.id === activeId; }) || state.lessons[0];
+            state.activeLessonId = found.id;
+            previewStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
+
+            document.getElementById('lessonTitleInput').value = found.title;
+            document.getElementById('lmLessonTitle').textContent = found.title;
+            state.tracks = parseSamsungNotes(found.notes);
+            renderLessonsDropdowns();
+        }
+
+        function persistLessonsArchive() {
+            previewStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
+            previewStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
+            renderLessonsDropdowns();
+        }
+
+        function renderLessonsDropdowns() {
+            const selects = [
+                document.getElementById('headerLessonSelect'),
+                document.getElementById('modalLessonSelect')
+            ];
+            selects.forEach(function(sel) {
+                if (!sel) return;
+                sel.innerHTML = '';
+                state.lessons.forEach(function(lesson) {
+                    const opt = document.createElement('option');
+                    opt.value = lesson.id;
+                    opt.textContent = lesson.title;
+                    if (lesson.id === state.activeLessonId) opt.selected = true;
+                    sel.appendChild(opt);
+                });
+            });
+        }
+
+        function loadLessonFromArchive(lessonId) {
+            const lesson = state.lessons.find(function(l) { return l.id === lessonId; });
+            if (!lesson) return;
+
+            state.activeLessonId = lesson.id;
+            previewStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
+
+            document.getElementById('lessonTitleInput').value = lesson.title;
+            document.getElementById('lmLessonTitle').textContent = lesson.title;
+            const modalTitle = document.getElementById('modalLessonTitleInput');
+            const modalText = document.getElementById('notesTextarea');
+            if (modalTitle) modalTitle.value = lesson.title;
+            if (modalText) modalText.value = lesson.notes;
+
+            state.tracks = parseSamsungNotes(lesson.notes);
+            state.currentTrackIndex = 0;
+            state.trackElapsedSec = 0;
+            state.isPlaying = false;
+
+            updatePlayButtonUI();
+            renderLessonsDropdowns();
+            renderGlobalProgressBar();
+            renderPlaylistSidebar();
+            renderCurrentTrackStructure();
+            updateDynamicPlayheadUI();
+            showToast('Lezione "' + lesson.title + '" caricata');
+        }
+
+        function quickSaveCurrentLesson() {
+            const current = state.lessons.find(function(l) { return l.id === state.activeLessonId; });
+            if (!current) return;
+            const newTitle = document.getElementById('lessonTitleInput').value.trim() || current.title;
+            current.title = newTitle;
+            current.updatedAt = Date.now();
+            document.getElementById('lmLessonTitle').textContent = newTitle;
+            persistLessonsArchive();
+            showToast('Lezione "' + newTitle + '" salvata in archivio');
+        }
+
+        function createNewLesson() {
+            const nextNum = state.lessons.length + 1;
+            const newTitle = 'Nuova Lezione ' + String(nextNum).padStart(2, '0');
+            const templateNotes = 'Riscaldamento 4.00 100\nRitmo 0.45\nJ x 8 2.00 > 3.30';
+            const newId = 'lesson_' + Date.now();
+            state.lessons.push({
+                id: newId,
+                title: newTitle,
+                notes: templateNotes,
+                updatedAt: Date.now()
+            });
+            state.activeLessonId = newId;
+            persistLessonsArchive();
+            loadLessonFromArchive(newId);
+        }
+
+        function saveLessonAsNew() {
+            const titleVal = document.getElementById('modalLessonTitleInput').value.trim() || ('Lezione ' + (state.lessons.length + 1));
+            const notesVal = document.getElementById('notesTextarea').value.trim();
+            if (!notesVal) {
+                showToast('Inserisci la scaletta prima di salvare');
+                return;
+            }
+            const parsed = parseSamsungNotes(notesVal);
+            if (parsed.length === 0) {
+                showToast('Nessun brano riconosciuto nella scaletta');
+                return;
+            }
+            const newId = 'lesson_' + Date.now();
+            state.lessons.push({
+                id: newId,
+                title: titleVal,
+                notes: notesVal,
+                updatedAt: Date.now()
+            });
+            state.activeLessonId = newId;
+            persistLessonsArchive();
+            loadLessonFromArchive(newId);
+            closeNotesModal();
+            showToast('Nuova lezione "' + titleVal + '" salvata!');
+        }
+
+        function deleteSelectedLesson() {
+            if (state.lessons.length <= 1) {
+                showToast('Deve rimanere almeno una lezione in archivio');
+                return;
+            }
+            const idx = state.lessons.findIndex(function(l) { return l.id === state.activeLessonId; });
+            if (idx === -1) return;
+            const deletedTitle = state.lessons[idx].title;
+            state.lessons.splice(idx, 1);
+            state.activeLessonId = state.lessons[0].id;
+            persistLessonsArchive();
+            loadLessonFromArchive(state.activeLessonId);
+            showToast('Lezione "' + deletedTitle + '" eliminata');
+        }
+
+        function exportLessonsBackup() {
+            const payload = JSON.stringify(state.lessons, null, 2);
+            const blob = new Blob([payload], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'backup_lezioni_spinning_'+new Date().toISOString().slice(0,10)+'.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON scaricato sul telefono');
+        }
+
+        function importLessonsBackup(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!Array.isArray(imported) || imported.length === 0) {
+                        showToast('File JSON non valido');
+                        return;
+                    }
+                    if (!imported.every(l=>l && typeof l.title==='string' && typeof l.notes==='string' && parseSamsungNotes(l.notes).length>0)) {showToast('Backup non valido: lezioni o note mancanti');return;}
+                    if (!confirm('Importare '+imported.length+' lezioni mantenendo quelle già presenti?')) return;
+                    const merged=state.lessons.slice();
+                    imported.forEach((l,i)=>{if(!merged.some(x=>x.title===l.title && x.notes===l.notes)) merged.push({id:'import_'+Date.now()+'_'+i,title:l.title,notes:l.notes,updatedAt:Date.now()});});
+                    previewStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
+                    state.lessons=merged;
+                    state.activeLessonId=merged[0].id;
+                    persistLessonsArchive();
+                    loadLessonFromArchive(state.activeLessonId);
+                    showToast('Importate ' + imported.length + ' lezioni dal backup!');
+                } catch (err) {
+                    showToast('Errore lettura file JSON');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        /* ==================== PARSING NOTE SAMSUNG ==================== */
+        function parseTimeToSeconds(timeStr) {
+            if (!timeStr) return null;
+            const cleaned = timeStr.trim().replace(',', '.');
+            const parts = cleaned.split(/[:.]/);
+            if (parts.length !== 2) return null;
+            const mins = parseInt(parts[0], 10);
+            const secs = parseInt(parts[1], 10);
+            if (isNaN(mins) || isNaN(secs)) return null;
+            return mins * 60 + secs;
+        }
+
+        function formatSeconds(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const mins = Math.floor(s / 60);
+            const rem = s % 60;
+            return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+        }
+
+        function parseSamsungNotes(rawText) {
+            const lines = rawText.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+            const tracks = [];
+            let currentTrack = null;
+
+            const headerRegex = /^(.*?)\s+(?:(\d{1,2}[:.]\d{2})\s+(\d{2,3})|(\d{2,3})\s+(\d{1,2}[:.]\d{2}))$/;
+
+            for (let li = 0; li < lines.length; li++) {
+                const line = lines[li];
+                const coolHeader = /^defaticamento$/i.test(lines[li+1] || '') ? line.match(/^(.+?)\s+(\d{1,2}[:.]\d{2})$/) : null;
+                const headerMatch = line.match(headerRegex) || (coolHeader ? [line,coolHeader[1],coolHeader[2],'60'] : null);
+                if (headerMatch) {
+                    if (currentTrack) {
+                        tracks.push(finalizeTrackSegments(currentTrack));
+                    }
+                    const title = headerMatch[1].trim();
+                    const durStr = headerMatch[2] || headerMatch[5];
+                    const bpmStr = headerMatch[3] || headerMatch[4];
+                    const durationSec = parseTimeToSeconds(durStr) || 180;
+                    const bpm = parseInt(bpmStr, 10) || 120;
+
+                    currentTrack = {
+                        title: title,
+                        durationSec: durationSec,
+                        bpm: bpm,
+                        rawEvents: []
+                    };
+                } else if (currentTrack) {
+                    currentTrack.rawEvents.push(line);
+                }
+            }
+
+            if (currentTrack) {
+                tracks.push(finalizeTrackSegments(currentTrack));
+            }
+
+            return tracks;
+        }
+
+        function notePhase(prefix) {
+            const p = prefix.toUpperCase().replace(/\s+/g, '');
+            if (p === 'R+') return 'running_hard';
+            if (p === 'V+') return 'speed_hard';
+            if (p === 'R') return 'running';
+            if (p === 'JX8') return 'jump8';
+            if (p === 'JX4') return 'jump4';
+            if (p === 'JX2') return 'jump2';
+            if (/^JX[842]{2,}$/.test(p)) return p.includes('8') ? 'jump_mixed' : 'jump_mixed_short';
+            return 'sella';
+        }
+
+        function finalizeTrackSegments(track) {
+            const dur = track.durationSec;
+            if (track.rawEvents.some(l => /^defaticamento$/i.test(l))) {
+                track.segments = [{start:0,end:dur,type:'lesson_cooldown'}];
+                return track;
+            }
+            const rawIntervals = [];
+            let ritmoOpenStart = null;
+
+            for (const line of track.rawEvents) {
+                const openRitmoMatch = line.match(/^(?:ri|ritmo)\s+(\d{1,2}[:.]\d{2})$/i);
+                if (openRitmoMatch) {
+                    ritmoOpenStart = parseTimeToSeconds(openRitmoMatch[1]);
+                    continue;
+                }
+
+                if (line.indexOf('>') !== -1) {
+                    let prefix = '';
+                    let timePart = line;
+
+                    const prefixMatch = line.match(/^(ri|ritmo|V\s+resistenza|J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+(.*)$/i);
+                    if (prefixMatch) {
+                        prefix = prefixMatch[1].toUpperCase().replace(/\s+/g, '');
+                        timePart = prefixMatch[2];
+                    }
+
+                    const signedPoints = timePart.split('>').map(function(p) { return p.trim(); });
+                    const points = signedPoints.map(p => p.replace(/^[+-]\s*/, ''));
+                    if (prefix === 'VRESISTENZA' || ((prefix === 'RI' || prefix === 'RITMO') && points.length >= 3) || signedPoints.some(p => /^[+-]/.test(p))) {
+                        const base = /^(RI|RITMO)$/.test(prefix) ? 'ritmo' : notePhase(prefix);
+                        let step = 0;
+                        for (let i=0;i<points.length;i++) {
+                            const signed = /^[+-]/.test(signedPoints[i]);
+                            if (i===points.length-1 && !signed) break;
+                            const start = parseTimeToSeconds(points[i]);
+                            if (start===null) continue;
+                            const change = signed ? (signedPoints[i][0]==='-'?-1:1) : (i>0?1:0);
+                            step += change;
+                            const family = base==='ritmo'?'ritmo':base==='running'?'running':'sella';
+                            const type = change===0?base:family+(change>0?'_inc':'_dec');
+                            rawIntervals.push({start,end:points[i+1]?parseTimeToSeconds(points[i+1]):null,type,resistanceStep:step,resistanceBase:base});
+                        }
+                        continue;
+                    }
+
+                    if (prefix === 'RI' || prefix === 'RITMO') {
+                        const t1 = parseTimeToSeconds(points[0]);
+                        const t2 = points[1] ? parseTimeToSeconds(points[1]) : null;
+                        if (t1 !== null) {
+                            rawIntervals.push({ start: t1, end: t2, type: 'ritmo', isMantieniTrigger: true });
+                        }
+                        continue;
+                    }
+
+                    let baseType = notePhase(prefix);
+
+                    if (points.length === 2) {
+                        const start = parseTimeToSeconds(points[0]);
+                        const end = points[1] ? parseTimeToSeconds(points[1]) : null;
+                        if (start !== null) {
+                            rawIntervals.push({ start: start, end: end, type: baseType });
+                        }
+                    } else if (points.length >= 3) {
+                        let resistanceStep = 0;
+                        for (let i = 0; i < points.length - 1; i++) {
+                            const s = parseTimeToSeconds(points[i]);
+                            const e = points[i + 1] ? parseTimeToSeconds(points[i + 1]) : null;
+                            if (s !== null) {
+                                let segType = baseType;
+                                if (i >= 1) {
+                                    const down = /^-/.test(signedPoints[i]);
+                                    resistanceStep += down ? -1 : 1;
+                                    if (baseType === 'running') segType = down ? 'running_dec' : 'running_inc';
+                                    else if (baseType === 'sella') segType = down ? 'sella_dec' : 'sella_inc';
+                                }
+                                rawIntervals.push({ start: s, end: e, type: segType, resistanceStep: /^(sella|running)$/.test(baseType) ? resistanceStep : undefined, resistanceBase: baseType });
+                            }
+                        }
+                    }
+                } else {
+                    const singleMatch = line.match(/^(?:(J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+)?(\d{1,2}[:.]\d{2})$/i);
+                    if (singleMatch) {
+                        const pfx = (singleMatch[1] || '').toUpperCase().replace(/\s+/g, '');
+                        const s = parseTimeToSeconds(singleMatch[2]);
+                        let segType = notePhase(pfx);
+                        if (s !== null) {
+                            rawIntervals.push({ start: s, end: null, type: segType });
+                        }
+                    }
+                }
+            }
+
+            if (rawIntervals.length === 0 && ritmoOpenStart === null) {
+                track.segments = [{ start: 0, end: dur, type: 'cooldown' }];
+                return track;
+            }
+
+            rawIntervals.sort(function(a, b) { return a.start - b.start; });
+
+            const expanded = [];
+            for (let i = 0; i < rawIntervals.length; i++) {
+                const iv = rawIntervals[i];
+                const nextStart = (i + 1 < rawIntervals.length) ? rawIntervals[i + 1].start : dur;
+                const s = Math.max(0, Math.min(dur, iv.start));
+                let e = (iv.end !== null) ? iv.end : nextStart;
+                e = Math.max(s, Math.min(dur, e));
+
+                if (e > s) {
+                    expanded.push({ start: s, end: e, type: iv.type, resistanceStep: iv.resistanceStep, resistanceBase: iv.resistanceBase });
+                }
+
+                if (iv.isMantieniTrigger && iv.end !== null) {
+                    const mStart = Math.max(e, Math.min(dur, iv.end));
+                    const mEnd = Math.max(mStart, Math.min(dur, nextStart));
+                    if (mEnd > mStart) {
+                        expanded.push({ start: mStart, end: mEnd, type: 'mantieni' });
+                    }
+                }
+            }
+
+            const segments = [];
+            let cursor = 0;
+
+            if (ritmoOpenStart !== null && ritmoOpenStart < dur) {
+                const firstExpStart = expanded.length > 0 ? expanded[0].start : dur;
+                if (ritmoOpenStart > 0) {
+                    segments.push({ start: 0, end: ritmoOpenStart, type: 'sella' });
+                }
+                if (firstExpStart > ritmoOpenStart) {
+                    segments.push({ start: ritmoOpenStart, end: firstExpStart, type: 'ritmo' });
+                    cursor = firstExpStart;
+                } else {
+                    cursor = ritmoOpenStart;
+                }
+            }
+
+            for (const seg of expanded) {
+                if (seg.start > cursor) {
+                    segments.push({ start: cursor, end: seg.start, type: 'sella' });
+                }
+                if (seg.end > seg.start) {
+                    segments.push({ start: seg.start, end: seg.end, type: seg.type, resistanceStep: seg.resistanceStep, resistanceBase: seg.resistanceBase });
+                    cursor = seg.end;
+                }
+            }
+
+            if (cursor < dur) {
+                const last = segments[segments.length - 1];
+                segments.push({ start: cursor, end: dur, type: last && /^running/.test(last.type) ? 'sella_mantieni' : 'mantieni' });
+            }
+
+            track.segments = segments;
+            return track;
+        }
+
+        function getTotalLessonDuration() {
+            return state.tracks.reduce(function(acc, t) { return acc + t.durationSec; }, 0);
+        }
+
+        function getLessonElapsedBeforeTrack(trackIdx) {
+            let sum = 0;
+            for (let i = 0; i < trackIdx; i++) {
+                sum += state.tracks[i].durationSec;
+            }
+            return sum;
+        }
+
+        /* ==================== RENDERING UI PREPARAZIONE E LEZIONE ==================== */
+        function renderGlobalProgressBar() {
+            const container = document.getElementById('globalProgressBar');
+            const totalDur = getTotalLessonDuration() || 1;
+            document.getElementById('totalDurationBadge').textContent = formatSeconds(getTotalLessonDuration());
+
+            container.innerHTML = '';
+            state.tracks.forEach(function(track, idx) {
+                const widthPct = (track.durationSec / totalDur) * 100;
+                const seg = document.createElement('div');
+                seg.style.width = widthPct + '%';
+                seg.title = (idx + 1) + '. ' + track.title + ' (' + formatSeconds(track.durationSec) + ')';
+                seg.className = 'h-full rounded-sm cursor-pointer transition-opacity hover:opacity-80 relative overflow-hidden bg-slate-800';
+                seg.onclick = function() { selectTrack(idx); };
+
+                const fill = document.createElement('div');
+                fill.id = 'globalSegFill_' + idx;
+                fill.className = 'h-full bg-gradient-to-r from-sky-500 to-emerald-400 transition-all duration-150';
+                fill.style.width = '0%';
+                seg.appendChild(fill);
+                container.appendChild(seg);
+            });
+
+            renderFullLessonGraphFs();
+        }
+
+        let fsEffortSamples = [];
+        let fsTrackGraphSamples = [];
+
+        function resistanceIntensity(segment) {
+            const center = segment.resistanceBase === 'running' ? 0.68 : 0.50;
+            const step = segment.resistanceStep;
+            return center + (step >= 0 ? (0.93 - center) : (center - 0.18)) * step / (Math.abs(step) + 2);
+        }
+
+        function computePhaseIntensityValue(track, segType, segment) {
+            const bpm = Number(track && track.bpm) || 100;
+            // Normalized intensity from 0.12 (low recovery) to 0.96 (max sprint/running/jump2)
+            const rpmBonus = Math.max(0, Math.min(0.14, (bpm - 85) / 85 * 0.14));
+            const baseMap = {
+                jump_mixed: 0.83,
+                jump_mixed_short: 0.9,
+                running_hard: 0.95,
+                speed_hard: 0.94,
+                sella_mantieni: 0.54,
+                sella_dec: 0.25,
+                running_dec: 0.65,
+                lesson_cooldown: 0.14,
+                cooldown: 0.14,
+                sella: bpm <= 105 ? 0.36 : 0.28,
+                ritmo: 0.48,
+                mantieni: 0.54,
+                sella_inc: 0.68,
+                jump8: 0.72,
+                jump4: 0.80,
+                running: 0.85,
+                jump2: 0.90,
+                running_inc: 0.95
+            };
+            const base = segment && Number.isFinite(segment.resistanceStep) ? resistanceIntensity(segment) : (baseMap[segType] !== undefined ? baseMap[segType] : 0.42);
+            return Math.max(0.12, Math.min(0.96, base + (segType === 'cooldown' ? 0 : rpmBonus * 0.5)));
+        }
+
+        function buildSmoothSteppedProfile(blocks, totalDur, svgW, baseY, topY) {
+            // Converts intervals [{startSec, endSec, intensity, label}] into smooth telemetry curve points + lookup samples
+            const curvePts = [];
+            const samples = [];
+            const spanY = baseY - topY;
+
+            blocks.forEach(function(b, idx) {
+                const y = baseY - (b.intensity * spanY);
+                const xStart = (b.startSec / totalDur) * svgW;
+                const xEnd = (b.endSec / totalDur) * svgW;
+                const segW = xEnd - xStart;
+                const ramp = Math.min(3.5, segW * 0.18);
+
+                if (idx === 0) {
+                    curvePts.push({ x: xStart, y: y });
+                } else {
+                    curvePts.push({ x: xStart + ramp, y: y });
+                }
+                if (idx < blocks.length - 1) {
+                    curvePts.push({ x: Math.max(xStart + ramp, xEnd - ramp), y: y });
+                } else {
+                    curvePts.push({ x: xEnd, y: y });
+                }
+
+                samples.push({
+                    startSec: b.startSec,
+                    endSec: b.endSec,
+                    xStart: xStart,
+                    xEnd: xEnd,
+                    y: y,
+                    label: b.label
+                });
+            });
+
+            if (curvePts.length === 0) {
+                return { lineD: '', areaD: 'M 0 ' + baseY + ' L ' + svgW + ' ' + baseY + ' Z', samples: [] };
+            }
+
+            // Build smooth cubic bezier SVG path through points
+            let lineD = 'M ' + curvePts[0].x.toFixed(1) + ' ' + curvePts[0].y.toFixed(1);
+            for (let i = 1; i < curvePts.length; i++) {
+                const p0 = curvePts[i - 1];
+                const p1 = curvePts[i];
+                const midX = ((p0.x + p1.x) / 2).toFixed(1);
+                lineD += ' C ' + midX + ' ' + p0.y.toFixed(1) + ', ' + midX + ' ' + p1.y.toFixed(1) + ', ' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1);
+            }
+            const areaD = lineD + ' L ' + svgW + ' ' + baseY + ' L 0 ' + baseY + ' Z';
+            return { lineD: lineD, areaD: areaD, samples: samples };
+        }
+
+        function interpolateCursorY(samples, elapsedSec, fallbackY) {
+            if (!samples || samples.length === 0) return { y: fallbackY, label: '' };
+            for (let i = 0; i < samples.length; i++) {
+                const s = samples[i];
+                if (elapsedSec >= s.startSec && elapsedSec <= s.endSec) {
+                    return { y: s.y, label: s.label };
+                }
+            }
+            const last = samples[samples.length - 1];
+            return { y: last.y, label: last.label };
+        }
+
+        function computeSegmentDurationBuildup(elapsedInSeg, segDur) {
+            // Più prolungato il tempo nel segmento/lavoro, più lo sforzo si intensifica progressivamente
+            const elapsedFactor = Math.min(0.22, (Math.max(0, elapsedInSeg) / 75) * 0.22);
+            const totalSpanFactor = Math.min(0.14, (Math.max(0, segDur) / 110) * 0.14);
+            return elapsedFactor + totalSpanFactor;
+        }
+
+        function getPhaseEffortLevel(track, segType, elapsedInSeg, segDur) {
+            const bpm = Number(track && track.bpm) || 100;
+            const buildup = computeSegmentDurationBuildup(elapsedInSeg || 0, segDur || 30);
+
+            // Sotto gli 85 RPM: sforzo duro / intenso (salita pesante / resistenza alta)
+            let hardLowRpmBoost = 0;
+            if (bpm < 85) {
+                hardLowRpmBoost = Math.min(0.36, ((85 - bpm) / 20) * 0.34);
+            }
+
+            // Andature veloci / cadenze elevate (> 125 RPM): contributo moderato ("un po' più blando")
+            const fastCadenceBoost = bpm > 125 ? Math.min(0.16, ((bpm - 125) / 45) * 0.16) : 0;
+
+            let base = 0.30;
+            switch (segType) {
+                case 'jump_mixed':
+                    base = 0.77;
+                    break;
+                case 'jump_mixed_short':
+                    base = 0.84;
+                    break;
+                case 'running_hard':
+                    base = 0.94;
+                    break;
+                case 'speed_hard':
+                    base = 0.92;
+                    break;
+                case 'sella_mantieni':
+                    base = 0.48;
+                    break;
+                case 'sella_dec':
+                    base = 0.25;
+                    break;
+                case 'running_dec':
+                    base = 0.6;
+                    break;
+                case 'lesson_cooldown':
+                case 'cooldown':
+                    base = 0.14;
+                    break;
+                case 'sella':
+                    base = 0.30 + hardLowRpmBoost * 0.85 + fastCadenceBoost * 0.35;
+                    break;
+                case 'ritmo':
+                    base = 0.44 + hardLowRpmBoost * 0.55 + fastCadenceBoost * 0.55;
+                    break;
+                case 'mantieni':
+                    base = 0.48 + hardLowRpmBoost * 0.50 + fastCadenceBoost * 0.55;
+                    break;
+                case 'sella_inc':
+                    base = 0.64 + hardLowRpmBoost * 0.75 + fastCadenceBoost * 0.45;
+                    break;
+                case 'jump8':
+                    base = 0.64 + hardLowRpmBoost * 0.55 + fastCadenceBoost * 0.65;
+                    break;
+                case 'jump4':
+                    base = 0.74 + hardLowRpmBoost * 0.50 + fastCadenceBoost * 0.70;
+                    break;
+                case 'running':
+                    base = 0.80 + hardLowRpmBoost * 0.45 + fastCadenceBoost * 0.75;
+                    break;
+                case 'jump2':
+                    base = 0.84 + hardLowRpmBoost * 0.40 + fastCadenceBoost * 0.75;
+                    break;
+                case 'running_inc':
+                    base = 0.90 + hardLowRpmBoost * 0.35 + fastCadenceBoost * 0.60;
+                    break;
+                default:
+                    base = 0.35;
+            }
+
+            const finalEffort = segType === 'cooldown'
+                ? Math.max(0.10, Math.min(0.28, base + buildup * 0.25))
+                : Math.max(0.15, Math.min(1.00, base + buildup));
+
+            return finalEffort;
+        }
+
+        function evaluateLessonWorkFunction(globalSec) {
+            if (!state.tracks || state.tracks.length === 0) return 0.25;
+            const totalDur = getTotalLessonDuration() || 1;
+            const t = Math.max(0, Math.min(totalDur, globalSec));
+
+            let acc = 0;
+            for (let i = 0; i < state.tracks.length; i++) {
+                const track = state.tracks[i];
+                const tStart = acc;
+                const tEnd = acc + track.durationSec;
+
+                if (t >= tStart && t <= tEnd || i === state.tracks.length - 1) {
+                    const localSec = Math.max(0, Math.min(track.durationSec, t - tStart));
+                    const segs = track.segments && track.segments.length > 0
+                        ? track.segments
+                        : [{ start: 0, end: track.durationSec, type: 'sella' }];
+
+                    let activeSeg = segs[segs.length - 1];
+                    for (let j = 0; j < segs.length; j++) {
+                        if (localSec >= segs[j].start && localSec <= segs[j].end) {
+                            activeSeg = segs[j];
+                            break;
+                        }
+                    }
+
+                    const segDur = Math.max(1, activeSeg.end - activeSeg.start);
+                    const elapsedInSeg = Math.max(0, localSec - activeSeg.start);
+                    if (Number.isFinite(activeSeg.resistanceStep)) return resistanceIntensity(activeSeg);
+                    return getPhaseEffortLevel(track, activeSeg.type, elapsedInSeg, segDur);
+                }
+
+                acc = tEnd;
+            }
+
+            return 0.25;
+        }
+
+        function renderFullLessonGraphFs() {
+            const pathWhite = document.getElementById('fsEffortPathWhite');
+            const pathRed = document.getElementById('fsEffortPathRed');
+            const clipPathEl = document.getElementById('fsFartlekClipPath');
+            const markersGroup = document.getElementById('fsEffortMarkers');
+            const totalDur = getTotalLessonDuration() || 1;
+
+            const svgW = 200;
+            const baseY = 98;
+            const topY = 5;
+            const spanY = baseY - topY;
+
+            // Profilo globale: media ponderata per finestre temporali, non oscillazioni artificiali.
+            const steps = Math.max(12, Math.min(24, Math.round(totalDur / 150)));
+            fsEffortSamples = [];
+            const pts = [];
+            const intervals = [];
+            let offset = 0;
+            state.tracks.forEach(t => {
+                t.segments.forEach(seg => intervals.push({start:offset+seg.start,end:offset+seg.end,val:computePhaseIntensityValue(t,seg.type,seg)}));
+                offset += t.durationSec;
+            });
+            const windowSize = totalDur / steps;
+            for (let i=0;i<=steps;i++){
+                const sec=i*windowSize, lo=Math.max(0,sec-windowSize/2), hi=Math.min(totalDur,sec+windowSize/2);
+                let sum=0, weight=0;
+                intervals.forEach(b=>{const w=Math.max(0,Math.min(hi,b.end)-Math.max(lo,b.start));sum+=w*b.val;weight+=w;});
+                const val=weight?sum/weight:0.15;
+                pts.push({x:sec/totalDur*svgW,y:baseY-val*spanY,sec:sec,val:val});
+            }
+            // Expand the displayed range for readability; intensity meter remains absolute.
+            const minVal=Math.min(...pts.map(p=>p.val)), maxVal=Math.max(...pts.map(p=>p.val));
+            const loVal=Math.max(0,minVal-.04), hiVal=Math.min(1,Math.max(maxVal+.04,loVal+.25));
+            pts.forEach(p=>{p.y=baseY-(.08+.84*Math.max(0,Math.min(1,(p.val-loVal)/(hiVal-loVal))))*spanY;});
+            for (let i = 0; i < pts.length; i++) {
+                const p = pts[i];
+                const nextSec = (i < pts.length - 1) ? pts[i + 1].sec : totalDur;
+                const lvlLabel = p.val >= 0.78 ? 'INTENSO' : (p.val >= 0.52 ? 'MEDIO' : 'BASE');
+                fsEffortSamples.push({
+                    startSec: p.sec,
+                    endSec: nextSec,
+                    xStart: p.x,
+                    xEnd: (i < pts.length - 1) ? pts[i + 1].x : svgW,
+                    y: p.y,
+                    label: lvlLabel
+                });
+            }
+
+            if (pts.length > 0) {
+                let d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+                for (let i = 1; i < pts.length; i++) {
+                    d += ' L ' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1);
+                }
+                const areaD = d + ' L ' + svgW + ' ' + baseY + ' L 0 ' + baseY + ' Z';
+
+                if (pathWhite) pathWhite.setAttribute('d', d);
+                if (pathRed) pathRed.setAttribute('d', d);
+                if (clipPathEl) clipPathEl.setAttribute('d', areaD);
+            }
+
+            // Marcatori verticali tratteggiati e punti sui picchi principali (stile immagine di riferimento)
+            if (markersGroup) {
+                markersGroup.innerHTML = '';
+                let accSec = 0;
+                state.tracks.forEach(function(track, tIdx) {
+                    if (tIdx > 0 && tIdx % 2 === 0) {
+                        const xMark = (accSec / totalDur) * svgW;
+                        const vLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        vLine.setAttribute('x1', xMark.toFixed(1));
+                        vLine.setAttribute('y1', '12');
+                        vLine.setAttribute('x2', xMark.toFixed(1));
+                        vLine.setAttribute('y2', String(baseY));
+                        vLine.setAttribute('stroke', '#ffffff');
+                        vLine.setAttribute('stroke-opacity', '0.18');
+                        vLine.setAttribute('stroke-width', '0.6');
+                        vLine.setAttribute('stroke-dasharray', '1.8 2.2');
+                        markersGroup.appendChild(vLine);
+                    }
+
+                    // Trova il punto di massimo sforzo del brano per mettere un pallino picco
+                    let bestPt = null;
+                    for (let k = 0; k < pts.length; k++) {
+                        if (pts[k].sec >= accSec && pts[k].sec <= accSec + track.durationSec) {
+                            if (!bestPt || pts[k].y < bestPt.y) {
+                                bestPt = pts[k];
+                            }
+                        }
+                    }
+                    if (false && bestPt && bestPt.val >= 0.65) {
+                        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                        dot.setAttribute('cx', bestPt.x.toFixed(1));
+                        dot.setAttribute('cy', bestPt.y.toFixed(1));
+                        dot.setAttribute('r', '2.1');
+                        dot.setAttribute('fill', '#0f172a');
+                        dot.setAttribute('stroke', '#ffffff');
+                        dot.setAttribute('stroke-width', '1.1');
+                        markersGroup.appendChild(dot);
+                    }
+
+                    accSec += track.durationSec;
+                });
+            }
+        }
+
+        function renderCurrentTrackGraphFs() {
+            const track = state.tracks[state.currentTrackIndex];
+            const pathWhite = document.getElementById('fsTrackPathWhite');
+            const pathActive = document.getElementById('fsTrackPathActive');
+            const areaFuture = document.getElementById('fsTrackAreaFuture');
+            const areaActive = document.getElementById('fsTrackAreaActive');
+
+            if (!track) return;
+            const dur = track.durationSec || 1;
+            const blocks = track.segments.map(function(seg) {
+                const style = PHASE_STYLES[seg.type] || PHASE_STYLES.sella;
+                return {
+                    startSec: seg.start,
+                    endSec: seg.end,
+                    intensity: computePhaseIntensityValue(track, seg.type, seg),
+                    label: style.short
+                };
+            });
+
+            const profile = buildSmoothSteppedProfile(blocks, dur, 200, 94, 14);
+            fsTrackGraphSamples = profile.samples;
+
+            if (pathWhite) pathWhite.setAttribute('d', profile.lineD);
+            if (pathActive) pathActive.setAttribute('d', profile.lineD);
+            if (areaFuture) areaFuture.setAttribute('d', profile.areaD);
+            if (areaActive) areaActive.setAttribute('d', profile.areaD);
+        }
+
+        function renderPlaylistSidebar() {
+            const container = document.getElementById('playlistContainer');
+            document.getElementById('tracksCountInfo').textContent = state.tracks.length + ' brani';
+            container.innerHTML = '';
+
+            state.tracks.forEach(function(track, idx) {
+                const row = document.createElement('div');
+                row.id = 'playlistRow_' + idx;
+                row.onclick = function() { selectTrack(idx); };
+                row.className = 'p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3 bg-slate-950/60 border-slate-800/80 hover:border-slate-600';
+
+                const miniBarsHtml = track.segments.map(function(s) {
+                    const w = ((s.end - s.start) / track.durationSec) * 100;
+                    const color = (PHASE_STYLES[s.type] && PHASE_STYLES[s.type].barColor) || '#334155';
+                    return '<div style="width:' + w + '%; background-color:' + color + ';" class="h-full"></div>';
+                }).join('');
+
+                row.innerHTML =
+                    '<div class="flex items-center gap-3 min-w-0 flex-1">' +
+                        '<span class="w-7 h-7 rounded-lg bg-slate-800 font-mono text-xs font-extrabold flex items-center justify-center text-slate-300 shrink-0">' +
+                            (idx + 1) +
+                        '</span>' +
+                        '<div class="min-w-0 flex-1">' +
+                            '<div class="flex items-center gap-2">' +
+                                '<p class="font-bold text-sm text-white truncate">' + track.title + '</p>' +
+                            '</div>' +
+                            '<div class="w-full h-2 rounded-full overflow-hidden flex bg-slate-900 mt-1.5">' +
+                                miniBarsHtml +
+                            '</div>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-2 shrink-0 font-mono text-xs">' +
+                        '<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-extrabold">' + track.bpm + ' RPM</span>' +
+                        '<span class="text-slate-400 font-bold">' + formatSeconds(track.durationSec) + '</span>' +
+                    '</div>';
+                container.appendChild(row);
+            });
+        }
+
+        function renderTimelineBlocksInto(containerEl, track, compact) {
+            if (!containerEl || !track) return;
+            containerEl.innerHTML = '';
+            track.segments.forEach(function(seg) {
+                const widthPct = ((seg.end - seg.start) / track.durationSec) * 100;
+                const style = PHASE_STYLES[seg.type] || PHASE_STYLES.base;
+
+                const block = document.createElement('div');
+                block.style.width = widthPct + '%';
+                block.style.backgroundColor = style.barColor;
+                block.className = 'h-full border-r border-black/50 flex flex-col items-center justify-center px-0.5 overflow-hidden relative';
+
+                block.style.minWidth = '0';
+                block.style.flexShrink = '0';
+                block.title = style.label + ' • Durata: ' + formatSeconds(seg.end - seg.start);
+                const label = document.createElement('span');
+                label.className = 'font-black tracking-tight ' + style.textColor + ' uppercase text-center';
+                label.style.cssText = 'max-width:100%;line-height:1.05;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(7px, 1.6vw, 12px)';
+                label.textContent = style.short;
+                const time = document.createElement('span');
+                time.className = 'font-mono font-bold ' + style.textColor + ' opacity-90';
+                time.style.cssText = 'white-space:nowrap;line-height:1.1;flex-shrink:0;font-size:clamp(7px, 1.5vw, 10px)';
+                time.textContent = formatSeconds(seg.end - seg.start);
+                block.appendChild(label);
+                block.appendChild(time);
+                const fitTime = () => {
+                    const available = block.clientWidth - 2;
+                    if (available <= 0) return;
+                    time.style.transform = '';
+                    if (time.scrollWidth > available) time.style.transform = 'scaleX(' + (available / time.scrollWidth) + ')';
+                };
+                if (typeof ResizeObserver !== 'undefined') {
+                    // Observe the block only while it is attached.
+                    const observer = new ResizeObserver(() => {
+                        if (!block.isConnected) { observer.disconnect(); return; }
+                        fitTime();
+                    });
+                    observer.observe(block);
+                }
+                requestAnimationFrame(fitTime);
+                containerEl.appendChild(block);
+            });
+        }
+
+        function renderCurrentTrackStructure() {
+            const track = state.tracks[state.currentTrackIndex];
+            if (!track) return;
+
+            const trackBadgeText = 'TRACCIA ' + (state.currentTrackIndex + 1) + ' / ' + state.tracks.length;
+            document.getElementById('trackNumberBadge').textContent = trackBadgeText;
+            document.getElementById('lmTrackNumber').textContent = trackBadgeText;
+
+            document.getElementById('currentTrackTitle').textContent = track.title;
+            document.getElementById('lmTrackTitle').textContent = track.title;
+            document.getElementById('fsTrackTitle').textContent = track.title;
+
+            const durText = formatSeconds(track.durationSec);
+            document.getElementById('trackDurationDisplay').textContent = durText;
+            document.getElementById('lmTrackDuration').textContent = durText;
+            document.getElementById('fsTrackDuration').textContent = durText;
+
+            const effectiveRpm = track.bpm;
+            document.getElementById('currentBpmDisplay').textContent = effectiveRpm;
+            document.getElementById('lmBpmValue').textContent = effectiveRpm;
+            document.getElementById('fsBpmValue').textContent = effectiveRpm;
+
+            const beatDurationSec = 60 / track.bpm;
+            const durCss = beatDurationSec.toFixed(3) + 's';
+            document.getElementById('bpmPulseCircle').style.setProperty('--beat-duration', durCss);
+            document.getElementById('currentBpmDisplay').style.setProperty('--beat-duration', durCss);
+            document.getElementById('lmBpmValue').style.setProperty('--beat-duration', durCss);
+            document.getElementById('fsBpmValue').style.setProperty('--beat-duration', durCss);
+
+            let rpmHint = 'Ritmo controllato / Resistenza media';
+            let shortRpmHint = 'Ritmo medio';
+            if (track.bpm <= 85) { rpmHint = 'Defaticamento / Recupero lento'; shortRpmHint = 'Defaticamento'; }
+            else if (track.bpm <= 110) { rpmHint = 'Salita di forza / Caduta pesante'; shortRpmHint = 'Salita forza'; }
+            else if (track.bpm <= 135) { rpmHint = 'Ritmo sostenuto / Salita agile'; shortRpmHint = 'Salita agile'; }
+            else if (track.bpm <= 150) { rpmHint = 'Alta velocità / Pianura veloce'; shortRpmHint = 'Pianura veloce'; }
+            else { rpmHint = 'Sprint / Volata ad altissima cadenza'; shortRpmHint = 'Sprint / Volata'; }
+
+            document.getElementById('rpmHintDisplay').textContent = rpmHint;
+            document.getElementById('lmRpmHint').textContent = shortRpmHint;
+
+            renderTimelineBlocksInto(document.getElementById('trackTimelineContainer'), track, false);
+            renderTimelineBlocksInto(document.getElementById('lmTimelineContainer'), track, true);
+            renderCurrentTrackGraphFs();
+
+            const ticksContainer = document.getElementById('timelineTicksContainer');
+            ticksContainer.innerHTML = '';
+            const totalMins = Math.floor(track.durationSec / 60);
+            for (let m = 0; m <= totalMins; m++) {
+                const sec = m * 60;
+                const leftPct = (sec / track.durationSec) * 100;
+                const tick = document.createElement('div');
+                tick.style.left = leftPct + '%';
+                tick.className = 'absolute -translate-x-1/2 flex flex-col items-center';
+                tick.innerHTML = '<span class="w-0.5 h-1.5 bg-slate-600 mb-0.5"></span><span>' + m + ':00</span>';
+                ticksContainer.appendChild(tick);
+            }
+
+            const nextTrack = state.tracks[state.currentTrackIndex + 1];
+            const nextBox = document.getElementById('nextTrackBox');
+            if (nextTrack) {
+                const firstActiveSeg = nextTrack.segments.find(function(s) { return s.type !== 'base'; }) || nextTrack.segments[0];
+                const firstStyle = PHASE_STYLES[firstActiveSeg.type];
+                nextBox.innerHTML =
+                    '<h4 class="text-xl sm:text-2xl font-black text-white truncate">' + nextTrack.title + '</h4>' +
+                    '<div class="flex items-center gap-2 mt-2">' +
+                        '<span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-400 border border-amber-500/30 font-mono text-xs font-extrabold">' +
+                            nextTrack.bpm + ' RPM' +
+                        '</span>' +
+                        '<span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 font-mono text-xs font-bold">' +
+                            formatSeconds(nextTrack.durationSec) +
+                        '</span>' +
+                    '</div>' +
+                    '<p class="text-xs sm:text-sm text-slate-300 mt-3 bg-slate-950/80 p-3 rounded-xl border border-slate-800">' +
+                        'Inizio lavoro: <strong class="text-sky-400">' + firstStyle.short + '</strong> a <strong>' + formatSeconds(firstActiveSeg.start) + '</strong>' +
+                    '</p>';
+
+                document.getElementById('lmNextTrackTitle').textContent = nextTrack.title;
+                document.getElementById('lmNextTrackHeader').textContent = nextTrack.title;
+                document.getElementById('lmNextTrackBpm').textContent = nextTrack.bpm + ' RPM';
+                document.getElementById('lmNextTrackDur').textContent = formatSeconds(nextTrack.durationSec);
+            } else {
+                nextBox.innerHTML =
+                    '<h4 class="text-xl font-black text-emerald-400">Ultimo Brano della Lezione</h4>' +
+                    '<p class="text-xs sm:text-sm text-slate-300 mt-2 bg-slate-950/80 p-3 rounded-xl border border-slate-800">' +
+                        'Completa il defaticamento e lo stretching finale. Ottimo lavoro!' +
+                    '</p>';
+
+                document.getElementById('lmNextTrackTitle').textContent = 'Fine Lezione';
+                document.getElementById('lmNextTrackHeader').textContent = 'Fine Lezione';
+                document.getElementById('lmNextTrackBpm').textContent = 'FINE';
+                document.getElementById('lmNextTrackDur').textContent = '--:--';
+            }
+
+            state.tracks.forEach(function(_, idx) {
+                const row = document.getElementById('playlistRow_' + idx);
+                if (!row) return;
+                if (idx === state.currentTrackIndex) {
+                    row.className = 'p-3 rounded-2xl border-2 transition cursor-pointer flex items-center justify-between gap-3 bg-sky-950/40 border-sky-500 shadow-lg shadow-sky-500/10';
+                } else {
+                    row.className = 'p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-3 bg-slate-950/60 border-slate-800/80 hover:border-slate-600';
+                }
+            });
+        }
+
+        function updateDynamicPlayheadUI() {
+            const track = state.tracks[state.currentTrackIndex];
+            if (!track) return;
+
+            const elapsed = Math.min(track.durationSec, Math.max(0, state.trackElapsedSec));
+            const remaining = Math.max(0, track.durationSec - elapsed);
+            const pct = (elapsed / track.durationSec) * 100;
+
+            const elapsedStr = formatSeconds(elapsed);
+            const remainingStr = '-' + formatSeconds(remaining);
+
+            document.getElementById('timelinePlayhead').style.left = pct + '%';
+            document.getElementById('playheadTimeBadge').textContent = elapsedStr;
+            document.getElementById('trackElapsedDisplay').textContent = elapsedStr;
+            document.getElementById('trackRemainingDisplay').textContent = remainingStr;
+
+            document.getElementById('lmTimelinePlayhead').style.left = pct + '%';
+            document.getElementById('lmPlayheadBadge').textContent = elapsedStr;
+            document.getElementById('lmTrackElapsed').textContent = elapsedStr;
+            document.getElementById('lmTrackRemaining').textContent = remainingStr;
+            document.getElementById('fsTrackElapsed').textContent = elapsedStr;
+
+            const pulseTargets = [
+                document.getElementById('currentBpmDisplay'),
+                document.getElementById('lmBpmValue'),
+                document.getElementById('fsBpmValue')
+            ];
+            const stateBadge = document.getElementById('playbackStateBadge');
+            const lmModeBadge = document.getElementById('lmModeBadge');
+
+            if (state.isPlaying) {
+                pulseTargets.forEach(function(el) { if (el) el.classList.add('bpm-beat'); });
+                const label = state.mode === 'spotify' ? 'SPOTIFY LIVE' : 'IN CORSO';
+                stateBadge.textContent = label;
+                stateBadge.className = 'px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 font-mono text-xs font-extrabold';
+                lmModeBadge.textContent = label;
+                lmModeBadge.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40';
+            } else {
+                pulseTargets.forEach(function(el) { if (el) el.classList.remove('bpm-beat'); });
+                stateBadge.textContent = 'IN PAUSA';
+                stateBadge.className = 'px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-mono text-xs font-bold';
+                lmModeBadge.textContent = 'IN PAUSA';
+                lmModeBadge.className = 'font-mono text-[10px] font-extrabold px-2 py-0.5 rounded bg-slate-800 text-slate-300';
+            }
+
+            let activeSegIndex = track.segments.findIndex(function(s) { return elapsed >= s.start && elapsed < s.end; });
+            if (activeSegIndex === -1) activeSegIndex = track.segments.length - 1;
+            const activeSeg = track.segments[activeSegIndex];
+            const nextSeg = track.segments[activeSegIndex + 1];
+            const style = PHASE_STYLES[activeSeg.type] || PHASE_STYLES.base;
+
+            const phaseRemainingPre = Math.max(0, Math.ceil(activeSeg.end - elapsed));
+            const isPreWarning = state.isPlaying && phaseRemainingPre > 0 && phaseRemainingPre <= 5;
+            const preAlertCls = isPreWarning ? ' phase-prealert' : '';
+
+            const tagBadge = document.getElementById('exerciseTagBadge');
+            if (tagBadge) {
+                tagBadge.textContent = isPreWarning ? ('⚠️ CAMBIO TRA ' + phaseRemainingPre + 's') : (style.badge || 'FASE ATTUALE');
+            }
+
+            const card = document.getElementById('activeExerciseCard');
+            card.className = 'lg:col-span-4 rounded-3xl p-5 sm:p-6 flex flex-col justify-between shadow-xl border-2 transition-colors duration-300 ' + style.cardClass + preAlertCls;
+
+            const lmPhaseCard = document.getElementById('lmPhaseCard');
+            lmPhaseCard.className = 'col-span-1 lg:col-span-4 rounded-2xl px-3.5 py-2 border-2 flex flex-col justify-between transition-colors duration-300 shadow-lg ' + style.cardClass + preAlertCls;
+
+            const fsPhaseCard = document.getElementById('fsPhaseCard');
+            fsPhaseCard.style.backgroundColor = style.barColor;
+            fsPhaseCard.classList.remove('phase-prealert');
+            const warningOn = isPreWarning && ((Math.max(0, activeSeg.end - elapsed) % 1) > 0.5 || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            fsPhaseCard.style.setProperty('border', warningOn ? '3px solid rgb(255,255,0)' : '3px solid transparent', 'important');
+            fsPhaseCard.style.setProperty('box-shadow', warningOn ? 'inset 0 0 0 2px #ffff00, 0 0 8px #ffff00' : 'none', 'important');
+
+            const rangeStr = formatSeconds(activeSeg.start) + ' → ' + formatSeconds(activeSeg.end);
+            document.getElementById('exerciseIntervalRange').textContent = rangeStr;
+            document.getElementById('lmPhaseRange').textContent = rangeStr;
+
+            document.getElementById('activeExerciseTitle').textContent = style.label;
+            document.getElementById('activeExerciseSubtitle').textContent = style.desc;
+            document.getElementById('lmPhaseTitle').textContent = style.label;
+            document.getElementById('fsPhaseTitle').textContent = style.label;
+
+            const nextIntervalDot = document.getElementById('nextIntervalDot');
+            const nextIntervalName = document.getElementById('nextIntervalName');
+            const nextIntervalRange = document.getElementById('nextIntervalRange');
+            const lmNextDot = document.getElementById('lmNextDot');
+            const lmNextPhaseName = document.getElementById('lmNextPhaseName');
+            const lmNextPhaseRange = document.getElementById('lmNextPhaseRange');
+            const fsNextPhaseName = document.getElementById('fsNextPhaseName');
+
+            if (nextSeg) {
+                const nextStyle = PHASE_STYLES[nextSeg.type] || PHASE_STYLES.base;
+                nextIntervalDot.style.backgroundColor = nextStyle.barColor;
+                nextIntervalName.textContent = nextStyle.label;
+                nextIntervalRange.textContent = formatSeconds(nextSeg.start) + ' → ' + formatSeconds(nextSeg.end);
+
+                lmNextDot.style.backgroundColor = nextStyle.barColor;
+                lmNextPhaseName.textContent = nextStyle.label;
+                lmNextPhaseRange.textContent = formatSeconds(nextSeg.start);
+                fsNextPhaseName.textContent = nextStyle.short + " · " + formatSeconds(nextSeg.end - nextSeg.start);
+            } else {
+                const nextTrack = state.tracks[state.currentTrackIndex + 1];
+                if (nextTrack && nextTrack.segments.length > 0) {
+                    const firstNextSeg = nextTrack.segments[0];
+                    const firstNextStyle = PHASE_STYLES[firstNextSeg.type] || PHASE_STYLES.base;
+                    nextIntervalDot.style.backgroundColor = firstNextStyle.barColor;
+                    nextIntervalName.textContent = 'BRANO SUCC.: ' + firstNextStyle.short;
+                    nextIntervalRange.textContent = formatSeconds(firstNextSeg.start) + ' → ' + formatSeconds(firstNextSeg.end);
+
+                    lmNextDot.style.backgroundColor = firstNextStyle.barColor;
+                    lmNextPhaseName.textContent = 'BRANO SUCC.: ' + firstNextStyle.short;
+                    lmNextPhaseRange.textContent = formatSeconds(firstNextSeg.start);
+                    fsNextPhaseName.textContent = firstNextStyle.short + ' · ' + formatSeconds(firstNextSeg.end - firstNextSeg.start);
+                } else {
+                    nextIntervalDot.style.backgroundColor = '#10b981';
+                    nextIntervalName.textContent = 'FINE LEZIONE';
+                    nextIntervalRange.textContent = formatSeconds(track.durationSec);
+
+                    lmNextDot.style.backgroundColor = '#10b981';
+                    lmNextPhaseName.textContent = 'FINE LEZIONE';
+                    lmNextPhaseRange.textContent = formatSeconds(track.durationSec);
+                    fsNextPhaseName.textContent = 'FINE';
+                }
+            }
+
+            const phaseRemaining = Math.max(0, Math.ceil(activeSeg.end - elapsed));
+            const intensity = Math.max(1, Math.min(10, Math.round(computePhaseIntensityValue(track, activeSeg.type, activeSeg)*10)));
+            const meter = document.getElementById('fsIntensityMeter');
+            meter.textContent = intensity + '/10';
+            Array.from(document.getElementById('fsIntensityBars').children).forEach((el,i)=>{el.style.backgroundColor=i>=intensity?'#334155':i<4?'#22c55e':i<7?'#eab308':'#f97316';});
+            meter.style.color = intensity >= 8 ? '#fb923c' : intensity >= 5 ? '#facc15' : '#86efac';
+            fsNextPhaseName.style.color = phaseRemaining <= 10 ? '#ffff00' : '#ffffff';
+            const phaseRemStr = formatSeconds(phaseRemaining);
+            document.getElementById('phaseCountdownDisplay').textContent = phaseRemStr;
+            document.getElementById('lmCountdownValue').textContent = phaseRemStr;
+            document.getElementById('fsCountdownValue').textContent = phaseRemStr;
+
+            let cdLabel = 'CAMBIO TRA';
+            if (activeSeg.type === 'base' && nextSeg) {
+                const nextStyle = PHASE_STYLES[nextSeg.type];
+                document.getElementById('countdownLabel').textContent = 'PROSSIMO LAVORO TRA';
+                document.getElementById('nextExercisePreview').textContent = nextStyle.short + ' (' + formatSeconds(nextSeg.start) + ')';
+                cdLabel = 'LAVORO TRA';
+            } else if (nextSeg) {
+                const nextStyle = PHASE_STYLES[nextSeg.type];
+                document.getElementById('countdownLabel').textContent = 'FINE FASE TRA';
+                document.getElementById('nextExercisePreview').textContent = 'Poi: ' + nextStyle.short;
+                cdLabel = 'CAMBIO TRA';
+            } else {
+                document.getElementById('countdownLabel').textContent = 'FINE BRANO TRA';
+                document.getElementById('nextExercisePreview').textContent = 'Cambio traccia';
+                cdLabel = 'FINE BRANO';
+            }
+            document.getElementById('lmCountdownLabel').textContent = cdLabel;
+            document.getElementById('fsCountdownLabel').textContent = cdLabel;
+
+            const totalDur = getTotalLessonDuration() || 1;
+            const globalElapsed = getLessonElapsedBeforeTrack(state.currentTrackIndex) + elapsed;
+            const globalRemaining = Math.max(0, totalDur - globalElapsed);
+            const globalPct = Math.min(100, (globalElapsed / totalDur) * 100);
+
+            document.getElementById('globalElapsedText').textContent = formatSeconds(globalElapsed);
+            document.getElementById('globalRemainingText').textContent = 'RIMANENTI: ' + formatSeconds(globalRemaining);
+            document.getElementById('lmGlobalElapsed').textContent = formatSeconds(globalElapsed);
+            document.getElementById('lmGlobalRemaining').textContent = formatSeconds(globalRemaining);
+            document.getElementById('lmGlobalProgressFill').style.width = globalPct + '%';
+
+            const fsPctEl = document.getElementById('fsLessonProgressPct');
+            const fsGlobEl = document.getElementById('fsGlobalElapsed');
+            const fsGlobRem = document.getElementById('fsGlobalRemaining');
+            if (fsPctEl) fsPctEl.textContent = Math.round(globalPct) + '%';
+            if (fsGlobEl) fsGlobEl.textContent = formatSeconds(globalElapsed);
+            if (fsGlobRem) fsGlobRem.textContent = formatSeconds(globalRemaining);
+
+            const svgW = 200;
+            // 1) Aggiornamento grafico LEZIONE
+            const curX = (globalPct / 100) * svgW;
+            const clipRect = document.getElementById('fsDoneClipRect');
+            const cursorLine = document.getElementById('fsEffortCursorLine');
+            const cursorDot = document.getElementById('fsEffortCursorDot');
+            const cursorHalo = document.getElementById('fsEffortCursorHalo');
+            const effortLabelEl = document.getElementById('fsEffortCurrentLabel');
+
+            if (clipRect) clipRect.setAttribute('width', curX.toFixed(1));
+            const futureDimRect = document.getElementById('fsFutureDimRect');
+            if (futureDimRect) {
+                futureDimRect.setAttribute('x', curX.toFixed(1));
+                futureDimRect.setAttribute('width', Math.max(0, svgW - curX).toFixed(1));
+            }
+            if (cursorLine) {
+                cursorLine.setAttribute('x1', curX.toFixed(1));
+                cursorLine.setAttribute('x2', curX.toFixed(1));
+            }
+
+            const lessonCursor = interpolateCursorY(fsEffortSamples, globalElapsed, 94);
+            if (cursorDot) {
+                cursorDot.setAttribute('cx', curX.toFixed(1));
+                cursorDot.setAttribute('cy', lessonCursor.y.toFixed(1));
+            }
+            if (cursorHalo) {
+                cursorHalo.setAttribute('cx', curX.toFixed(1));
+                cursorHalo.setAttribute('cy', lessonCursor.y.toFixed(1));
+            }
+            if (effortLabelEl) {
+                effortLabelEl.textContent = lessonCursor.label || style.short;
+            }
+
+            // 2) Aggiornamento grafico PEZZO ATTUALE
+            const trkCurX = (pct / 100) * svgW;
+            const trkPctEl = document.getElementById('fsTrackProgressPct');
+            const trkElapEl = document.getElementById('fsTrackGraphElapsed');
+            const trkRemEl = document.getElementById('fsTrackGraphRemaining');
+            const trkPhaseEl = document.getElementById('fsTrackGraphPhase');
+            const trkClipRect = document.getElementById('fsTrackDoneClipRect');
+            const trkCursorLine = document.getElementById('fsTrackCursorLine');
+            const trkCursorDot = document.getElementById('fsTrackCursorDot');
+            const trkCursorHalo = document.getElementById('fsTrackCursorHalo');
+
+            if (trkPctEl) trkPctEl.textContent = Math.round(pct) + '%';
+            if (trkElapEl) trkElapEl.textContent = elapsedStr;
+            if (trkRemEl) trkRemEl.textContent = remainingStr;
+            if (trkPhaseEl) trkPhaseEl.textContent = style.short;
+            if (trkClipRect) trkClipRect.setAttribute('width', trkCurX.toFixed(1));
+            if (trkCursorLine) {
+                trkCursorLine.setAttribute('x1', trkCurX.toFixed(1));
+                trkCursorLine.setAttribute('x2', trkCurX.toFixed(1));
+            }
+
+            const trackCursor = interpolateCursorY(fsTrackGraphSamples, elapsed, 94);
+            if (trkCursorDot) {
+                trkCursorDot.setAttribute('cx', trkCurX.toFixed(1));
+                trkCursorDot.setAttribute('cy', trackCursor.y.toFixed(1));
+            }
+            if (trkCursorHalo) {
+                trkCursorHalo.setAttribute('cx', trkCurX.toFixed(1));
+                trkCursorHalo.setAttribute('cy', trackCursor.y.toFixed(1));
+            }
+
+            state.tracks.forEach(function(_, idx) {
+                const fill = document.getElementById('globalSegFill_' + idx);
+                if (fill) {
+                    if (idx < state.currentTrackIndex) fill.style.width = '100%';
+                    else if (idx > state.currentTrackIndex) fill.style.width = '0%';
+                    else fill.style.width = pct + '%';
+                }
+            });
+        }
+
+        /* ==================== VIDEO MP4 PLAYER MUTO & SCHERMO INTERO ==================== */
+        function triggerVideoPicker() {
+            document.getElementById('videoFileInput').click();
+        }
+
+        function handleVideoFileSelected(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (state.videoObjectUrl) {
+                URL.revokeObjectURL(state.videoObjectUrl);
+            }
+
+            state.videoObjectUrl = URL.createObjectURL(file);
+            state.videoFileName = file.name;
+
+            const videoEl = document.getElementById('lessonVideoPlayer');
+            videoEl.src = state.videoObjectUrl;
+            videoEl.muted = true;
+            videoEl.volume = 0;
+            videoEl.loop = true;
+
+            document.getElementById('lmVideoPlaceholder').classList.add('hidden');
+            document.getElementById('lmVideoFileName').textContent = file.name;
+            document.getElementById('prepVideoBtnLabel').textContent = 'Video Pronti ✓';
+
+            syncVideoWithPlaybackState();
+            showToast('Video MP4 caricato (audio muto)');
+            event.target.value = '';
+        }
+
+        function toggleVideoSyncMode() {
+            state.videoAutoSync = !state.videoAutoSync;
+            const btn = document.getElementById('btnVideoSyncMode');
+            btn.textContent = state.videoAutoSync ? 'Auto' : 'Libero';
+            syncVideoWithPlaybackState();
+        }
+
+        function syncVideoWithPlaybackState() {
+            const videoEl = document.getElementById('lessonVideoPlayer');
+            if (!videoEl || !state.videoObjectUrl) return;
+            videoEl.muted = true;
+            videoEl.volume = 0;
+
+            if (!state.videoAutoSync) {
+                if (videoEl.paused) {
+                    videoEl.play().catch(function() {});
+                }
+                return;
+            }
+
+            if (state.isPlaying) {
+                if (videoEl.paused) {
+                    videoEl.play().catch(function() {});
+                }
+            } else {
+                if (!videoEl.paused) {
+                    videoEl.pause();
+                }
+            }
+        }
+
+        function toggleVideoFullscreen() {
+            const wrapper = document.getElementById('lessonVideoWrapper');
+            const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+
+            if (isNativeFs) {
+                if (document.exitFullscreen) document.exitFullscreen().catch(function() {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+                updateFullscreenUI(false);
+                return;
+            }
+
+            if (state.isFakeFullscreen) {
+                state.isFakeFullscreen = false;
+                wrapper.classList.remove('fake-fullscreen');
+                updateFullscreenUI(false);
+                return;
+            }
+
+            if (wrapper.requestFullscreen) {
+                wrapper.requestFullscreen().then(function() {
+                    updateFullscreenUI(true);
+                }).catch(function() {
+                    state.isFakeFullscreen = true;
+                    wrapper.classList.add('fake-fullscreen');
+                    updateFullscreenUI(true);
+                });
+            } else if (wrapper.webkitRequestFullscreen) {
+                wrapper.webkitRequestFullscreen();
+                updateFullscreenUI(true);
+            } else {
+                state.isFakeFullscreen = true;
+                wrapper.classList.add('fake-fullscreen');
+                updateFullscreenUI(true);
+            }
+        }
+
+        function updateFullscreenUI(isFs) {
+            const fsHud = document.getElementById('fsTopHud');
+            const topControls = document.getElementById('lmVideoTopControls');
+            const btnText = document.getElementById('btnFullscreenText');
+
+            if (isFs) {
+                fsHud.classList.remove('hidden');
+                topControls.classList.add('hidden');
+                btnText.textContent = 'Riduci';
+            } else {
+                fsHud.classList.add('hidden');
+                topControls.classList.remove('hidden');
+                btnText.textContent = 'Intero';
+            }
+        }
+
+        document.addEventListener('fullscreenchange', function() {
+            const isFs = Boolean(document.fullscreenElement);
+            if (!isFs && !state.isFakeFullscreen) {
+                updateFullscreenUI(false);
+            }
+        });
+
+        function enterLessonMode() {
+            state.view = 'lesson';
+            requestScreenWakeLock();
+            document.getElementById('prepModeContainer').classList.add('hidden');
+            document.getElementById('lessonModeContainer').classList.remove('hidden');
+            renderCurrentTrackStructure();
+            updateDynamicPlayheadUI();
+            syncVideoWithPlaybackState();
+        }
+
+        function exitLessonMode() {
+
+            if (document.fullscreenElement && document.exitFullscreen) {
+                document.exitFullscreen().catch(function() {});
+            }
+            if (state.isFakeFullscreen) {
+                state.isFakeFullscreen = false;
+                document.getElementById('lessonVideoWrapper').classList.remove('fake-fullscreen');
+            }
+            updateFullscreenUI(false);
+            state.view = 'prep';
+            if (!state.isPlaying) releaseScreenWakeLock();
+            document.getElementById('lessonModeContainer').classList.add('hidden');
+            document.getElementById('prepModeContainer').classList.remove('hidden');
+        }
+
+        /* ==================== MOTORE RIPRODUZIONE LOCALE ==================== */
+        function animationLoop(timestamp) {
+            if (!state.lastFrameTime) state.lastFrameTime = timestamp;
+            const deltaSec = (timestamp - state.lastFrameTime) / 1000;
+            state.lastFrameTime = timestamp;
+
+            if (state.isPlaying) {
+                state.trackElapsedSec += deltaSec;
+                const currentTrack = state.tracks[state.currentTrackIndex];
+
+                if (currentTrack && state.trackElapsedSec >= currentTrack.durationSec) {
+                    if (state.mode === 'local') {
+                        if (state.currentTrackIndex + 1 < state.tracks.length) {
+                            state.currentTrackIndex++;
+                            state.trackElapsedSec = 0;
+                            renderCurrentTrackStructure();
+                        } else {
+                            state.trackElapsedSec = currentTrack.durationSec;
+                            state.isPlaying = false;
+                            updatePlayButtonUI();
+                            syncVideoWithPlaybackState();
+                            showToast('Lezione completata! Ottimo allenamento!');
+                        }
+                    } else {
+                        state.trackElapsedSec = currentTrack.durationSec;
+                    }
+                }
+                savePlaybackResumePosition(false);
+                updateDynamicPlayheadUI();
+            }
+
+            requestAnimationFrame(animationLoop);
+        }
+
+        function togglePlayPause() {
+            state.isPlaying = !state.isPlaying;
+            state.lastFrameTime = performance.now();
+            if (state.isPlaying) requestScreenWakeLock();
+            else if (state.view !== 'lesson') releaseScreenWakeLock();
+            savePlaybackResumePosition(true);
+            updatePlayButtonUI();
+            updateDynamicPlayheadUI();
+            syncVideoWithPlaybackState();
+        }
+
+        function updatePlayButtonUI() {
+            const iconPlay = document.getElementById('iconPlay');
+            const iconPause = document.getElementById('iconPause');
+            const text = document.getElementById('btnPlayPauseText');
+            const btn = document.getElementById('btnPlayPause');
+            const lmBtn = document.getElementById('lmBtnPlayPause');
+            const lmText = document.getElementById('lmBtnPlayPauseText');
+
+            if (state.isPlaying) {
+                iconPlay.classList.add('hidden');
+                iconPause.classList.remove('hidden');
+                text.textContent = 'PAUSA';
+                btn.classList.replace('bg-sky-500', 'bg-amber-400');
+                btn.classList.replace('hover:bg-sky-400', 'hover:bg-amber-300');
+                lmText.textContent = 'PAUSA';
+                lmBtn.classList.replace('bg-sky-500', 'bg-amber-400');
+            } else {
+                iconPlay.classList.remove('hidden');
+                iconPause.classList.add('hidden');
+                text.textContent = state.trackElapsedSec > 0 ? 'RIPRENDI' : 'AVVIA LEZIONE';
+                btn.classList.replace('bg-amber-400', 'bg-sky-500');
+                btn.classList.replace('hover:bg-amber-300', 'hover:bg-sky-400');
+                lmText.textContent = state.trackElapsedSec > 0 ? 'RIPRENDI' : 'AVVIA';
+                lmBtn.classList.replace('bg-amber-400', 'bg-sky-500');
+            }
+        }
+
+        function selectTrack(index) {
+            if (index < 0 || index >= state.tracks.length) return;
+            state.currentTrackIndex = index;
+            state.trackElapsedSec = 0;
+            state.lastFrameTime = performance.now();
+            renderCurrentTrackStructure();
+            updateDynamicPlayheadUI();
+        }
+
+        function prevTrack() {
+            if (state.trackElapsedSec > 4) {
+                state.trackElapsedSec = 0;
+            } else if (state.currentTrackIndex > 0) {
+                state.currentTrackIndex--;
+                state.trackElapsedSec = 0;
+            }
+            renderCurrentTrackStructure();
+            updateDynamicPlayheadUI();
+        }
+
+        function nextTrack() {
+            if (state.currentTrackIndex + 1 < state.tracks.length) {
+                state.currentTrackIndex++;
+                state.trackElapsedSec = 0;
+                renderCurrentTrackStructure();
+                updateDynamicPlayheadUI();
+            }
+        }
+
+        function resetLesson() {
+            state.isPlaying = false;
+            state.currentTrackIndex = 0;
+            state.trackElapsedSec = 0;
+            clearPlaybackResumePosition();
+            if (state.view !== 'lesson') releaseScreenWakeLock();
+            updatePlayButtonUI();
+            syncVideoWithPlaybackState();
+            renderCurrentTrackStructure();
+            updateDynamicPlayheadUI();
+            showToast('Lezione azzerata al minuto 00:00');
+        }
+
+        function handleTimelineClick(event) {
+            if (state.mode === 'spotify') {
+                showToast('In modalità Spotify il cursore segue la riproduzione reale');
+                return;
+            }
+            const container = event.currentTarget;
+            const rect = container.getBoundingClientRect();
+            const clickX = event.clientX - rect.left;
+            const ratio = Math.max(0, Math.min(1, clickX / rect.width));
+            const track = state.tracks[state.currentTrackIndex];
+            if (track) {
+                state.trackElapsedSec = ratio * track.durationSec;
+                state.lastFrameTime = performance.now();
+                updateDynamicPlayheadUI();
+            }
+        }
+
+        let previewLastSpotifySync=0;
+        let previewRecoveryTimer=null, previewRecoveryBusy=false, previewRecoveryEpoch=0;
+        function previewCancelRecovery(){previewRecoveryEpoch++;clearInterval(previewRecoveryTimer);previewRecoveryTimer=null;}
+        async function previewTryRecovery(){
+          if(previewRecoveryBusy||!state.spotifyToken||state.mode!=='local')return;
+          previewRecoveryBusy=true;const epoch=previewRecoveryEpoch;
+          try{
+            const res=await fetch('https://api.spotify.com/v1/me/player',{headers:{Authorization:'Bearer '+state.spotifyToken},signal:AbortSignal.timeout(4500)});
+            if(epoch!==previewRecoveryEpoch)return;
+            if(res.status===401||res.status===403){previewCancelRecovery();showToast('Spotify: autorizzazione da rinnovare. Timer locale attivo.');return;}
+            if(!res.ok||res.status===204)return;
+            const d=await res.json();
+            if(epoch!==previewRecoveryEpoch||!d.item||!d.is_playing)return;
+            const idx=findMatchingTrackIndex(d.item.name);
+            if(idx<0)return;
+            previewCancelRecovery();
+            setMode('spotify',true);
+            if(state.currentTrackIndex!==idx){state.currentTrackIndex=idx;renderCurrentTrackStructure();}
+            state.trackElapsedSec=(d.progress_ms||0)/1000;state.isPlaying=true;state.lastFrameTime=performance.now();previewLastSpotifySync=Date.now();
+            updatePlayButtonUI();updateDynamicPlayheadUI();syncVideoWithPlaybackState();startSpotifyPolling();
+            showToast('Spotify riallineato');
+          }catch(e){}finally{previewRecoveryBusy=false;}
+        }
+        function previewEmergency(reason){
+            if(state.mode!=='spotify')return;
+            setMode('local');
+            state.lastFrameTime=performance.now();
+            updatePlayButtonUI();
+            updateDynamicPlayheadUI();
+            syncVideoWithPlaybackState();
+            showToast('Timer locale: '+reason);
+            if(state.spotifyToken && reason!=='sessione scaduta')previewRecoveryTimer=setInterval(previewTryRecovery,5000);
+        }
+        function previewSimulateLoss(){
+            if(state.mode!=='local'||!state.isPlaying){showToast('Avvia prima il timer locale');return;}
+            state.mode='spotify';
+            previewEmergency('disconnessione simulata');
+        }
+        window.addEventListener('DOMContentLoaded',()=>{const t=previewStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
+        async function previewSpotifyCheck(){
+          if(!state.spotifyToken){showToast('Spotify non collegato. Premi Connetti Spotify.');return;}
+          try{
+            const res=await fetch('https://api.spotify.com/v1/me/player',{headers:{Authorization:'Bearer '+state.spotifyToken}});
+            if(res.status===204){showToast('Nessun dispositivo attivo');return;}
+            if(!res.ok){showToast('Spotify non disponibile: '+res.status);return;}
+            const d=await res.json();
+            if(!d.item){showToast('Nessun brano disponibile');return;}
+            const match=findMatchingTrackIndex(d.item.name);
+            showToast((match>=0?'Brano riconosciuto: ':'Brano non presente: ')+d.item.name+' · '+(d.is_playing?'In riproduzione':'In pausa'));
+          }catch(e){showToast('Connessione Spotify non disponibile');}
+        }
+        function setMode(newMode, recovering=false) {
+            previewCancelRecovery();
+
+            state.mode = newMode;
+            const btnLocal = document.getElementById('btnModeLocal');
+            const btnSpotify = document.getElementById('btnModeSpotify');
+            const spotifyPanel = document.getElementById('spotifyPanel');
+            const localControls = document.getElementById('localControlsBar');
+
+            if (newMode === 'local') {
+                btnLocal.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-sky-500 text-slate-950 shadow';
+                btnSpotify.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+                spotifyPanel.classList.add('hidden');
+                localControls.classList.remove('opacity-40', 'pointer-events-none');
+                stopSpotifyPolling();
+            } else {
+                btnSpotify.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-emerald-500 text-slate-950 shadow';
+                btnLocal.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
+                spotifyPanel.classList.remove('hidden');
+                localControls.classList.add('opacity-40', 'pointer-events-none');
+                if(!recovering){state.isPlaying = false;
+                updatePlayButtonUI();
+                updateDynamicPlayheadUI();
+                syncVideoWithPlaybackState();}
+
+                if (state.spotifyToken && !recovering) {
+                    startSpotifyPolling();
+                }
+            }
+        }
+
+        /* ==================== INTEGRAZIONE SPOTIFY LIVE SYNC (PKCE + ERROR REPORTING) ==================== */
+        function showSpotifyError(message) {
+            const titleEl = document.getElementById('spotifyStatusTitle');
+            const subEl = document.getElementById('spotifyStatusSubtitle');
+            const dotEl = document.getElementById('spotifyStatusDot');
+            if (dotEl) {
+                dotEl.className = 'w-3 h-3 rounded-full bg-rose-500 shrink-0';
+            }
+            if (titleEl) {
+                titleEl.textContent = 'Errore collegamento Spotify';
+            }
+            if (subEl) {
+                subEl.textContent = message;
+            }
+            showToast(message);
+        }
+
+        function toggleSpotifyHelp() {
+            const box = document.getElementById('spotifyHelpBox');
+            box.classList.toggle('hidden');
+            document.getElementById('redirectUriDisplay').textContent = window.location.origin + window.location.pathname;
+        }
+
+        function copyRedirectUri() {
+            const uri = window.location.origin + window.location.pathname;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(uri).catch(function() {});
+            }
+            const tempInput = document.createElement('input');
+            tempInput.value = uri;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(tempInput);
+            showToast('Redirect URI copiato negli appunti!');
+        }
+
+        function generateRandomString(length) {
+            const possible = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+            const values = crypto.getRandomValues(new Uint8Array(length));
+            return Array.from(values).map(function(x) { return possible[x % possible.length]; }).join('');
+        }
+
+        async function sha256(plain) {
+            const encoder = new TextEncoder();
+            const data = encoder.encode(plain);
+            return window.crypto.subtle.digest('SHA-256', data);
+        }
+
+        function base64encode(input) {
+            return btoa(String.fromCharCode.apply(null, new Uint8Array(input)))
+                .replace(/=/g, '')
+                .replace(/\+/g, '-')
+                .replace(/\//g, '_');
+        }
+
+        async function startSpotifyLogin() {
+            const inputEl = document.getElementById('spotifyClientIdInput');
+            const rawClientId = inputEl ? inputEl.value.trim() : '';
+            const clientId = rawClientId || DEFAULT_SPOTIFY_CLIENT_ID;
+
+            if (!clientId) {
+                showSpotifyError('Client ID Spotify mancante.');
+                return;
+            }
+
+            if (inputEl) inputEl.value = clientId;
+            previewStorage.setItem('spinning_spotify_client_id', clientId);
+
+            if (!window.crypto || !window.crypto.subtle) {
+                showSpotifyError('Connessione sicura HTTPS o Web Crypto non disponibile in questo browser.');
+                return;
+            }
+
+            try {
+                const codeVerifier = generateRandomString(64);
+                previewStorage.setItem('spinning_spotify_verifier', codeVerifier);
+
+                const hashed = await sha256(codeVerifier);
+                const codeChallenge = base64encode(hashed);
+                const redirectUri = window.location.origin + window.location.pathname;
+                const scope = 'user-read-playback-state user-read-currently-playing';
+
+                const authUrl = new URL('https://accounts.spotify.com/authorize');
+                authUrl.searchParams.append('response_type', 'code');
+                authUrl.searchParams.append('client_id', clientId);
+                authUrl.searchParams.append('scope', scope);
+                authUrl.searchParams.append('code_challenge_method', 'S256');
+                authUrl.searchParams.append('code_challenge', codeChallenge);
+                authUrl.searchParams.append('redirect_uri', redirectUri);
+
+                window.location.assign(authUrl.toString());
+            } catch (err) {
+                showSpotifyError('Errore avvio login Spotify: ' + (err && err.message ? err.message : String(err)));
+            }
+        }
+
+        async function handleSpotifyCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const spotifyError = urlParams.get('error');
+            const spotifyErrorDesc = urlParams.get('error_description');
+            const code = urlParams.get('code');
+            const redirectUri = window.location.origin + window.location.pathname;
+
+            if (spotifyError || code) {
+                window.history.replaceState({}, document.title, redirectUri);
+            }
+
+            if (spotifyError) {
+                setMode('spotify');
+                const detail = spotifyErrorDesc ? (spotifyError + ' — ' + spotifyErrorDesc) : spotifyError;
+                showSpotifyError('Spotify ha rifiutato l\'accesso: ' + detail);
+                return;
+            }
+
+            if (!code) return;
+
+            const clientId = previewStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
+            const codeVerifier = previewStorage.getItem('spinning_spotify_verifier');
+
+            if (!codeVerifier) {
+                setMode('spotify');
+                showSpotifyError('Verifica PKCE (code_verifier) non trovata: riprova a premere Connetti Spotify.');
+                return;
+            }
+
+            try {
+                const response = await fetch('https://accounts.spotify.com/api/token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: new URLSearchParams({
+                        client_id: clientId,
+                        grant_type: 'authorization_code',
+                        code: code,
+                        redirect_uri: redirectUri,
+                        code_verifier: codeVerifier
+                    })
+                });
+
+                const data = await response.json().catch(function() { return {}; });
+
+                if (response.ok && data.access_token) {
+                    previewStorage.removeItem('spinning_spotify_verifier');
+                    state.spotifyToken = data.access_token;
+                    state.spotifyRefreshToken = data.refresh_token || null;
+                    state.spotifyTokenExpiresAt = Date.now() + ((data.expires_in || 3600) * 1000);
+                    setMode('spotify');
+                    updateSpotifyConnectedUI(true);
+                    startSpotifyPolling();
+                    showToast('Connesso a Spotify Live Sync!');
+                } else {
+                    const apiMsg = data.error_description || data.error || ('HTTP ' + response.status);
+                    setMode('spotify');
+                    showSpotifyError('Errore token Spotify: ' + apiMsg);
+                }
+            } catch (err) {
+                setMode('spotify');
+                showSpotifyError('Errore di rete durante lo scambio token: ' + (err && err.message ? err.message : String(err)));
+            }
+        }
+
+        function updateSpotifyConnectedUI(connected) {
+            const authControls = document.getElementById('spotifyAuthControls');
+            const connControls = document.getElementById('spotifyConnectedControls');
+            const dot = document.getElementById('spotifyStatusDot');
+            const title = document.getElementById('spotifyStatusTitle');
+
+            if (connected) {
+                authControls.classList.add('hidden');
+                connControls.classList.remove('hidden');
+                dot.className = 'w-3 h-3 rounded-full bg-emerald-400 animate-ping shrink-0';
+                title.textContent = 'Spotify Live Sync Attivo';
+            } else {
+                authControls.classList.remove('hidden');
+                connControls.classList.add('hidden');
+                dot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0';
+                title.textContent = 'Spotify Live Sync disconnesso';
+            }
+        }
+
+        function disconnectSpotify() {
+            previewCancelRecovery();
+            stopSpotifyPolling();
+            state.spotifyToken = null;
+            state.isPlaying = false;
+            updateSpotifyConnectedUI(false);
+            updateDynamicPlayheadUI();
+            syncVideoWithPlaybackState();
+            showToast('Disconnesso da Spotify');
+        }
+
+        function startSpotifyPolling() {
+            stopSpotifyPolling();
+            pollSpotifyPlayback();
+            state.spotifyPollTimer = setInterval(pollSpotifyPlayback, 1000);
+        }
+
+        function stopSpotifyPolling() {
+            if (state.spotifyPollTimer) {
+                clearInterval(state.spotifyPollTimer);
+                state.spotifyPollTimer = null;
+            }
+        }
+
+        function normalizeTitle(str) {
+            return str.toLowerCase()
+                .replace(/\(.*?\)|\[.*?\]/g, '')
+                .replace(/-.*$/g, '')
+                .replace(/[^a-z0-9àèéìòù]/g, '')
+                .trim();
+        }
+
+        function levenshteinDistance(a, b) {
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1,
+                            matrix[i][j - 1] + 1,
+                            matrix[i - 1][j] + 1
+                        );
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function findMatchingTrackIndex(spotifyTitle) {
+            const normSpotify = normalizeTitle(spotifyTitle);
+            if (!normSpotify) return -1;
+
+            const exactIdx = state.tracks.findIndex(function(t) {
+                const normNote = normalizeTitle(t.title);
+                return normNote && (normSpotify.indexOf(normNote) !== -1 || normNote.indexOf(normSpotify) !== -1);
+            });
+            if (exactIdx !== -1) return exactIdx;
+
+            let bestIdx = -1;
+            let bestSimilarity = 0;
+            state.tracks.forEach(function(t, idx) {
+                const normNote = normalizeTitle(t.title);
+                if (!normNote) return;
+                const maxLen = Math.max(normSpotify.length, normNote.length);
+                const dist = levenshteinDistance(normSpotify, normNote);
+                const similarity = (maxLen - dist) / maxLen;
+                if (similarity >= 0.72 && similarity > bestSimilarity) {
+                    bestSimilarity = similarity;
+                    bestIdx = idx;
+                }
+            });
+            return bestIdx;
+        }
+
+        async function pollSpotifyPlayback() {
+            if (!state.spotifyToken || state.mode !== 'spotify') return;
+
+            try {
+                const res = await fetch('https://api.spotify.com/v1/me/player', {
+                    headers: { 'Authorization': 'Bearer ' + state.spotifyToken }
+                });
+
+                if (res.status === 204) {
+                    document.getElementById('spotifyStatusSubtitle').textContent = 'Nessun dispositivo Spotify attivo. Avvia la riproduzione su Spotify!';
+                    state.isPlaying = false;
+                    updateDynamicPlayheadUI();
+                    syncVideoWithPlaybackState();
+                    return;
+                }
+
+                if (res.status === 401) {
+                    if(state.isPlaying){previewEmergency("sessione scaduta");return;}
+                    disconnectSpotify();
+                    showToast('Sessione Spotify scaduta, riconnetti');
+                    return;
+                }
+
+                if(state.mode!=="spotify")return;
+                if(!res.ok)throw new Error("HTTP "+res.status);
+                const data = await res.json();
+                if(state.mode!=="spotify" || !data || !data.item) return;
+                previewLastSpotifySync=Date.now();
+
+                const spotifyTitle = data.item.name;
+                const progressSec = (data.progress_ms || 0) / 1000;
+                const deviceName = data.device ? data.device.name : 'Dispositivo attivo';
+
+                document.getElementById('spotifyDeviceBadge').textContent = '▶ ' + deviceName;
+
+                const matchedIndex = findMatchingTrackIndex(spotifyTitle);
+
+                if (matchedIndex !== -1) {
+                    if (state.currentTrackIndex !== matchedIndex) {
+                        state.currentTrackIndex = matchedIndex;
+                        renderCurrentTrackStructure();
+                    }
+                    state.trackElapsedSec = progressSec;
+                    state.isPlaying = Boolean(data.is_playing);
+                    state.lastFrameTime = performance.now();
+                    document.getElementById('spotifyStatusSubtitle').textContent = 'Sincronizzato con: "' + spotifyTitle + '"';
+                } else {
+                    state.isPlaying = false;
+                    document.getElementById('spotifyStatusSubtitle').textContent = 'In riproduzione su Spotify: "' + spotifyTitle + '" (non presente nella nota)';
+                }
+
+                updateDynamicPlayheadUI();
+                syncVideoWithPlaybackState();
+            } catch (err) {
+                console.error('Errore polling Spotify:', err);
+                if(state.isPlaying && previewLastSpotifySync && Date.now()-previewLastSpotifySync>5000)previewEmergency('connessione persa');
+            }
+        }
+
+        /* ==================== MODALE NOTE & SCALETTA ==================== */
+        function openNotesModal() {
+            const current = state.lessons.find(function(l) { return l.id === state.activeLessonId; }) || state.lessons[0];
+            document.getElementById('modalLessonTitleInput').value = current ? current.title : 'All spinning 014';
+            document.getElementById('notesTextarea').value = current ? current.notes : DEFAULT_NOTES_TEXT;
+            renderLessonsDropdowns();
+            document.getElementById('notesModal').classList.remove('hidden');
+        }
+
+        function closeNotesModal() {
+            document.getElementById('notesModal').classList.add('hidden');
+        }
+
+        function restoreDefaultNotes() {
+            document.getElementById('notesTextarea').value = DEFAULT_NOTES_TEXT;
+            document.getElementById('modalLessonTitleInput').value = 'All spinning 014';
+            showToast('Scaletta predefinita "All spinning 014" caricata nel box');
+        }
+
+        function previewReport(msg){const el=document.getElementById('previewNotesReport');el.textContent=msg;el.classList.remove('hidden');}
+        function previewCheckNotes(){
+          const raw=document.getElementById('notesTextarea').value;
+          const tracks=parseSamsungNotes(raw);
+          if(!tracks.length){previewReport('Nessun brano riconosciuto. Formato: Titolo Durata RPM');return;}
+          const warnings=[];
+          tracks.forEach(t=>{if(t.bpm<40||t.bpm>180)warnings.push(t.title+': RPM insoliti ('+t.bpm+')');if(t.durationSec<=0)warnings.push(t.title+': durata non valida');if(!t.segments.length)warnings.push(t.title+': nessuna fase');});
+          previewReport(tracks.length+' brani riconosciuti · '+formatSeconds(tracks.reduce((a,t)=>a+t.durationSec,0))+'\n'+(warnings.length?warnings.join('\n'):'Nessuna anomalia di base rilevata.')+'\nControllo preliminare: verifica comunque i singoli cambi.');
+        }
+        function previewLessonStats(){
+          const tracks=parseSamsungNotes(document.getElementById('notesTextarea').value);
+          const totals={};let sum=0,effort=0;
+          tracks.forEach(t=>t.segments.forEach(seg=>{const d=Math.max(0,seg.end-seg.start);const label=(PHASE_STYLES[seg.type]||PHASE_STYLES.base).label;totals[label]=(totals[label]||0)+d;sum+=d;effort+=d*computePhaseIntensityValue(t,seg.type,seg);}));
+          previewReport('Durata: '+formatSeconds(sum)+' · Intensità media stimata: '+(sum?(10*effort/sum).toFixed(1):'–')+'/10\n'+Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+': '+formatSeconds(v)+' ('+Math.round(100*v/(sum||1))+'%)').join('\n'));
+        }
+        function saveAndParseNotes() {
+            const rawText = document.getElementById('notesTextarea').value.trim();
+            const titleText = document.getElementById('modalLessonTitleInput').value.trim() || 'All spinning 014';
+
+            if (!rawText) {
+                showToast('Inserisci almeno un brano prima di salvare');
+                return;
+            }
+
+            const parsedTracks = parseSamsungNotes(rawText);
+            if (parsedTracks.length === 0) {
+                showToast('Nessun brano riconosciuto. Controlla il formato "Titolo Durata RPM"');
+                return;
+            }
+
+            const current = state.lessons.find(function(l) { return l.id === state.activeLessonId; });
+            if (current) {
+                current.title = titleText;
+                current.notes = rawText;
+                current.updatedAt = Date.now();
+            } else {
+                const newId = 'lesson_' + Date.now();
+                state.lessons.push({ id: newId, title: titleText, notes: rawText, updatedAt: Date.now() });
+                state.activeLessonId = newId;
+            }
+
+            persistLessonsArchive();
+            document.getElementById('lessonTitleInput').value = titleText;
+            document.getElementById('lmLessonTitle').textContent = titleText;
+
+            state.tracks = parsedTracks;
+            state.currentTrackIndex = 0;
+            state.trackElapsedSec = 0;
+            state.isPlaying = false;
+
+            updatePlayButtonUI();
+            syncVideoWithPlaybackState();
+            renderGlobalProgressBar();
+            renderPlaylistSidebar();
+            renderCurrentTrackStructure();
+            updateDynamicPlayheadUI();
+            closeNotesModal();
+            showToast('Scaletta salvata (' + parsedTracks.length + ' brani)');
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastMessage').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(function() {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3400);
+        }
+
+        function initApp() {
+            const savedClientId = previewStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
+            document.getElementById('spotifyClientIdInput').value = savedClientId;
+            previewStorage.setItem('spinning_spotify_client_id', savedClientId);
+
+            initLessonsArchive();
+            restorePlaybackResumePosition();
+            updatePlayButtonUI();
+
+            const titleInput = document.getElementById('lessonTitleInput');
+            titleInput.addEventListener('input', function(e) {
+                const val = e.target.value;
+                document.getElementById('lmLessonTitle').textContent = val;
+                const current = state.lessons.find(function(l) { return l.id === state.activeLessonId; });
+                if (current) {
+                    current.title = val;
+                    persistLessonsArchive();
+                }
+            });
+
+            renderGlobalProgressBar();
+            renderPlaylistSidebar();
+            renderCurrentTrackStructure();
+            updateDynamicPlayheadUI();
+
+            requestAnimationFrame(animationLoop);
+            handleSpotifyCallback();
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
+    </script>
+</body>
+</html>
