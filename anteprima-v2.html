@@ -871,17 +871,17 @@ tailwind.config = {
                     </button>
                     <button type="button" onclick="exportLessonsBackup()"
                         class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
-                        Esporta JSON
+                        Esporta backup
                     </button>
                     <button type="button" onclick="document.getElementById('importJsonInput').click()"
                         class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
-                        Importa JSON
+                        Importa senza eliminare
                     </button>
                     <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="importLessonsBackup(event)">
                 </div>
             </div>
 
-            <div class="my-3 flex-1 flex flex-col min-h-0">
+            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><pre id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></pre><div class="my-3 flex-1 flex flex-col min-h-0">
                 <textarea id="notesTextarea" spellcheck="false"
                     class="w-full flex-1 min-h-[220px] bg-slate-950 border border-slate-700 rounded-2xl p-4 font-mono text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-500 resize-none leading-relaxed"
                     placeholder="Incolla qui il testo della tua nota..."></textarea>
@@ -1333,7 +1333,7 @@ tailwind.config = {
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'backup_lezioni_spinning.json';
+            a.download = 'backup_lezioni_spinning_'+new Date().toISOString().slice(0,10)+'.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1352,8 +1352,13 @@ tailwind.config = {
                         showToast('File JSON non valido');
                         return;
                     }
-                    state.lessons = imported;
-                    state.activeLessonId = imported[0].id || ('lesson_' + Date.now());
+                    if (!imported.every(l=>l && typeof l.title==='string' && typeof l.notes==='string' && parseSamsungNotes(l.notes).length>0)) {showToast('Backup non valido: lezioni o note mancanti');return;}
+                    if (!confirm('Importare '+imported.length+' lezioni mantenendo quelle già presenti?')) return;
+                    const merged=state.lessons.slice();
+                    imported.forEach((l,i)=>{if(!merged.some(x=>x.title===l.title && x.notes===l.notes)) merged.push({id:'import_'+Date.now()+'_'+i,title:l.title,notes:l.notes,updatedAt:Date.now()});});
+                    previewStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
+                    state.lessons=merged;
+                    state.activeLessonId=merged[0].id;
                     persistLessonsArchive();
                     loadLessonFromArchive(state.activeLessonId);
                     showToast('Importate ' + imported.length + ' lezioni dal backup!');
@@ -3052,6 +3057,21 @@ tailwind.config = {
             showToast('Scaletta predefinita "All spinning 014" caricata nel box');
         }
 
+        function previewReport(msg){const el=document.getElementById('previewNotesReport');el.textContent=msg;el.classList.remove('hidden');}
+        function previewCheckNotes(){
+          const raw=document.getElementById('notesTextarea').value;
+          const tracks=parseSamsungNotes(raw);
+          if(!tracks.length){previewReport('Nessun brano riconosciuto. Formato: Titolo Durata RPM');return;}
+          const warnings=[];
+          tracks.forEach(t=>{if(t.bpm<40||t.bpm>180)warnings.push(t.title+': RPM insoliti ('+t.bpm+')');if(t.durationSec<=0)warnings.push(t.title+': durata non valida');if(!t.segments.length)warnings.push(t.title+': nessuna fase');});
+          previewReport(tracks.length+' brani riconosciuti · '+formatSeconds(tracks.reduce((a,t)=>a+t.durationSec,0))+'\n'+(warnings.length?warnings.join('\n'):'Nessuna anomalia di base rilevata.')+'\nControllo preliminare: verifica comunque i singoli cambi.');
+        }
+        function previewLessonStats(){
+          const tracks=parseSamsungNotes(document.getElementById('notesTextarea').value);
+          const totals={};let sum=0,effort=0;
+          tracks.forEach(t=>t.segments.forEach(seg=>{const d=Math.max(0,seg.end-seg.start);const label=(PHASE_STYLES[seg.type]||PHASE_STYLES.base).label;totals[label]=(totals[label]||0)+d;sum+=d;effort+=d*computePhaseIntensityValue(t,seg.type,seg);}));
+          previewReport('Durata: '+formatSeconds(sum)+' · Intensità media stimata: '+(sum?(10*effort/sum).toFixed(1):'–')+'/10\n'+Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+': '+formatSeconds(v)+' ('+Math.round(100*v/(sum||1))+'%)').join('\n'));
+        }
         function saveAndParseNotes() {
             const rawText = document.getElementById('notesTextarea').value.trim();
             const titleText = document.getElementById('modalLessonTitleInput').value.trim() || 'All spinning 014';
