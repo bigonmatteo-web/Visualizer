@@ -303,9 +303,9 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                 <div id="spotifyAuthControls" class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                     <input id="spotifyClientIdInput" type="text" value="727a38fd77cf494eb67c8955d5512279" placeholder="Incolla Spotify Client ID..."
                         class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs sm:text-sm font-mono text-white focus:outline-none focus:border-emerald-500 w-full sm:w-64">
-                    <button type="button" onclick="startSpotifyLogin()"
+                    <button type="button" id="spotifyPopupLoginBtn" onclick="startSpotifyLogin()"
                         class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition shadow-lg shadow-emerald-500/20">
-                        Connetti Spotify
+                        Connetti Spotify (finestra separata)
                     </button>
                     <button type="button" onclick="toggleSpotifyHelp()"
                         class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold border border-slate-700">
@@ -313,6 +313,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                     </button>
                 </div>
 
+                <p id="spotifyPopupHint" class="w-full text-xs text-slate-300">Il video rimane caricato mentre autorizzi Spotify. Non chiudere questa pagina.</p>
                 <div id="spotifyConnectedControls" class="hidden flex items-center gap-3">
                     <span id="spotifyDeviceBadge" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">
                         In ascolto...
@@ -2917,109 +2918,103 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 .replace(/\//g, '_');
         }
 
-        async function startSpotifyLogin() {
-            const inputEl = document.getElementById('spotifyClientIdInput');
-            const rawClientId = inputEl ? inputEl.value.trim() : '';
-            const clientId = rawClientId || DEFAULT_SPOTIFY_CLIENT_ID;
-
-            if (!clientId) {
-                showSpotifyError('Client ID Spotify mancante.');
-                return;
-            }
-
-            if (inputEl) inputEl.value = clientId;
-            localStorage.setItem('spinning_spotify_client_id', clientId);
-
-            if (!window.crypto || !window.crypto.subtle) {
-                showSpotifyError('Connessione sicura HTTPS o Web Crypto non disponibile in questo browser.');
-                return;
-            }
-
-            try {
-                const codeVerifier = generateRandomString(64);
-                localStorage.setItem('spinning_spotify_verifier', codeVerifier);
-
-                const hashed = await sha256(codeVerifier);
-                const codeChallenge = base64encode(hashed);
-                const redirectUri = window.location.origin + window.location.pathname;
-                const scope = 'user-read-playback-state user-read-currently-playing';
-
-                const authUrl = new URL('https://accounts.spotify.com/authorize');
-                authUrl.searchParams.append('response_type', 'code');
-                authUrl.searchParams.append('client_id', clientId);
-                authUrl.searchParams.append('scope', scope);
-                authUrl.searchParams.append('code_challenge_method', 'S256');
-                authUrl.searchParams.append('code_challenge', codeChallenge);
-                authUrl.searchParams.append('redirect_uri', redirectUri);
-
-                window.location.assign(authUrl.toString());
-            } catch (err) {
-                showSpotifyError('Errore avvio login Spotify: ' + (err && err.message ? err.message : String(err)));
-            }
+        let spotifyPopupSession=null;
+        const spotifyPopupPrefix='allspinning_live_';
+        function spotifyPopupHint(message){document.getElementById('spotifyPopupHint').textContent=message;}
+        function closeSpotifyPopupSession(session){
+            if(spotifyPopupSession!==session)return;
+            clearTimeout(session.timeout);
+            if(session.channel)session.channel.close();
+            window.removeEventListener('message',session.listener);
+            try{if(session.popup&&!session.popup.closed)session.popup.close();}catch(e){}
+            spotifyPopupSession=null;
+            document.getElementById('spotifyPopupLoginBtn').disabled=false;
         }
-
-        async function handleSpotifyCallback() {
-            const urlParams = new URLSearchParams(window.location.search);
-            const spotifyError = urlParams.get('error');
-            const spotifyErrorDesc = urlParams.get('error_description');
-            const code = urlParams.get('code');
-            const redirectUri = window.location.origin + window.location.pathname;
-
-            if (spotifyError || code) {
-                window.history.replaceState({}, document.title, redirectUri);
-            }
-
-            if (spotifyError) {
-                setMode('spotify');
-                const detail = spotifyErrorDesc ? (spotifyError + ' — ' + spotifyErrorDesc) : spotifyError;
-                showSpotifyError('Spotify ha rifiutato l\'accesso: ' + detail);
-                return;
-            }
-
-            if (!code) return;
-
-            const clientId = localStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
-            const codeVerifier = localStorage.getItem('spinning_spotify_verifier');
-
-            if (!codeVerifier) {
-                setMode('spotify');
-                showSpotifyError('Verifica PKCE (code_verifier) non trovata: riprova a premere Connetti Spotify.');
-                return;
-            }
-
-            try {
-                const response = await fetch('https://accounts.spotify.com/api/token', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                    body: new URLSearchParams({
-                        client_id: clientId,
-                        grant_type: 'authorization_code',
-                        code: code,
-                        redirect_uri: redirectUri,
-                        code_verifier: codeVerifier
-                    })
-                });
-
-                const data = await response.json().catch(function() { return {}; });
-
-                if (response.ok && data.access_token) {
-                    localStorage.removeItem('spinning_spotify_verifier');
-                    state.spotifyToken = data.access_token;
-                    state.spotifyRefreshToken = data.refresh_token || null;
-                    state.spotifyTokenExpiresAt = Date.now() + ((data.expires_in || 3600) * 1000);
-                    setMode('spotify');
-                    updateSpotifyConnectedUI(true);
-                    startSpotifyPolling();
+        async function startSpotifyLogin() {
+            if(spotifyPopupSession)return;
+            const inputEl=document.getElementById('spotifyClientIdInput');
+            const clientId=(inputEl?inputEl.value.trim():'')||DEFAULT_SPOTIFY_CLIENT_ID;
+            if(!clientId||!window.crypto||!window.crypto.subtle){showSpotifyError('Client ID o connessione HTTPS non disponibile.');return;}
+            // Open synchronously from the click, before the asynchronous SHA-256 step.
+            const popup=window.open('about:blank','_blank');
+            if(!popup){showSpotifyError('Il browser ha bloccato la finestra separata. Il video resta caricato.');return;}
+            const nonce=spotifyPopupPrefix+Array.from(crypto.getRandomValues(new Uint8Array(24)),v=>v.toString(16).padStart(2,'0')).join('');
+            const verifier=generateRandomString(64),redirectUri=window.location.origin+window.location.pathname;
+            const session={nonce,verifier,clientId,redirectUri,popup,channel:null,listener:null,timeout:null,processing:false};
+            spotifyPopupSession=session;
+            document.getElementById('spotifyPopupLoginBtn').disabled=true;
+            const receive=async data=>{
+                if(spotifyPopupSession!==session||session.processing||!data||data.kind!=='allspinning_live_callback'||data.state!==session.nonce)return;
+                session.processing=true;
+                clearTimeout(session.timeout);
+                const ack={kind:'allspinning_live_ack',state:session.nonce};
+                try{
+                    if(data.error)throw new Error('Accesso rifiutato: '+String(data.error));
+                    if(typeof data.code!=='string'||!data.code)throw new Error('Codice Spotify mancante.');
+                    const response=await fetch('https://accounts.spotify.com/api/token',{
+                        method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},
+                        body:new URLSearchParams({client_id:session.clientId,grant_type:'authorization_code',code:data.code,redirect_uri:session.redirectUri,code_verifier:session.verifier}),
+                        signal:AbortSignal.timeout(20000)
+                    });
+                    const token=await response.json().catch(()=>({}));
+                    if(!response.ok||!token.access_token)throw new Error(token.error_description||token.error||('HTTP '+response.status));
+                    if(spotifyPopupSession!==session)return;
+                    state.spotifyToken=token.access_token;state.spotifyRefreshToken=token.refresh_token||null;
+                    state.spotifyTokenExpiresAt=Date.now()+((token.expires_in||3600)*1000);
+                    setMode('spotify');updateSpotifyConnectedUI(true);
+                    spotifyPopupHint(state.videoObjectUrl?'Spotify collegato · Video rimasto caricato.':'Spotify collegato.');
                     showToast('Connesso a Spotify Live Sync!');
-                } else {
-                    const apiMsg = data.error_description || data.error || ('HTTP ' + response.status);
-                    setMode('spotify');
-                    showSpotifyError('Errore token Spotify: ' + apiMsg);
+                }catch(e){if(spotifyPopupSession===session){showSpotifyError('Collegamento Spotify: '+e.message);spotifyPopupHint('Connessione non riuscita. Il video non è stato rimosso.');}}
+                finally{
+                    if(spotifyPopupSession===session){
+                        try{if(session.channel)session.channel.postMessage(ack);}catch(e){}
+                        try{session.popup.postMessage(ack,location.origin);}catch(e){}
+                        closeSpotifyPopupSession(session);
+                    }
                 }
-            } catch (err) {
-                setMode('spotify');
-                showSpotifyError('Errore di rete durante lo scambio token: ' + (err && err.message ? err.message : String(err)));
-            }
+            };
+            session.listener=event=>{if(event.origin===location.origin&&event.source===session.popup)receive(event.data);};
+            window.addEventListener('message',session.listener);
+            if(typeof BroadcastChannel==='function'){try{session.channel=new BroadcastChannel(nonce);session.channel.onmessage=event=>receive(event.data);}catch(e){}}
+            session.timeout=setTimeout(()=>{if(spotifyPopupSession===session){closeSpotifyPopupSession(session);showSpotifyError('Autorizzazione scaduta o finestra separata non raggiungibile. Riprova.');}},300000);
+            try{
+                if(inputEl)inputEl.value=clientId;
+                localStorage.setItem('spinning_spotify_client_id',clientId);
+                const challenge=base64encode(await sha256(verifier));
+                const authUrl=new URL('https://accounts.spotify.com/authorize');
+                authUrl.search=new URLSearchParams({response_type:'code',client_id:clientId,scope:'user-read-playback-state user-read-currently-playing',code_challenge_method:'S256',code_challenge:challenge,redirect_uri:redirectUri,state:nonce}).toString();
+                spotifyPopupHint('Autorizza Spotify nella nuova finestra. Torna poi a questa pagina senza chiuderla.');
+                popup.location.replace(authUrl.toString());
+            }catch(e){closeSpotifyPopupSession(session);showSpotifyError('Impossibile aprire Spotify separatamente: '+e.message);}
+        }
+        function handleSpotifyCallback(){
+            const q=new URLSearchParams(location.search);
+            if(!q.has('code')&&!q.has('error'))return false;
+            const nonce=q.get('state')||'';
+            history.replaceState({},document.title,location.pathname);
+            const valid=/^allspinning_live_[a-f0-9]{48}$/.test(nonce);
+            // The callback page is not a second app instance: never initialise the archive or player.
+            const overlay=document.createElement('div');
+            overlay.style.cssText='position:fixed;inset:0;z-index:20000;background:#070a11;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;';
+            const title=document.createElement('h2');title.style.cssText='font-size:22px;font-weight:800';title.textContent='AllSpinning · Spotify';
+            const message=document.createElement('p');message.textContent=valid?'Autorizzazione ricevuta. Ritorno alla pagina originale…':'Risposta Spotify non associata a questa richiesta.';
+            const close=document.createElement('button');close.type='button';close.textContent='Torna alla pagina originale';close.style.cssText='background:#15803d;padding:12px 20px;border-radius:10px;font-weight:bold;color:white';close.onclick=()=>window.close();
+            overlay.append(title,message,close);document.body.appendChild(overlay);
+            if(!valid)return true;
+            const data={kind:'allspinning_live_callback',state:nonce,code:q.get('code'),error:q.get('error')};
+            let channel=null,interval=null,timeout=null,acknowledged=false;
+            const done=msg=>{
+                if(!msg||msg.kind!=='allspinning_live_ack'||msg.state!==nonce||acknowledged)return;
+                acknowledged=true;clearInterval(interval);clearTimeout(timeout);if(channel)channel.close();
+                message.textContent='Risposta consegnata. Torna ad AllSpinning.';
+                window.close();
+            };
+            window.addEventListener('message',event=>{if(event.origin===location.origin&&event.source===window.opener)done(event.data);});
+            if(typeof BroadcastChannel==='function'){try{channel=new BroadcastChannel(nonce);channel.onmessage=event=>done(event.data);}catch(e){}}
+            const send=()=>{try{if(channel)channel.postMessage(data);}catch(e){}try{if(window.opener)window.opener.postMessage(data,location.origin);}catch(e){}};
+            interval=setInterval(send,1000);
+            timeout=setTimeout(()=>{clearInterval(interval);if(channel)channel.close();if(!acknowledged)message.textContent='Torna alla pagina AllSpinning originale. Se non è collegata, la comunicazione tra finestre non è riuscita.';},90000);
+            send();return true;
         }
 
         function updateSpotifyConnectedUI(connected) {
@@ -3438,6 +3433,7 @@ function noteEditorCheckBar(){
         }
 
         function initApp() {
+            if(handleSpotifyCallback())return;
             const savedClientId = localStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
             document.getElementById('spotifyClientIdInput').value = savedClientId;
             localStorage.setItem('spinning_spotify_client_id', savedClientId);
@@ -3463,7 +3459,6 @@ function noteEditorCheckBar(){
             updateDynamicPlayheadUI();
 
             requestAnimationFrame(animationLoop);
-            handleSpotifyCallback();
         }
 
         if (document.readyState === 'loading') {
