@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AllSpinning – Collaudo editor note V22</title>
+    <title>AllSpinning – Collaudo editor note V23</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -186,7 +186,13 @@ body[data-device-layout="large"] #fsIntensityBars span[style*="51, 65, 85"]{back
 #noteEditorTimeline {height:44px;}
 body[data-device-layout="large"] #noteEditorTimeline {height:clamp(58px,9vh,90px);}
 body[data-device-layout="large"] #noteEditorTimeline span {font-size:clamp(13px,1.5vw,24px)!important;}
-#noteEditorTimeline.note-editor-wide {min-width:760px;}
+#noteEditorScale.note-editor-wide {min-width:760px;}
+#noteEditorScale {width:100%;position:relative;}
+#noteEditorChangeTimes {position:relative;min-height:0;pointer-events:none;color:#f8fafc;}
+#noteEditorChangeTimes .change-time {position:absolute;width:44px;text-align:center;white-space:nowrap;font:700 11px/16px ui-monospace,monospace;color:#f8fafc;background:#0f172a;border-radius:3px;z-index:2;}
+#noteEditorChangeTimes .change-tick {position:absolute;width:1px;background:#94a3b8;bottom:0;z-index:1;}
+#noteEditorChangeTimes .change-leader {position:absolute;height:1px;background:#64748b;z-index:1;}
+body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:12px;}
 #noteEditorModeBar {position:sticky;top:0;z-index:40;background:#0f172a;padding:8px 0;margin-top:8px;border-bottom:1px solid #334155;box-shadow:0 6px 10px rgba(0,0,0,.25);}
 #noteEditorModeBar button[aria-pressed="true"],#noteEditorTrackList button[aria-expanded="true"] {background:#15304c;border-color:#38bdf8;color:white;}
 </style></head>
@@ -195,7 +201,7 @@ body[data-device-layout="large"] #noteEditorTimeline span {font-size:clamp(13px,
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO EDITOR NOTE V22 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;editorPreviewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;editorPreviewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO EDITOR NOTE V23 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;editorPreviewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;editorPreviewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -946,8 +952,11 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
  <div id="noteEditorBarContent" class="flex flex-col gap-2">
  <div class="flex items-center justify-between gap-2"><span class="text-xs text-slate-400">Anteprima modalità lezione</span>
  <button id="noteEditorWideBtn" type="button" onclick="noteEditorToggleWide()" aria-pressed="false" class="px-2 py-1 bg-slate-800 rounded-lg text-xs font-bold text-white">Barra larga</button></div>
- <div class="overflow-x-auto w-full"><div id="noteEditorTimeline" class="relative w-full bg-slate-900 rounded-xl border border-slate-700 overflow-hidden flex"></div></div>
- <div class="flex justify-between font-mono text-xs text-slate-400"><span>00:00</span><span id="noteEditorBarDuration"></span></div>
+ <div class="overflow-x-auto w-full"><div id="noteEditorScale">
+ <div id="noteEditorChangeTimes" aria-label="Tempi dei cambi di esercizio"></div>
+ <div id="noteEditorTimeline" class="relative w-full bg-slate-900 rounded-xl border border-slate-700 overflow-hidden flex"></div>
+ <div class="flex justify-between font-mono text-xs text-slate-400 mt-1"><span>00:00</span><span id="noteEditorBarDuration"></span></div>
+ </div></div>
  <div id="noteEditorDetails" class="flex flex-col gap-1"></div>
  </div></div></div></div>
 
@@ -3183,7 +3192,39 @@ function noteEditorDescribe(raw){
  const parsed=parseSamsungNotes(raw);
  return {first,parsed,valid:head.length===1&&parsed.length===1,head:head[0]};
 }
+let noteEditorMarkerTrack=null, noteEditorMarkerObserver=null;
+function noteEditorMarkerLayout(times,duration,width){
+ const labelWidth=44,gap=3,ends=[],positions=[];
+ if(!(duration>0)||width<=0)return {positions,rows:0};
+ for(const time of times){
+  const x=time/duration*width;
+  const left=Math.max(0,Math.min(Math.max(0,width-labelWidth),x-labelWidth/2));
+  let row=0;
+  while(row<ends.length&&left<ends[row]+gap)row++;
+  ends[row]=left+labelWidth;positions.push({time,x,left,row});
+ }
+ return {positions,rows:ends.length};
+}
+function noteEditorDrawChangeTimes(){
+ const area=document.getElementById('noteEditorChangeTimes'),timeline=document.getElementById('noteEditorTimeline');
+ area.replaceChildren();area.style.height='0px';
+ const track=noteEditorMarkerTrack;
+ if(!track||!timeline.clientWidth)return;
+ const duration=track.durationSec;
+ const times=Array.from(new Set(track.segments.map(seg=>seg.start).filter(t=>t>0&&t<duration))).sort((a,b)=>a-b);
+ const layout=noteEditorMarkerLayout(times,duration,timeline.clientWidth);
+ if(!layout.rows)return;
+ area.style.height=(layout.rows*18+5)+'px';
+ layout.positions.forEach(p=>{
+  const x=p.x+timeline.clientLeft,left=p.left+timeline.clientLeft,bottom=5+p.row*18;
+  const tick=document.createElement('span');tick.className='change-tick';tick.style.left=x+'px';tick.style.height=(bottom+2)+'px';area.appendChild(tick);
+  const mid=left+22;
+  if(Math.abs(mid-x)>1){const leader=document.createElement('span');leader.className='change-leader';leader.style.left=Math.min(mid,x)+'px';leader.style.width=Math.abs(mid-x)+'px';leader.style.bottom=bottom+'px';area.appendChild(leader);}
+  const label=document.createElement('span');label.className='change-time';label.style.left=left+'px';label.style.bottom=bottom+'px';label.textContent=formatSeconds(p.time);area.appendChild(label);
+ });
+}
 function noteEditorClearPreview(){
+ noteEditorMarkerTrack=null;document.getElementById('noteEditorChangeTimes').replaceChildren();document.getElementById('noteEditorChangeTimes').style.height='0px';
  document.getElementById('noteEditorBarResult').classList.add('hidden');
  document.getElementById('noteEditorTimeline').replaceChildren();document.getElementById('noteEditorDetails').replaceChildren();
 }
@@ -3270,8 +3311,8 @@ function noteEditorSyncTrack(){
  noteEditorActiveRange.end=start+edited.length;noteEditorClearPreview();
 }
 function noteEditorToggleWide(){
- const active=document.getElementById('noteEditorTimeline').classList.toggle('note-editor-wide'),btn=document.getElementById('noteEditorWideBtn');
- btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'Adatta allo schermo':'Barra larga';
+ const active=document.getElementById('noteEditorScale').classList.toggle('note-editor-wide'),btn=document.getElementById('noteEditorWideBtn');
+ btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'Adatta allo schermo':'Barra larga';noteEditorDrawChangeTimes();
 }
 function noteEditorCheckBar(){
  if(!noteEditorActiveRange)return;
@@ -3293,6 +3334,9 @@ function noteEditorCheckBar(){
  warning.textContent=warnings.join('\n');warning.classList.toggle('hidden',!warnings.length);
  document.getElementById('noteEditorBarDuration').textContent=formatSeconds(track.durationSec);
  renderTimelineBlocksInto(timeline,track,true);
+ noteEditorMarkerTrack=track;noteEditorDrawChangeTimes();
+ if(!noteEditorMarkerObserver&&typeof ResizeObserver!=='undefined'){noteEditorMarkerObserver=new ResizeObserver(()=>{if(noteEditorMarkerTrack)noteEditorDrawChangeTimes();});noteEditorMarkerObserver.observe(timeline);}
+ requestAnimationFrame(()=>{if(noteEditorMarkerTrack===track)noteEditorDrawChangeTimes();});
  track.segments.forEach(seg=>{
   const phase=PHASE_STYLES[seg.type]||PHASE_STYLES.base,row=document.createElement('div');row.className='flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 border-b border-slate-800 text-xs';
   const time=document.createElement('span');time.className='font-mono text-slate-300';time.textContent=formatSeconds(seg.start)+' – '+formatSeconds(seg.end);
