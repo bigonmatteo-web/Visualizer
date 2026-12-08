@@ -42,15 +42,23 @@
             display: inline-block;
             animation: bpmPulse var(--beat-duration, 0.6s) infinite ease-out;
         }
-        @keyframes preAlertFlash {
-            0%, 100% { outline: 5px solid transparent; outline-offset: -5px; }
-            35%, 65% { outline: 7px solid #ffffff; outline-offset: -7px; }
+        .phase-prealert { position: relative; }
+        .phase-prealert::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border: 7px solid #fff;
+            border-radius: inherit;
+            pointer-events: none;
+            z-index: 20;
+            animation: preAlertFlash 1s steps(1, end) infinite;
         }
-        .phase-prealert {
-            animation: preAlertFlash 1s steps(1, end) infinite !important;
+        @keyframes preAlertFlash {
+            0%, 100% { visibility: visible; }
+            50% { visibility: hidden; }
         }
         @media (prefers-reduced-motion: reduce) {
-            .phase-prealert { animation: none !important; outline: 7px solid #ffffff !important; outline-offset: -7px; }
+            .phase-prealert::after { animation: none; visibility: visible; }
         }
         .playhead-glow {
             box-shadow: 0 0 16px 3px rgba(255, 255, 255, 0.9), 0 0 32px 6px rgba(56, 189, 248, 0.6);
@@ -697,7 +705,7 @@
                                     <span class="text-[10px] font-black text-amber-400">RPM</span>
                                 </div>
                             </div>
-                            <div id="fsPhaseCard" class="bg-slate-900/85 backdrop-blur-md border border-white/25 rounded-lg px-2 py-0.5 flex flex-col justify-center">
+                            <div id="fsPhaseCard" class="bg-slate-900 border border-white/25 rounded-lg px-2 py-0.5 flex flex-col justify-center">
                                 <div id="fsPhaseTitle" class="text-[11px] sm:text-xs font-black uppercase text-white truncate leading-none">RECUPERO / BASE</div>
                                 <div class="text-[9px] sm:text-[10px] font-bold text-white/85 truncate leading-none mt-0.5">
                                     Dopo: <span id="fsNextPhaseName" class="font-black">RITMO</span>
