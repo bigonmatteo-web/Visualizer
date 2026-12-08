@@ -714,7 +714,7 @@ tailwind.config = {
                                         <span id="fsTrackElapsed">00:00</span> / <span id="fsTrackDuration">05:46</span>
                                     </div>
                                 </div>
-                                <button type="button" onclick="toggleVideoFullscreen()"
+                                <button type="button" onclick="previewLockControls()" class="pointer-events-auto shrink-0 px-1 py-1 rounded bg-slate-800 text-white text-xs" aria-label="Blocca tocchi">🔒</button><button type="button" onclick="toggleVideoFullscreen()"
                                     class="pointer-events-auto shrink-0 px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] sm:text-[11px] transition flex items-center gap-1 shadow">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/>
@@ -804,7 +804,7 @@ tailwind.config = {
                                 class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white transition border border-slate-700" title="Brano Precedente">
                                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                             </button>
-                            <button id="lmBtnPlayPause" type="button" onclick="togglePlayPause()"
+                            <button type="button" onclick="previewStartCountdown()" class="px-2 py-1 rounded-lg bg-slate-800 text-amber-300 text-xs font-bold">Avvio 5s</button><button type="button" onclick="previewLockControls()" class="px-2 py-1 rounded-lg bg-slate-800 text-white text-xs font-bold">Blocca</button><button id="lmBtnPlayPause" type="button" onclick="togglePlayPause()"
                                 class="flex-1 py-2.5 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
                                 <span id="lmBtnPlayPauseText">AVVIA</span>
                             </button>
@@ -2553,6 +2553,7 @@ tailwind.config = {
         }
 
         function exitLessonMode() {
+            previewCancelCountdown(); document.getElementById("previewLockOverlay")?.remove();
             if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen().catch(function() {});
             }
@@ -2601,6 +2602,28 @@ tailwind.config = {
             requestAnimationFrame(animationLoop);
         }
 
+        let previewCountdownTimer=null;
+        function previewCancelCountdown(){
+          if(previewCountdownTimer!==null){clearInterval(previewCountdownTimer);previewCountdownTimer=null;}
+          const el=document.getElementById('previewCountdownOverlay');if(el)el.remove();
+        }
+        function previewStartCountdown(){
+          if(state.mode!=='local'||state.isPlaying||previewCountdownTimer!==null)return;
+          const host=document.fullscreenElement||document.body;
+          const el=document.createElement('div');el.id='previewCountdownOverlay';el.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#080d17eF;display:flex;flex-direction:column;align-items:center;justify-content:center;color:white;gap:16px';
+          el.innerHTML='<div style="font-size:20px">PREPARATI</div><strong style="font-size:clamp(64px,18vw,140px);color:#facc15" id="previewCountdownNumber">5</strong><button style="padding:12px 24px;background:#334155;border-radius:10px" onclick="previewCancelCountdown()">Annulla</button>';
+          host.appendChild(el);let n=5;previewCountdownTimer=setInterval(()=>{n--;if(n<=0){previewCancelCountdown();if(state.mode==='local'&&!state.isPlaying)togglePlayPause();}else document.getElementById('previewCountdownNumber').textContent=n;},1000);
+        }
+        function previewLockControls(){
+          const host=document.fullscreenElement||document.getElementById('lessonModeContainer');
+          if(document.getElementById('previewLockOverlay'))return;
+          const el=document.createElement('div');el.id='previewLockOverlay';el.style.cssText='position:fixed;inset:0;z-index:2147483646;touch-action:none;display:flex;align-items:flex-end;justify-content:center;padding:12px;pointer-events:auto';
+          const b=document.createElement('button');b.textContent='🔒 Tieni premuto per sbloccare';b.style.cssText='background:#111827;color:white;border:1px solid #facc15;border-radius:12px;padding:8px 14px;font-size:12px;touch-action:none';let timer;
+          b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);timer=setTimeout(()=>el.remove(),1200);});
+          ['pointerup','pointercancel','lostpointercapture'].forEach(k=>b.addEventListener(k,()=>clearTimeout(timer)));
+          b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.remove();}});
+          el.appendChild(b);host.appendChild(el);
+        }
         function togglePlayPause() {
             state.isPlaying = !state.isPlaying;
             state.lastFrameTime = performance.now();
@@ -2699,6 +2722,7 @@ tailwind.config = {
         }
 
         function setMode(newMode) {
+            previewCancelCountdown();
             state.mode = newMode;
             const btnLocal = document.getElementById('btnModeLocal');
             const btnSpotify = document.getElementById('btnModeSpotify');
