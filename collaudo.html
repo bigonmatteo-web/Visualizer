@@ -162,14 +162,22 @@ tailwind.config = {
             border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
             padding: 12px 8px 4px 8px !important;
         }
-    </style>
+    body[data-device-layout="large"] #lessonVideoWrapper:is(:fullscreen,.fake-fullscreen) #lessonVideoViewport{padding-top:clamp(72px,11vh,110px)!important}
+body[data-device-layout="large"] #lessonVideoWrapper:is(:fullscreen,.fake-fullscreen) #fsRightLessonPanel{flex:0 0 25%!important;max-width:460px!important;min-width:180px!important}
+body[data-device-layout="large"] #fsTopHud{height:clamp(64px,10vh,100px);gap:8px}
+body[data-device-layout="large"] #fsTopHud span,body[data-device-layout="large"] #fsTopHud button,body[data-device-layout="large"] #fsTopHud #fsPhaseCard>div,body[data-device-layout="large"] #fsTrackTitle{font-size:clamp(12px,1.5vw,24px)!important}
+body[data-device-layout="large"] #fsTopHud #fsBpmValue,body[data-device-layout="large"] #fsTopHud #fsCountdownValue{font-size:clamp(26px,3vw,54px)!important}
+body[data-device-layout="large"] #fsRightLessonPanel span{font-size:clamp(11px,1.15vw,19px)!important}
+body[data-device-layout="large"] #fsIntensityBars span{height:12px!important}
+body[data-device-layout="large"] #lmExternalBottomBar span{font-size:clamp(10px,1.2vw,20px)!important}
+</style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
 
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">VERSIONE CANDIDATA — Spotify — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;previewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO DISPLAY — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;previewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;previewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -2755,7 +2763,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             state.mode='spotify';
             previewEmergency('disconnessione simulata');
         }
-        window.addEventListener('DOMContentLoaded',()=>{const t=previewStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
+        window.addEventListener('DOMContentLoaded',()=>{const layout=previewStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=previewStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
         async function previewSpotifyCheck(){
           if(!state.spotifyToken){showToast('Spotify non collegato. Premi Connetti Spotify.');return;}
           try{
