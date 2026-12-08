@@ -2242,8 +2242,9 @@
             const fsPhaseCard = document.getElementById('fsPhaseCard');
             fsPhaseCard.style.backgroundColor = style.barColor;
             fsPhaseCard.classList.remove('phase-prealert');
-            const warningOn = isPreWarning && (phaseRemainingPre % 2 === 1 || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            const warningOn = isPreWarning && ((Math.max(0, activeSeg.end - elapsed) % 1) > 0.5 || window.matchMedia('(prefers-reduced-motion: reduce)').matches);
             fsPhaseCard.style.setProperty('border', warningOn ? '3px solid rgb(255,255,0)' : '3px solid transparent', 'important');
+            fsPhaseCard.style.setProperty('box-shadow', warningOn ? 'inset 0 0 0 2px #ffff00, 0 0 8px #ffff00' : 'none', 'important');
 
             const rangeStr = formatSeconds(activeSeg.start) + ' → ' + formatSeconds(activeSeg.end);
             document.getElementById('exerciseIntervalRange').textContent = rangeStr;
