@@ -170,6 +170,12 @@ body[data-device-layout="large"] #fsTopHud #fsBpmValue,body[data-device-layout="
 body[data-device-layout="large"] #fsRightLessonPanel span{font-size:clamp(11px,1.15vw,19px)!important}
 body[data-device-layout="large"] #fsIntensityBars span{height:12px!important}
 body[data-device-layout="large"] #lmExternalBottomBar span{font-size:clamp(10px,1.2vw,20px)!important}
+body[data-device-layout="large"] #fsTopHud #fsPhaseTitle{font-size:clamp(19px,2.1vw,34px)!important;line-height:1.15}
+body[data-device-layout="large"] #lessonVideoWrapper:is(:fullscreen,.fake-fullscreen) #lmTimelineContainer{height:clamp(58px,9vh,90px)!important}
+body[data-device-layout="large"] #lmTimelineContainer span{font-size:clamp(13px,1.5vw,24px)!important}
+body[data-device-layout="large"] #fsIntensityBars{gap:4px!important}
+body[data-device-layout="large"] #fsIntensityBars span{height:16px!important;border:1px solid #94a3b8;box-sizing:border-box}
+body[data-device-layout="large"] #fsIntensityBars span[style*="51, 65, 85"]{background:#64748b!important}
 </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
@@ -1463,7 +1469,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
         function finalizeTrackSegments(track) {
             const dur = track.durationSec;
-            if (track.rawEvents.some(l => /^defaticamento$/i.test(l))) {
+            if (track.rawEvents.some(l => /^defaticamento$/i.test(String(l).trim()))) {
                 track.segments = [{start:0,end:dur,type:'lesson_cooldown'}];
                 return track;
             }
@@ -1616,7 +1622,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             return track;
         }
 
-        function isCooldownTrack(t) { return !!t && t.segments.length>0 && t.segments.every(seg=>seg.type==='lesson_cooldown'); }
+        function isCooldownTrack(t) { return !!t && ((Array.isArray(t.rawEvents)&&t.rawEvents.some(l=>/^defaticamento$/i.test(String(l).trim()))) || (Array.isArray(t.segments)&&t.segments.length>0&&t.segments.every(seg=>seg.type==='lesson_cooldown'))); }
         function getTotalLessonDuration() {
             return state.tracks.reduce(function(acc, t) { return acc + (isCooldownTrack(t)?0:t.durationSec); }, 0);
         }
