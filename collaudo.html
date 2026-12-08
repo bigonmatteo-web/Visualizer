@@ -1607,14 +1607,15 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             return track;
         }
 
+        function isCooldownTrack(t) { return !!t && t.segments.length>0 && t.segments.every(seg=>seg.type==='lesson_cooldown'); }
         function getTotalLessonDuration() {
-            return state.tracks.reduce(function(acc, t) { return acc + t.durationSec; }, 0);
+            return state.tracks.reduce(function(acc, t) { return acc + (isCooldownTrack(t)?0:t.durationSec); }, 0);
         }
 
         function getLessonElapsedBeforeTrack(trackIdx) {
             let sum = 0;
             for (let i = 0; i < trackIdx; i++) {
-                sum += state.tracks[i].durationSec;
+                if(!isCooldownTrack(state.tracks[i])) sum += state.tracks[i].durationSec;
             }
             return sum;
         }
@@ -1627,6 +1628,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
             container.innerHTML = '';
             state.tracks.forEach(function(track, idx) {
+                if(isCooldownTrack(track))return;
                 const widthPct = (track.durationSec / totalDur) * 100;
                 const seg = document.createElement('div');
                 seg.style.width = widthPct + '%';
@@ -1885,6 +1887,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             const intervals = [];
             let offset = 0;
             state.tracks.forEach(t => {
+                if(isCooldownTrack(t))return;
                 t.segments.forEach(seg => intervals.push({start:offset+seg.start,end:offset+seg.end,val:computePhaseIntensityValue(t,seg.type,seg)}));
                 offset += t.durationSec;
             });
@@ -2342,7 +2345,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             document.getElementById('fsCountdownLabel').textContent = cdLabel;
 
             const totalDur = getTotalLessonDuration() || 1;
-            const globalElapsed = getLessonElapsedBeforeTrack(state.currentTrackIndex) + elapsed;
+            const globalElapsed = getLessonElapsedBeforeTrack(state.currentTrackIndex) + (isCooldownTrack(state.tracks[state.currentTrackIndex])?0:elapsed);
             const globalRemaining = Math.max(0, totalDur - globalElapsed);
             const globalPct = Math.min(100, (globalElapsed / totalDur) * 100);
 
@@ -3136,13 +3139,13 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
           if(!tracks.length){previewReport('Nessun brano riconosciuto. Formato: Titolo Durata RPM');return;}
           const warnings=[];
           tracks.forEach(t=>{if(t.bpm<40||t.bpm>180)warnings.push(t.title+': RPM insoliti ('+t.bpm+')');if(t.durationSec<=0)warnings.push(t.title+': durata non valida');if(!t.segments.length)warnings.push(t.title+': nessuna fase');});
-          previewReport(tracks.length+' brani riconosciuti · '+formatSeconds(tracks.reduce((a,t)=>a+t.durationSec,0))+'\n'+(warnings.length?warnings.join('\n'):'Nessuna anomalia di base rilevata.')+'\nControllo preliminare: verifica comunque i singoli cambi.');
+          previewReport(tracks.length+' brani riconosciuti · Durata lavoro: '+formatSeconds(tracks.reduce((a,t)=>a+(isCooldownTrack(t)?0:t.durationSec),0))+'\n'+(warnings.length?warnings.join('\n'):'Nessuna anomalia di base rilevata.')+'\nControllo preliminare: verifica comunque i singoli cambi.');
         }
         function previewLessonStats(){
           const tracks=parseSamsungNotes(document.getElementById('notesTextarea').value);
           const totals={};let sum=0,effort=0;
-          tracks.forEach(t=>t.segments.forEach(seg=>{const d=Math.max(0,seg.end-seg.start);const label=(PHASE_STYLES[seg.type]||PHASE_STYLES.base).label;totals[label]=(totals[label]||0)+d;sum+=d;effort+=d*computePhaseIntensityValue(t,seg.type,seg);}));
-          previewReport('Durata: '+formatSeconds(sum)+' · Intensità media stimata: '+(sum?(10*effort/sum).toFixed(1):'–')+'/10\n'+Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+': '+formatSeconds(v)+' ('+Math.round(100*v/(sum||1))+'%)').join('\n'));
+          tracks.filter(t=>!isCooldownTrack(t)).forEach(t=>t.segments.forEach(seg=>{const d=Math.max(0,seg.end-seg.start);const label=(PHASE_STYLES[seg.type]||PHASE_STYLES.base).label;totals[label]=(totals[label]||0)+d;sum+=d;effort+=d*computePhaseIntensityValue(t,seg.type,seg);}));
+          previewReport('Durata lavoro: '+formatSeconds(sum)+' · Intensità media stimata: '+(sum?(10*effort/sum).toFixed(1):'–')+'/10\n'+Object.entries(totals).sort((a,b)=>b[1]-a[1]).map(([k,v])=>k+': '+formatSeconds(v)+' ('+Math.round(100*v/(sum||1))+'%)').join('\n'));
         }
         function saveAndParseNotes() {
             const rawText = document.getElementById('notesTextarea').value.trim();
