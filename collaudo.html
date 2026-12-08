@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AllSpinning – Collaudo editor note V23</title>
+    <title>AllSpinning – Collaudo video V25</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -188,20 +188,21 @@ body[data-device-layout="large"] #noteEditorTimeline {height:clamp(58px,9vh,90px
 body[data-device-layout="large"] #noteEditorTimeline span {font-size:clamp(13px,1.5vw,24px)!important;}
 #noteEditorScale.note-editor-wide {min-width:760px;}
 #noteEditorScale {width:100%;position:relative;}
-#noteEditorChangeTimes {position:relative;min-height:0;pointer-events:none;color:#f8fafc;}
-#noteEditorChangeTimes .change-time {position:absolute;width:44px;text-align:center;white-space:nowrap;font:700 11px/16px ui-monospace,monospace;color:#f8fafc;background:#0f172a;border-radius:3px;z-index:2;}
+#noteEditorChangeTimes {position:relative;display:block!important;min-height:0;pointer-events:none;color:#f8fafc;overflow:visible;}
+#noteEditorChangeTimes .change-time {position:absolute;display:block;width:44px;text-align:center;white-space:nowrap;font:700 11px/16px ui-monospace,monospace;color:#f8fafc!important;background:#0f172a;border-radius:3px;z-index:2;}
 #noteEditorChangeTimes .change-tick {position:absolute;width:1px;background:#94a3b8;bottom:0;z-index:1;}
 #noteEditorChangeTimes .change-leader {position:absolute;height:1px;background:#64748b;z-index:1;}
 body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:12px;}
 #noteEditorModeBar {position:sticky;top:0;z-index:40;background:#0f172a;padding:8px 0;margin-top:8px;border-bottom:1px solid #334155;box-shadow:0 6px 10px rgba(0,0,0,.25);}
 #noteEditorModeBar button[aria-pressed="true"],#noteEditorTrackList button[aria-expanded="true"] {background:#15304c;border-color:#38bdf8;color:white;}
-</style></head>
+</style>
+</head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
 
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO EDITOR NOTE V23 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;editorPreviewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;editorPreviewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO VIDEO V25 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;videoTestStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;videoTestStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -280,6 +281,14 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
             </div>
 
             <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3">
+                <div id="rememberVideoPanel" class="bg-slate-950 border border-slate-700 rounded-xl p-3 mb-3 flex flex-col gap-2">
+                    <div class="flex items-center justify-between gap-2"><span class="text-sm font-bold text-white">Video locale · V25</span><label class="flex items-center gap-2 text-xs text-slate-200"><input id="rememberVideoCheck" type="checkbox" checked onchange="changeRememberVideo()"> Ricorda ultimo video</label></div>
+                    <p id="rememberVideoStatus" class="text-xs text-slate-300 break-words" aria-live="polite">Controllo accesso ai file…</p>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" id="restoreRememberedVideo" onclick="reauthorizeRememberedVideo()" class="hidden px-3 py-2 bg-emerald-700 text-white rounded-lg text-xs font-bold">Ripristina accesso al video</button>
+                      <button type="button" id="removeRememberedVideo" onclick="removeVideoSelection()" class="hidden px-3 py-2 bg-slate-800 border border-slate-600 text-white rounded-lg text-xs font-bold">Rimuovi video</button>
+                    </div>
+                </div>
                 <div class="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-1">
                     <span>AVANZAMENTO LEZIONE: <strong id="globalElapsedText" class="text-white">00:00</strong></span>
                     <span id="globalRemainingText">RIMANENTI: 00:00</span>
@@ -950,7 +959,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
  <p id="noteEditorBarHeading" class="font-bold text-sm text-white"></p>
  <div id="noteEditorWarnings" class="hidden whitespace-pre-wrap text-xs text-amber-300 bg-amber-950/30 rounded-lg p-2"></div>
  <div id="noteEditorBarContent" class="flex flex-col gap-2">
- <div class="flex items-center justify-between gap-2"><span class="text-xs text-slate-400">Anteprima modalità lezione</span>
+ <div class="flex items-center justify-between gap-2"><span class="text-xs text-slate-400">Anteprima modalità lezione · Tempi dei cambi</span>
  <button id="noteEditorWideBtn" type="button" onclick="noteEditorToggleWide()" aria-pressed="false" class="px-2 py-1 bg-slate-800 rounded-lg text-xs font-bold text-white">Barra larga</button></div>
  <div class="overflow-x-auto w-full"><div id="noteEditorScale">
  <div id="noteEditorChangeTimes" aria-label="Tempi dei cambi di esercizio"></div>
@@ -988,7 +997,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
     </div>
 
     <script>
-        const editorPreviewStorage={getItem:k=>window.localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>window.localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>window.localStorage.removeItem('allspinning_preview_v2:'+k)};
+        const videoTestStorage={getItem:k=>window.localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>window.localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>window.localStorage.removeItem('allspinning_preview_v2:'+k)};
         const DEFAULT_SPOTIFY_CLIENT_ID = '727a38fd77cf494eb67c8955d5512279';
         const STORAGE_LESSONS_KEY = 'spinning_saved_lessons_v1';
         const STORAGE_ACTIVE_ID_KEY = 'spinning_active_lesson_id_v1';
@@ -1200,7 +1209,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if (!force && (now - lastResumeSaveMs) < 2000) return;
             lastResumeSaveMs = now;
             try {
-                editorPreviewStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
+                videoTestStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
                     lessonId: state.activeLessonId,
                     trackIndex: state.currentTrackIndex,
                     elapsedSec: state.trackElapsedSec,
@@ -1210,12 +1219,12 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function clearPlaybackResumePosition() {
-            try { editorPreviewStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
+            try { videoTestStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
         }
 
         function restorePlaybackResumePosition() {
             try {
-                const raw = editorPreviewStorage.getItem(STORAGE_RESUME_KEY);
+                const raw = videoTestStorage.getItem(STORAGE_RESUME_KEY);
                 if (!raw) return;
                 const data = JSON.parse(raw);
                 if (!data || data.lessonId !== state.activeLessonId) return;
@@ -1251,29 +1260,29 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         function initLessonsArchive() {
             let saved = [];
             try {
-                const raw = editorPreviewStorage.getItem(STORAGE_LESSONS_KEY);
+                const raw = videoTestStorage.getItem(STORAGE_LESSONS_KEY);
                 if (raw) saved = JSON.parse(raw);
             } catch (e) {
                 saved = [];
             }
 
             if (!Array.isArray(saved) || saved.length === 0) {
-                const legacyTitle = editorPreviewStorage.getItem('spinning_lesson_title') || 'All spinning 014';
-                const legacyNotes = editorPreviewStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
+                const legacyTitle = videoTestStorage.getItem('spinning_lesson_title') || 'All spinning 014';
+                const legacyNotes = videoTestStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
                 saved = [{
                     id: 'lesson_014',
                     title: legacyTitle,
                     notes: legacyNotes,
                     updatedAt: Date.now()
                 }];
-                editorPreviewStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
+                videoTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
             }
 
             state.lessons = saved;
-            const activeId = editorPreviewStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+            const activeId = videoTestStorage.getItem(STORAGE_ACTIVE_ID_KEY);
             const found = state.lessons.find(function(l) { return l.id === activeId; }) || state.lessons[0];
             state.activeLessonId = found.id;
-            editorPreviewStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
+            videoTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
 
             document.getElementById('lessonTitleInput').value = found.title;
             document.getElementById('lmLessonTitle').textContent = found.title;
@@ -1282,8 +1291,8 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function persistLessonsArchive() {
-            editorPreviewStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
-            editorPreviewStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
+            videoTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
+            videoTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
             renderLessonsDropdowns();
         }
 
@@ -1310,7 +1319,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if (!lesson) return;
 
             state.activeLessonId = lesson.id;
-            editorPreviewStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
+            videoTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
 
             document.getElementById('lessonTitleInput').value = lesson.title;
             document.getElementById('lmLessonTitle').textContent = lesson.title;
@@ -1431,7 +1440,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                     const merged=state.lessons.slice();
                     imported.forEach((l,i)=>{if(!merged.some(x=>x.title===l.title && x.notes===l.notes)) merged.push({id:'import_'+Date.now()+'_'+i,title:l.title,notes:l.notes,updatedAt:Date.now()});});
                     const added=merged.length-state.lessons.length;
-                    editorPreviewStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
+                    videoTestStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
                     state.lessons=merged;
                     state.activeLessonId=merged[0].id;
                     persistLessonsArchive();
@@ -2502,34 +2511,152 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         /* ==================== VIDEO MP4 PLAYER MUTO & SCHERMO INTERO ==================== */
-        function triggerVideoPicker() {
-            document.getElementById('videoFileInput').click();
+
+        // Keep only a read-only reference, never a Blob/File copy of the movie.
+        const VIDEO_HANDLE_DB='allspinning_video_handle_preview_v25';
+        let rememberedVideoHandle=null, rememberedVideoName='', videoSelectionRevision=0;
+        let videoHandleQueue=Promise.resolve(), videoHandleDbPromise=null, videoPickerBusy=false;
+        function videoMemoryEnabled(){return document.getElementById('rememberVideoCheck').checked;}
+        function videoStatus(message,needsPermission=false){
+            document.getElementById('rememberVideoStatus').textContent=message;
+            document.getElementById('restoreRememberedVideo').classList.toggle('hidden',!needsPermission);
+            document.getElementById('removeRememberedVideo').classList.toggle('hidden',!(rememberedVideoHandle||rememberedVideoName||state.videoObjectUrl));
         }
-
-        function handleVideoFileSelected(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-
-            if (state.videoObjectUrl) {
-                URL.revokeObjectURL(state.videoObjectUrl);
-            }
-
-            state.videoObjectUrl = URL.createObjectURL(file);
-            state.videoFileName = file.name;
-
-            const videoEl = document.getElementById('lessonVideoPlayer');
-            videoEl.src = state.videoObjectUrl;
-            videoEl.muted = true;
-            videoEl.volume = 0;
-            videoEl.loop = true;
-
+        function openVideoHandleDb(){
+            if(!videoHandleDbPromise)videoHandleDbPromise=new Promise((resolve,reject)=>{
+                const req=indexedDB.open(VIDEO_HANDLE_DB,1);
+                req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('refs'))req.result.createObjectStore('refs');};
+                req.onsuccess=()=>resolve(req.result);
+                req.onerror=()=>reject(req.error||new Error('Memoria locale non disponibile'));
+                req.onblocked=()=>reject(new Error('Memoria locale occupata'));
+            }).catch(err=>{videoHandleDbPromise=null;throw err;});
+            return videoHandleDbPromise;
+        }
+        async function readVideoReference(){
+            const db=await openVideoHandleDb();
+            return new Promise((resolve,reject)=>{
+                const tx=db.transaction('refs','readonly'),req=tx.objectStore('refs').get('last');
+                req.onsuccess=()=>resolve(req.result||null);
+                req.onerror=()=>reject(req.error);
+                tx.onabort=()=>reject(tx.error);
+            });
+        }
+        function saveVideoReference(ref){
+            const job=videoHandleQueue.catch(()=>{}).then(async()=>{
+                const db=await openVideoHandleDb();
+                return new Promise((resolve,reject)=>{
+                    const tx=db.transaction('refs','readwrite'),store=tx.objectStore('refs');
+                    if(ref)store.put(ref,'last');else store.delete('last');
+                    tx.oncomplete=()=>resolve();
+                    tx.onerror=()=>reject(tx.error);
+                    tx.onabort=()=>reject(tx.error);
+                });
+            });
+            videoHandleQueue=job;return job;
+        }
+        function applyVideoFile(file){
+            const videoEl=document.getElementById('lessonVideoPlayer'),old=state.videoObjectUrl;
+            state.videoObjectUrl=URL.createObjectURL(file);
+            state.videoFileName=file.name;
+            videoEl.src=state.videoObjectUrl;
+            if(old)URL.revokeObjectURL(old);
+            videoEl.muted=true;videoEl.volume=0;videoEl.loop=true;
             document.getElementById('lmVideoPlaceholder').classList.add('hidden');
-            document.getElementById('lmVideoFileName').textContent = file.name;
-            document.getElementById('prepVideoBtnLabel').textContent = 'Video Pronti ✓';
-
+            document.getElementById('lmVideoFileName').textContent=file.name;
+            document.getElementById('prepVideoBtnLabel').textContent='Cambia video';
             syncVideoWithPlaybackState();
+        }
+        async function triggerVideoPicker(){
+            if(videoPickerBusy)return;
+            if(!videoMemoryEnabled()||typeof window.showOpenFilePicker!=='function'){
+                document.getElementById('videoFileInput').click();return;
+            }
+            videoPickerBusy=true;
+            try{
+                const handles=await window.showOpenFilePicker({multiple:false,types:[{description:'Video MP4',accept:{'video/mp4':['.mp4']}}]});
+                const handle=handles&&handles[0];if(!handle)return;
+                const file=await handle.getFile(),revision=++videoSelectionRevision;
+                applyVideoFile(file);rememberedVideoHandle=handle;rememberedVideoName=file.name;
+                if(!videoMemoryEnabled()){
+                    rememberedVideoHandle=null;rememberedVideoName='';
+                    await saveVideoReference(null);
+                    if(revision===videoSelectionRevision)videoStatus(file.name+' · Solo questa sessione.');
+                    return;
+                }
+                videoStatus(file.name+' · Memorizzazione del riferimento…');
+                try{
+                    await saveVideoReference({handle,name:file.name});
+                    if(revision===videoSelectionRevision)videoStatus(file.name+' · Riferimento salvato, nessuna copia del video.');
+                }catch(e){
+                    if(revision===videoSelectionRevision)videoStatus(file.name+' · Caricato, ma riferimento non salvato.');
+                }
+                showToast('Video MP4 caricato (audio muto)');
+            }catch(e){
+                if(e.name!=='AbortError'){
+                    videoStatus('Selezione permanente non disponibile. Usa il caricamento normale.');
+                    document.getElementById('videoFileInput').click();
+                }
+            }finally{videoPickerBusy=false;}
+        }
+        async function handleVideoFileSelected(event){
+            const file=event.target.files&&event.target.files[0];event.target.value='';
+            if(!file)return;
+            const revision=++videoSelectionRevision;
+            applyVideoFile(file);rememberedVideoHandle=null;rememberedVideoName='';
+            videoStatus(file.name+' · Solo questa sessione. Il selettore non ha fornito un riferimento permanente.');
+            try{await saveVideoReference(null);}catch(e){if(revision===videoSelectionRevision)videoStatus(file.name+' · Solo questa sessione. Impossibile cancellare il vecchio riferimento.');}
             showToast('Video MP4 caricato (audio muto)');
-            event.target.value = '';
+        }
+        async function restoreVideoOnStart(){
+            const check=document.getElementById('rememberVideoCheck'),revision=videoSelectionRevision;
+            try{check.checked=videoTestStorage.getItem('video_remember_enabled')!=='0';}catch(e){}
+            if(!check.checked){videoStatus('Memoria video disattivata.');return;}
+            try{
+                const saved=await readVideoReference();
+                if(revision!==videoSelectionRevision||!videoMemoryEnabled())return;
+                if(!saved||!saved.handle){
+                    videoStatus(typeof window.showOpenFilePicker==='function'?'Seleziona un video per ricordarlo senza copiarlo.':'Questo browser permette solo il caricamento temporaneo.');return;
+                }
+                rememberedVideoHandle=saved.handle;rememberedVideoName=saved.name||saved.handle.name||'Video';
+                const permission=typeof saved.handle.queryPermission==='function'?await saved.handle.queryPermission({mode:'read'}):'prompt';
+                if(revision!==videoSelectionRevision)return;
+                if(permission!=='granted'){videoStatus(rememberedVideoName+' · Autorizzazione da ripristinare.',true);return;}
+                const file=await saved.handle.getFile();
+                if(revision!==videoSelectionRevision)return;
+                applyVideoFile(file);videoStatus(file.name+' · Ripristinato automaticamente, senza copia.');
+            }catch(e){
+                if(revision===videoSelectionRevision)videoStatus(rememberedVideoName?rememberedVideoName+' · Accesso non disponibile. Riprova o cambia video.':'Memoria video non disponibile in questo browser.',!!rememberedVideoHandle);
+            }
+        }
+        async function reauthorizeRememberedVideo(){
+            const handle=rememberedVideoHandle,revision=videoSelectionRevision;
+            if(!handle)return;
+            try{
+                const permission=typeof handle.requestPermission==='function'?await handle.requestPermission({mode:'read'}):'granted';
+                if(revision!==videoSelectionRevision)return;
+                if(permission!=='granted'){videoStatus(rememberedVideoName+' · Accesso non autorizzato. Riprova o cambia video.',true);return;}
+                const file=await handle.getFile();if(revision!==videoSelectionRevision)return;
+                applyVideoFile(file);videoStatus(file.name+' · Accesso ripristinato.');
+            }catch(e){if(revision===videoSelectionRevision)videoStatus('Impossibile riaprire '+rememberedVideoName+'. Seleziona di nuovo il file.',true);}
+        }
+        async function changeRememberVideo(){
+            ++videoSelectionRevision;
+            try{videoTestStorage.setItem('video_remember_enabled',videoMemoryEnabled()?'1':'0');}catch(e){}
+            if(!videoMemoryEnabled()){
+                rememberedVideoHandle=null;rememberedVideoName='';
+                videoStatus(state.videoFileName?state.videoFileName+' · Solo questa sessione.':'Memoria video disattivata.');
+                try{await saveVideoReference(null);}catch(e){videoStatus('Non è stato possibile cancellare il riferimento salvato.');}
+            }else videoStatus('Seleziona nuovamente il video per memorizzarne il riferimento.');
+        }
+        async function removeVideoSelection(){
+            const revision=++videoSelectionRevision,videoEl=document.getElementById('lessonVideoPlayer'),old=state.videoObjectUrl;
+            state.videoObjectUrl=null;state.videoFileName='';rememberedVideoHandle=null;rememberedVideoName='';
+            videoEl.pause();videoEl.removeAttribute('src');videoEl.load();if(old)URL.revokeObjectURL(old);
+            document.getElementById('lmVideoPlaceholder').classList.remove('hidden');
+            document.getElementById('lmVideoFileName').textContent='Nessun video';
+            document.getElementById('prepVideoBtnLabel').textContent='Carica Video MP4';
+            videoStatus('Video rimosso. Il file originale non è stato cancellato.');
+            try{await saveVideoReference(null);}catch(e){if(revision===videoSelectionRevision)videoStatus('Video rimosso dalla sessione, ma riferimento non cancellato.');}
         }
 
         function toggleVideoSyncMode() {
@@ -2817,7 +2944,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             state.mode='spotify';
             previewEmergency('disconnessione simulata');
         }
-        window.addEventListener('DOMContentLoaded',()=>{const layout=editorPreviewStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=editorPreviewStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
+        window.addEventListener('DOMContentLoaded',()=>{const layout=videoTestStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=videoTestStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
         async function previewSpotifyCheck(){
           if(!state.spotifyToken){showToast('Spotify non collegato. Premi Connetti Spotify.');return;}
           try{
@@ -2928,7 +3055,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             }
 
             if (inputEl) inputEl.value = clientId;
-            editorPreviewStorage.setItem('spinning_spotify_client_id', clientId);
+            videoTestStorage.setItem('spinning_spotify_client_id', clientId);
 
             if (!window.crypto || !window.crypto.subtle) {
                 showSpotifyError('Connessione sicura HTTPS o Web Crypto non disponibile in questo browser.');
@@ -2937,7 +3064,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
             try {
                 const codeVerifier = generateRandomString(64);
-                editorPreviewStorage.setItem('spinning_spotify_verifier', codeVerifier);
+                videoTestStorage.setItem('spinning_spotify_verifier', codeVerifier);
 
                 const hashed = await sha256(codeVerifier);
                 const codeChallenge = base64encode(hashed);
@@ -2952,6 +3079,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 authUrl.searchParams.append('code_challenge', codeChallenge);
                 authUrl.searchParams.append('redirect_uri', redirectUri);
 
+                await Promise.race([videoHandleQueue.catch(()=>{}),new Promise(resolve=>setTimeout(resolve,3000))]);
                 window.location.assign(authUrl.toString());
             } catch (err) {
                 showSpotifyError('Errore avvio login Spotify: ' + (err && err.message ? err.message : String(err)));
@@ -2978,8 +3106,8 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
             if (!code) return;
 
-            const clientId = editorPreviewStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
-            const codeVerifier = editorPreviewStorage.getItem('spinning_spotify_verifier');
+            const clientId = videoTestStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
+            const codeVerifier = videoTestStorage.getItem('spinning_spotify_verifier');
 
             if (!codeVerifier) {
                 setMode('spotify');
@@ -3003,7 +3131,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 const data = await response.json().catch(function() { return {}; });
 
                 if (response.ok && data.access_token) {
-                    editorPreviewStorage.removeItem('spinning_spotify_verifier');
+                    videoTestStorage.removeItem('spinning_spotify_verifier');
                     state.spotifyToken = data.access_token;
                     state.spotifyRefreshToken = data.refresh_token || null;
                     state.spotifyTokenExpiresAt = Date.now() + ((data.expires_in || 3600) * 1000);
@@ -3179,7 +3307,6 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         /* ==================== MODALE NOTE & SCALETTA ==================== */
-
 let noteEditorActiveRange=null, noteEditorSelectedIndex=-1;
 function splitNoteEditorBlocks(raw){
  const blocks=[],sep=/\r?\n[ \t]*\r?\n(?:[ \t]*\r?\n)*/g;let start=0,m;
@@ -3209,18 +3336,19 @@ function noteEditorDrawChangeTimes(){
  const area=document.getElementById('noteEditorChangeTimes'),timeline=document.getElementById('noteEditorTimeline');
  area.replaceChildren();area.style.height='0px';
  const track=noteEditorMarkerTrack;
- if(!track||!timeline.clientWidth)return;
+ if(!track)return;
  const duration=track.durationSec;
  const times=Array.from(new Set(track.segments.map(seg=>seg.start).filter(t=>t>0&&t<duration))).sort((a,b)=>a-b);
- const layout=noteEditorMarkerLayout(times,duration,timeline.clientWidth);
+ const width=timeline.clientWidth||document.getElementById('noteEditorScale').clientWidth||300;
+ const layout=noteEditorMarkerLayout(times,duration,width);
  if(!layout.rows)return;
  area.style.height=(layout.rows*18+5)+'px';
  layout.positions.forEach(p=>{
   const x=p.x+timeline.clientLeft,left=p.left+timeline.clientLeft,bottom=5+p.row*18;
-  const tick=document.createElement('span');tick.className='change-tick';tick.style.left=x+'px';tick.style.height=(bottom+2)+'px';area.appendChild(tick);
+  const tick=document.createElement('span');tick.className='change-tick';tick.style.left=(100*p.time/duration)+'%';tick.style.height=(bottom+2)+'px';area.appendChild(tick);
   const mid=left+22;
   if(Math.abs(mid-x)>1){const leader=document.createElement('span');leader.className='change-leader';leader.style.left=Math.min(mid,x)+'px';leader.style.width=Math.abs(mid-x)+'px';leader.style.bottom=bottom+'px';area.appendChild(leader);}
-  const label=document.createElement('span');label.className='change-time';label.style.left=left+'px';label.style.bottom=bottom+'px';label.textContent=formatSeconds(p.time);area.appendChild(label);
+  const label=document.createElement('span');label.className='change-time';label.style.left=(left/width*100)+'%';label.style.bottom=bottom+'px';label.textContent=formatSeconds(p.time);area.appendChild(label);
  });
 }
 function noteEditorClearPreview(){
@@ -3438,9 +3566,9 @@ function noteEditorCheckBar(){
         }
 
         function initApp() {
-            const savedClientId = editorPreviewStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
+            const savedClientId = videoTestStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
             document.getElementById('spotifyClientIdInput').value = savedClientId;
-            editorPreviewStorage.setItem('spinning_spotify_client_id', savedClientId);
+            videoTestStorage.setItem('spinning_spotify_client_id', savedClientId);
 
             initLessonsArchive();
             restorePlaybackResumePosition();
@@ -3463,6 +3591,7 @@ function noteEditorCheckBar(){
             updateDynamicPlayheadUI();
 
             requestAnimationFrame(animationLoop);
+            restoreVideoOnStart();
             handleSpotifyCallback();
         }
 
