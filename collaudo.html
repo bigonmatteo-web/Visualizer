@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AllSpinning – Collaudo editor note V21</title>
+    <title>AllSpinning – Collaudo editor note V22</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -195,7 +195,7 @@ body[data-device-layout="large"] #noteEditorTimeline span {font-size:clamp(13px,
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO EDITOR NOTE V21 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;editorPreviewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;editorPreviewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO EDITOR NOTE V22 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;editorPreviewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;editorPreviewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -3199,42 +3199,69 @@ function setNoteEditorMode(mode,scrollToEditor=false){
 
 }
 function noteEditorReset(){setNoteEditorMode('single');document.getElementById('previewNotesReport').classList.add('hidden');}
-function noteEditorRenderList(selected,clickedIndex=-1){
- const scroller=document.querySelector('#notesModal > div');
- const previousScroll=scroller.scrollTop;
- const oldButton=clickedIndex>=0?document.querySelector('#noteEditorTrackList button[data-note-track="'+clickedIndex+'"]'):null;
- const previousOffset=oldButton?oldButton.getBoundingClientRect().top-scroller.getBoundingClientRect().top:null;
+function noteEditorUpdateButton(btn,b,i,expanded){
+ const d=noteEditorDescribe(b.value);
+ btn.setAttribute('aria-expanded',String(expanded));
+ btn.firstElementChild.textContent=(i+1)+'. '+(d.head?d.head.title:(d.first||'Blocco senza titolo'))+(expanded?'  ▴':'  ▾');
+ const desc=btn.lastElementChild;
+ desc.className='text-xs '+(d.valid?'text-slate-300':'text-amber-300');
+ desc.textContent=d.valid?formatSeconds(d.head.durationSec)+' · '+d.head.bpm+' RPM'+(isCooldownTrack(d.parsed[0])?' · Defaticamento':''):d.parsed.length>1?'Più brani nello stesso blocco: manca una riga vuota.':'Intestazione da verificare: torna alla nota unica.';
+ return d.valid;
+}
+function noteEditorRenderList(){
  const blocks=splitNoteEditorBlocks(document.getElementById('notesTextarea').value);
  const list=document.getElementById('noteEditorTrackList'),panel=document.getElementById('noteEditorPanel');
  document.getElementById('noteEditorTracksPane').after(panel);panel.classList.add('hidden');noteEditorClearPreview();
  list.replaceChildren();noteEditorActiveRange=null;noteEditorSelectedIndex=-1;let problems=0;
  blocks.forEach((b,i)=>{
-  const d=noteEditorDescribe(b.value);if(!d.valid)problems++;
   const card=document.createElement('div');card.className='flex flex-col gap-2 min-w-0';
-  const btn=document.createElement('button');btn.type='button';btn.className='w-full text-left px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700';
-  btn.setAttribute('aria-expanded',String(i===selected));btn.dataset.noteTrack=String(i);
+  const btn=document.createElement('button');btn.type='button';btn.className='w-full text-left px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700';btn.dataset.noteTrack=String(i);
   const title=document.createElement('div');title.className='font-black text-sm text-white break-words';
-  title.textContent=(i+1)+'. '+(d.head?d.head.title:(d.first||'Blocco senza titolo'))+(i===selected?'  ▴':'  ▾');
-  const desc=document.createElement('div');desc.className='text-xs '+(d.valid?'text-slate-300':'text-amber-300');
-  desc.textContent=d.valid?formatSeconds(d.head.durationSec)+' · '+d.head.bpm+' RPM'+(isCooldownTrack(d.parsed[0])?' · Defaticamento':''):d.parsed.length>1?'Più brani nello stesso blocco: manca una riga vuota.':'Intestazione da verificare: torna alla nota unica.';
-  btn.append(title,desc);btn.addEventListener('click',()=>noteEditorRenderList(noteEditorSelectedIndex===i?-1:i,i));
+  const desc=document.createElement('div');btn.append(title,desc);
+  if(!noteEditorUpdateButton(btn,b,i,false))problems++;
+  btn.addEventListener('click',()=>noteEditorToggleTrack(i,btn));
   card.appendChild(btn);list.appendChild(card);
-  if(i===selected){noteEditorActiveRange={start:b.start,end:b.end};noteEditorSelectedIndex=i;document.getElementById('noteEditorTrackText').value=b.value;card.appendChild(panel);panel.classList.remove('hidden');}
  });
  document.getElementById('noteEditorSummary').textContent=blocks.length?blocks.length+' blocchi individuati'+(problems?' · '+problems+' da verificare (separazioni o intestazioni).':' · Seleziona un brano.'):'Nessuna nota: torna alla nota unica per incollare la scaletta.';
- // Rebuilding the list temporarily removes its height. Restore by the clicked song,
- // not by the old numeric scrollTop (which can be clamped during the rebuild).
- if(clickedIndex>=0){
-  const button=list.querySelector('button[data-note-track="'+clickedIndex+'"]');
-  if(button){
-   const bar=document.getElementById('noteEditorModeBar');
-   const scrollerTop=scroller.getBoundingClientRect().top;
-   const safeTop=bar.offsetHeight+12;
-   const targetOffset=selected>=0?safeTop:Math.max(safeTop,previousOffset===null?safeTop:previousOffset);
-   button.focus({preventScroll:true});
-   scroller.scrollTop=Math.max(0,scroller.scrollTop+button.getBoundingClientRect().top-scrollerTop-targetOffset);
-  }else scroller.scrollTop=previousScroll;
+}
+function noteEditorToggleTrack(i,btn){
+ const master=document.getElementById('notesTextarea'),blocks=splitNoteEditorBlocks(master.value);
+ const list=document.getElementById('noteEditorTrackList'),panel=document.getElementById('noteEditorPanel');
+ const scroller=document.querySelector('#notesModal > div'),bar=document.getElementById('noteEditorModeBar');
+ const offset=btn.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+ const close=noteEditorSelectedIndex===i;
+ if(blocks.length!==list.children.length){
+  // If a track edit changes the number of blocks, ask the user to re-divide the master draft.
+  setNoteEditorMode('single',true);showToast('Separazioni modificate: dividi di nuovo i brani.');return;
  }
+ const previous=noteEditorSelectedIndex;
+ // Keep every song card and its button mounted. Move only the shared editor.
+ // Open the target before clearing the old preview so the list never collapses.
+ if(!close&&blocks[i]){
+  btn.parentElement.appendChild(panel);
+  panel.classList.remove('hidden');
+  noteEditorActiveRange={start:blocks[i].start,end:blocks[i].end};noteEditorSelectedIndex=i;
+  document.getElementById('noteEditorTrackText').value=blocks[i].value;
+ }else{
+  panel.classList.add('hidden');noteEditorActiveRange=null;noteEditorSelectedIndex=-1;
+ }
+ noteEditorClearPreview();
+ if(previous>=0&&blocks[previous]){
+  const old=list.querySelector('button[data-note-track="'+previous+'"]');
+  if(old)noteEditorUpdateButton(old,blocks[previous],previous,previous===noteEditorSelectedIndex);
+ }
+ if(blocks[i])noteEditorUpdateButton(btn,blocks[i],i,!close);
+ // Preserve the clicked card's visual position after the accordion changes height.
+ const align=()=>{
+  const rect=scroller.getBoundingClientRect();
+  const safeTop=Math.max(0,bar.getBoundingClientRect().bottom-rect.top)+8;
+  const maxTop=Math.max(safeTop,scroller.clientHeight-btn.offsetHeight-16);
+  const target=Math.min(maxTop,Math.max(safeTop,offset));
+  const delta=btn.getBoundingClientRect().top-rect.top-target;
+  if(Math.abs(delta)>1)scroller.scrollTop+=delta;
+ };
+ align();
+ requestAnimationFrame(()=>{if(btn.isConnected&&noteEditorSelectedIndex===(close?-1:i))align();});
 }
 function noteEditorSyncTrack(){
  if(!noteEditorActiveRange)return;
