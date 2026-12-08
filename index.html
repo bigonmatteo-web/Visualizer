@@ -9,7 +9,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
     <script>
-        tailwind.config = {
+        
+tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
@@ -166,7 +167,7 @@
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between">
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;localStorage.setItem('allspinning_graph_theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -260,7 +261,7 @@
                     <span id="spotifyStatusDot" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
                     <div>
                         <p id="spotifyStatusTitle" class="text-sm font-bold text-white">Spotify Live Sync non ancora connesso</p>
-                        <p id="spotifyStatusSubtitle" class="text-xs text-emerald-200/80">Client ID precompilato: premi Connetti Spotify per sincronizzare l'account Premium.</p>
+                        <button type="button" onclick="previewSpotifyCheck()" class="px-3 py-2 rounded-lg bg-slate-800 text-emerald-300 text-xs font-bold">Verifica Spotify</button><p id="spotifyStatusSubtitle" class="text-xs text-emerald-200/80">Client ID precompilato: premi Connetti Spotify per sincronizzare l'account Premium.</p>
                     </div>
                 </div>
 
@@ -569,13 +570,13 @@
                                 <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
                                     <div class="flex items-center gap-1 min-w-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
-                                        <span class="text-[9px] font-black uppercase tracking-wider text-rose-400 truncate">LEZIONE</span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider text-orange-400 truncate">LEZIONE</span>
                                     </div>
                                     <span id="fsLessonProgressPct" class="font-mono text-[10px] font-black text-white bg-rose-500/20 border border-rose-500/40 px-1.5 rounded shrink-0">0%</span>
                                 </div>
 
                                 <div class="flex-1 min-h-0 w-full relative my-1">
-                                    <svg id="fsEffortSvg" viewBox="0 0 200 110" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+                                    <svg id="fsEffortSvg" viewBox="0 0 200 103" preserveAspectRatio="none" class="w-full h-full overflow-visible">
                                         <defs>
                                             <clipPath id="fsDoneClip">
                                                 <rect id="fsDoneClipRect" x="0" y="-10" width="0" height="130"></rect>
@@ -584,25 +585,9 @@
                                                 <path id="fsFartlekClipPath" d="M 0 98 L 200 98 Z"></path>
                                             </clipPath>
                                         </defs>
-                                        <!-- Fasce orizzontali a zone di intensità (stile profilo ICG/montagna) -->
-                                        <rect x="0" y="10" width="200" height="18" fill="#881337" opacity="0.55"/>
-                                        <rect x="0" y="28" width="200" height="20" fill="#78350f" opacity="0.52"/>
-                                        <rect x="0" y="48" width="200" height="18" fill="#854d0e" opacity="0.50"/>
-                                        <rect x="0" y="66" width="200" height="16" fill="#166534" opacity="0.52"/>
-                                        <rect x="0" y="82" width="200" height="16" fill="#0e7490" opacity="0.52"/>
-
-                                        <!-- Area profilo colorata ritagliata sotto la curva -->
-                                        <g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)">
-                                            <rect x="0" y="10" width="200" height="18" fill="#be123c" opacity="0.92"/>
-                                            <rect x="0" y="28" width="200" height="20" fill="#b45309" opacity="0.92"/>
-                                            <rect x="0" y="48" width="200" height="18" fill="#eab308" opacity="0.95"/>
-                                            <rect x="0" y="66" width="200" height="16" fill="#22c55e" opacity="0.95"/>
-                                            <rect x="0" y="82" width="200" height="16" fill="#06b6d4" opacity="0.95"/>
-                                            <!-- Velo scuro sulla parte ancora da percorrere -->
-                                            <rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity="0.42"/>
-                                        </g>
-
-                                        <!-- Linee guida orizzontali -->
+                                        <defs><linearGradient id="fsCleanProfile" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".95"/><stop offset="100%" stop-color="#ea580c" stop-opacity=".25"/></linearGradient></defs>
+<g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)"><rect x="0" y="10" width="200" height="88" fill="url(#fsCleanProfile)"/><rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity=".08"/></g>
+<!-- Linee guida orizzontali -->
                                         <line x1="0" y1="28" x2="200" y2="28" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
                                         <line x1="0" y1="48" x2="200" y2="48" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
                                         <line x1="0" y1="66" x2="200" y2="66" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
@@ -613,25 +598,26 @@
                                         <g id="fsEffortMarkers"></g>
 
                                         <!-- Profilo poligonale completo -->
-                                        <path id="fsEffortPathWhite" d="" fill="none" stroke="#f8fafc" stroke-width="1.6" stroke-linejoin="miter" opacity="0.85"/>
+                                        <path id="fsEffortPathWhite" d="" fill="none" stroke="#fb923c" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" opacity="0.85"/>
                                         <!-- Tratto già completato evidenziato -->
-                                        <path id="fsEffortPathRed" d="" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="miter" clip-path="url(#fsDoneClip)"/>
+                                        <path id="fsEffortPathRed" d="" fill="none" stroke="#fdba74" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round" clip-path="url(#fsDoneClip)"/>
 
                                         <!-- Cursore posizione attuale -->
                                         <line id="fsEffortCursorLine" x1="0" y1="10" x2="0" y2="100" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="2 2"/>
-                                        <circle id="fsEffortCursorHalo" cx="0" cy="98" r="6.5" fill="#ffffff" opacity="0.30"/>
-                                        <circle id="fsEffortCursorDot" cx="0" cy="98" r="3.6" fill="#0f172a" stroke="#ffffff" stroke-width="1.8"/>
+                                        <circle id="fsEffortCursorHalo" cx="0" cy="98" r="6.5" fill="#ffffff" opacity="0"/>
+                                        <circle id="fsEffortCursorDot" cx="0" cy="98" r="3.6" fill="#ffff00" stroke="#ffffff" stroke-width="1.8"/>
                                     </svg>
                                 </div>
 
                                 <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
                                     <span id="fsGlobalElapsed" class="text-rose-400 font-extrabold">00:00</span>
-                                    <span id="fsEffortCurrentLabel" class="text-slate-300 font-bold truncate px-0.5">MEDIO</span>
+                                    <span id="fsEffortCurrentLabel" class="hidden">MEDIO</span>
                                     <span id="fsGlobalRemaining" class="text-slate-400">00:00</span>
                                 </div>
                             </div>
 
-                            <!-- SEZIONE 2: GRAFICO PEZZO ATTUALE -->
+                            <div style="flex:none;min-width:0;padding:4px 5px;background:#111827;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:#e2e8f0"><span>INTENSITÀ</span><span id="fsIntensityMeter">5/10</span></div><div id="fsIntensityBars" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:3px"><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span></div></div>
+<!-- SEZIONE 2: GRAFICO PEZZO ATTUALE -->
                             <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
                                 <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
                                     <div class="flex items-center gap-1 min-w-0">
@@ -845,7 +831,19 @@
     <!-- INPUT FILE VIDEO NASCOSTO -->
     <input id="videoFileInput" type="file" accept="video/mp4,video/*" class="hidden" onchange="handleVideoFileSelected(event)">
 
-    <!-- MODALE MODIFICA NOTE / ARCHIVIO LEZIONI -->
+    <style>
+body[data-preview-theme="ice"] #lessonVideoWrapper {border-color:#38bdf8}
+body[data-preview-theme="ice"] #fsEffortPathWhite {stroke:#38bdf8}
+body[data-preview-theme="ice"] #fsEffortPathRed {stroke:#bae6fd}
+body[data-preview-theme="ice"] #fsCleanProfile stop:first-child {stop-color:#38bdf8}
+body[data-preview-theme="ice"] #fsCleanProfile stop:last-child {stop-color:#0369a1}
+body[data-preview-theme="lime"] #lessonVideoWrapper {border-color:#a3e635}
+body[data-preview-theme="lime"] #fsEffortPathWhite {stroke:#a3e635}
+body[data-preview-theme="lime"] #fsEffortPathRed {stroke:#d9f99d}
+body[data-preview-theme="lime"] #fsCleanProfile stop:first-child {stop-color:#a3e635}
+body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7c0f}
+</style>
+<!-- MODALE MODIFICA NOTE / ARCHIVIO LEZIONI -->
     <div id="notesModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl flex flex-col max-h-[92vh]">
             <div class="flex items-center justify-between pb-3 border-b border-slate-800">
@@ -883,17 +881,17 @@
                     </button>
                     <button type="button" onclick="exportLessonsBackup()"
                         class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
-                        Esporta JSON
+                        Esporta backup
                     </button>
                     <button type="button" onclick="document.getElementById('importJsonInput').click()"
                         class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
-                        Importa JSON
+                        Importa senza eliminare
                     </button>
                     <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" onchange="importLessonsBackup(event)">
                 </div>
             </div>
 
-            <div class="my-3 flex-1 flex flex-col min-h-0">
+            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><div id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></div><div class="my-3 flex-1 flex flex-col min-h-0">
                 <textarea id="notesTextarea" spellcheck="false"
                     class="w-full flex-1 min-h-[220px] bg-slate-950 border border-slate-700 rounded-2xl p-4 font-mono text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-500 resize-none leading-relaxed"
                     placeholder="Incolla qui il testo della tua nota..."></textarea>
@@ -1345,7 +1343,7 @@
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = 'backup_lezioni_spinning.json';
+            a.download = 'backup_lezioni_spinning_'+new Date().toISOString().slice(0,10)+'.json';
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
@@ -1364,11 +1362,17 @@
                         showToast('File JSON non valido');
                         return;
                     }
-                    state.lessons = imported;
-                    state.activeLessonId = imported[0].id || ('lesson_' + Date.now());
+                    if (!imported.every(l=>l && typeof l.title==='string' && typeof l.notes==='string' && parseSamsungNotes(l.notes).length>0)) {showToast('Backup non valido: lezioni o note mancanti');return;}
+                    if (!confirm('Importare '+imported.length+' lezioni mantenendo quelle già presenti?')) return;
+                    const merged=state.lessons.slice();
+                    imported.forEach((l,i)=>{if(!merged.some(x=>x.title===l.title && x.notes===l.notes)) merged.push({id:'import_'+Date.now()+'_'+i,title:l.title,notes:l.notes,updatedAt:Date.now()});});
+                    const added=merged.length-state.lessons.length;
+                    localStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
+                    state.lessons=merged;
+                    state.activeLessonId=merged[0].id;
                     persistLessonsArchive();
                     loadLessonFromArchive(state.activeLessonId);
-                    showToast('Importate ' + imported.length + ' lezioni dal backup!');
+                    showToast('Aggiunte: '+added+' · Già presenti: '+(imported.length-added));
                 } catch (err) {
                     showToast('Errore lettura file JSON');
                 }
@@ -1602,14 +1606,15 @@
             return track;
         }
 
+        function isCooldownTrack(t) { return !!t && t.segments.length>0 && t.segments.every(seg=>seg.type==='lesson_cooldown'); }
         function getTotalLessonDuration() {
-            return state.tracks.reduce(function(acc, t) { return acc + t.durationSec; }, 0);
+            return state.tracks.reduce(function(acc, t) { return acc + (isCooldownTrack(t)?0:t.durationSec); }, 0);
         }
 
         function getLessonElapsedBeforeTrack(trackIdx) {
             let sum = 0;
             for (let i = 0; i < trackIdx; i++) {
-                sum += state.tracks[i].durationSec;
+                if(!isCooldownTrack(state.tracks[i])) sum += state.tracks[i].durationSec;
             }
             return sum;
         }
@@ -1622,6 +1627,7 @@
 
             container.innerHTML = '';
             state.tracks.forEach(function(track, idx) {
+                if(isCooldownTrack(track))return;
                 const widthPct = (track.durationSec / totalDur) * 100;
                 const seg = document.createElement('div');
                 seg.style.width = widthPct + '%';
@@ -1870,24 +1876,32 @@
 
             const svgW = 200;
             const baseY = 98;
-            const topY = 12;
+            const topY = 5;
             const spanY = baseY - topY;
 
-            // Costruzione poligonale a picchi e valli lungo l'intera lezione (stile grafico 74627)
-            const steps = Math.min(280, Math.max(120, Math.round(totalDur / 8)));
+            // Profilo globale: media ponderata per finestre temporali, non oscillazioni artificiali.
+            const steps = Math.max(12, Math.min(24, Math.round(totalDur / 150)));
             fsEffortSamples = [];
             const pts = [];
-
-            for (let i = 0; i <= steps; i++) {
-                const frac = i / steps;
-                const sec = frac * totalDur;
-                const x = frac * svgW;
-                const rawVal = evaluateLessonWorkFunction(sec);
-                const val = rawVal <= 0.2 ? rawVal : 0.2 + 0.78 * (rawVal - 0.2);
-                const y = baseY - (val * spanY);
-                pts.push({ x: x, y: y, sec: sec, val: val });
+            const intervals = [];
+            let offset = 0;
+            state.tracks.forEach(t => {
+                if(isCooldownTrack(t))return;
+                t.segments.forEach(seg => intervals.push({start:offset+seg.start,end:offset+seg.end,val:computePhaseIntensityValue(t,seg.type,seg)}));
+                offset += t.durationSec;
+            });
+            const windowSize = totalDur / steps;
+            for (let i=0;i<=steps;i++){
+                const sec=i*windowSize, lo=Math.max(0,sec-windowSize/2), hi=Math.min(totalDur,sec+windowSize/2);
+                let sum=0, weight=0;
+                intervals.forEach(b=>{const w=Math.max(0,Math.min(hi,b.end)-Math.max(lo,b.start));sum+=w*b.val;weight+=w;});
+                const val=weight?sum/weight:0.15;
+                pts.push({x:sec/totalDur*svgW,y:baseY-val*spanY,sec:sec,val:val});
             }
-
+            // Expand the displayed range for readability; intensity meter remains absolute.
+            const minVal=Math.min(...pts.map(p=>p.val)), maxVal=Math.max(...pts.map(p=>p.val));
+            const loVal=Math.max(0,minVal-.04), hiVal=Math.min(1,Math.max(maxVal+.04,loVal+.25));
+            pts.forEach(p=>{p.y=baseY-(.08+.84*Math.max(0,Math.min(1,(p.val-loVal)/(hiVal-loVal))))*spanY;});
             for (let i = 0; i < pts.length; i++) {
                 const p = pts[i];
                 const nextSec = (i < pts.length - 1) ? pts[i + 1].sec : totalDur;
@@ -1942,7 +1956,7 @@
                             }
                         }
                     }
-                    if (bestPt && bestPt.val >= 0.65) {
+                    if (false && bestPt && bestPt.val >= 0.65) {
                         const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
                         dot.setAttribute('cx', bestPt.x.toFixed(1));
                         dot.setAttribute('cy', bestPt.y.toFixed(1));
@@ -2042,7 +2056,7 @@
                 block.title = style.label + ' • Durata: ' + formatSeconds(seg.end - seg.start);
                 const label = document.createElement('span');
                 label.className = 'font-black tracking-tight ' + style.textColor + ' uppercase text-center';
-                label.style.cssText = 'max-width:100%;line-height:1.05;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(7px, 1.6vw, 12px)';
+                label.style.cssText = 'max-width:100%;line-height:1.05;white-space:nowrap;display:block;overflow:visible;flex-shrink:0;max-width:none;font-size:clamp(7px, 1.6vw, 12px)';
                 label.textContent = style.short;
                 const time = document.createElement('span');
                 time.className = 'font-mono font-bold ' + style.textColor + ' opacity-90';
@@ -2053,6 +2067,8 @@
                 const fitTime = () => {
                     const available = block.clientWidth - 2;
                     if (available <= 0) return;
+                    label.style.transform = '';
+                    if(label.scrollWidth>available)label.style.transform='scaleX('+available/label.scrollWidth+')';
                     time.style.transform = '';
                     if (time.scrollWidth > available) time.style.transform = 'scaleX(' + (available / time.scrollWidth) + ')';
                 };
@@ -2272,7 +2288,7 @@
                 lmNextDot.style.backgroundColor = nextStyle.barColor;
                 lmNextPhaseName.textContent = nextStyle.label;
                 lmNextPhaseRange.textContent = formatSeconds(nextSeg.start);
-                fsNextPhaseName.textContent = nextStyle.short;
+                fsNextPhaseName.textContent = nextStyle.short + " · " + formatSeconds(nextSeg.end - nextSeg.start);
             } else {
                 const nextTrack = state.tracks[state.currentTrackIndex + 1];
                 if (nextTrack && nextTrack.segments.length > 0) {
@@ -2285,7 +2301,7 @@
                     lmNextDot.style.backgroundColor = firstNextStyle.barColor;
                     lmNextPhaseName.textContent = 'BRANO SUCC.: ' + firstNextStyle.short;
                     lmNextPhaseRange.textContent = formatSeconds(firstNextSeg.start);
-                    fsNextPhaseName.textContent = 'BRANO SUCC.';
+                    fsNextPhaseName.textContent = firstNextStyle.short + ' · ' + formatSeconds(firstNextSeg.end - firstNextSeg.start);
                 } else {
                     nextIntervalDot.style.backgroundColor = '#10b981';
                     nextIntervalName.textContent = 'FINE LEZIONE';
@@ -2299,6 +2315,12 @@
             }
 
             const phaseRemaining = Math.max(0, Math.ceil(activeSeg.end - elapsed));
+            const intensity = Math.max(1, Math.min(10, Math.round(computePhaseIntensityValue(track, activeSeg.type, activeSeg)*10)));
+            const meter = document.getElementById('fsIntensityMeter');
+            meter.textContent = intensity + '/10';
+            Array.from(document.getElementById('fsIntensityBars').children).forEach((el,i)=>{el.style.backgroundColor=i>=intensity?'#334155':i<4?'#22c55e':i<7?'#eab308':'#f97316';});
+            meter.style.color = intensity >= 8 ? '#fb923c' : intensity >= 5 ? '#facc15' : '#86efac';
+            fsNextPhaseName.style.color = phaseRemaining <= 10 ? '#ffff00' : '#ffffff';
             const phaseRemStr = formatSeconds(phaseRemaining);
             document.getElementById('phaseCountdownDisplay').textContent = phaseRemStr;
             document.getElementById('lmCountdownValue').textContent = phaseRemStr;
@@ -2324,7 +2346,7 @@
             document.getElementById('fsCountdownLabel').textContent = cdLabel;
 
             const totalDur = getTotalLessonDuration() || 1;
-            const globalElapsed = getLessonElapsedBeforeTrack(state.currentTrackIndex) + elapsed;
+            const globalElapsed = getLessonElapsedBeforeTrack(state.currentTrackIndex) + (isCooldownTrack(state.tracks[state.currentTrackIndex])?0:elapsed);
             const globalRemaining = Math.max(0, totalDur - globalElapsed);
             const globalPct = Math.min(100, (globalElapsed / totalDur) * 100);
 
@@ -2547,6 +2569,7 @@
         }
 
         function exitLessonMode() {
+
             if (document.fullscreenElement && document.exitFullscreen) {
                 document.exitFullscreen().catch(function() {});
             }
@@ -2692,7 +2715,60 @@
             }
         }
 
-        function setMode(newMode) {
+        let previewLastSpotifySync=0;
+        let previewRecoveryTimer=null, previewRecoveryBusy=false, previewRecoveryEpoch=0;
+        function previewCancelRecovery(){previewRecoveryEpoch++;clearInterval(previewRecoveryTimer);previewRecoveryTimer=null;}
+        async function previewTryRecovery(){
+          if(previewRecoveryBusy||!state.spotifyToken||state.mode!=='local')return;
+          previewRecoveryBusy=true;const epoch=previewRecoveryEpoch;
+          try{
+            const res=await fetch('https://api.spotify.com/v1/me/player',{headers:{Authorization:'Bearer '+state.spotifyToken},signal:AbortSignal.timeout(4500)});
+            if(epoch!==previewRecoveryEpoch)return;
+            if(res.status===401||res.status===403){previewCancelRecovery();showToast('Spotify: autorizzazione da rinnovare. Timer locale attivo.');return;}
+            if(!res.ok||res.status===204)return;
+            const d=await res.json();
+            if(epoch!==previewRecoveryEpoch||!d.item||!d.is_playing)return;
+            const idx=findMatchingTrackIndex(d.item.name);
+            if(idx<0)return;
+            previewCancelRecovery();
+            setMode('spotify',true);
+            if(state.currentTrackIndex!==idx){state.currentTrackIndex=idx;renderCurrentTrackStructure();}
+            state.trackElapsedSec=(d.progress_ms||0)/1000;state.isPlaying=true;state.lastFrameTime=performance.now();previewLastSpotifySync=Date.now();
+            updatePlayButtonUI();updateDynamicPlayheadUI();syncVideoWithPlaybackState();startSpotifyPolling();
+            showToast('Spotify riallineato');
+          }catch(e){}finally{previewRecoveryBusy=false;}
+        }
+        function previewEmergency(reason){
+            if(state.mode!=='spotify')return;
+            setMode('local');
+            state.lastFrameTime=performance.now();
+            updatePlayButtonUI();
+            updateDynamicPlayheadUI();
+            syncVideoWithPlaybackState();
+            showToast('Timer locale: '+reason);
+            if(state.spotifyToken && reason!=='sessione scaduta')previewRecoveryTimer=setInterval(previewTryRecovery,5000);
+        }
+        function previewSimulateLoss(){
+            if(state.mode!=='local'||!state.isPlaying){showToast('Avvia prima il timer locale');return;}
+            state.mode='spotify';
+            previewEmergency('disconnessione simulata');
+        }
+        window.addEventListener('DOMContentLoaded',()=>{const t=localStorage.getItem('allspinning_graph_theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
+        async function previewSpotifyCheck(){
+          if(!state.spotifyToken){showToast('Spotify non collegato. Premi Connetti Spotify.');return;}
+          try{
+            const res=await fetch('https://api.spotify.com/v1/me/player',{headers:{Authorization:'Bearer '+state.spotifyToken}});
+            if(res.status===204){showToast('Nessun dispositivo attivo');return;}
+            if(!res.ok){showToast('Spotify non disponibile: '+res.status);return;}
+            const d=await res.json();
+            if(!d.item){showToast('Nessun brano disponibile');return;}
+            const match=findMatchingTrackIndex(d.item.name);
+            showToast((match>=0?'Brano riconosciuto: ':'Brano non presente: ')+d.item.name+' · '+(d.is_playing?'In riproduzione':'In pausa'));
+          }catch(e){showToast('Connessione Spotify non disponibile');}
+        }
+        function setMode(newMode, recovering=false) {
+            previewCancelRecovery();
+
             state.mode = newMode;
             const btnLocal = document.getElementById('btnModeLocal');
             const btnSpotify = document.getElementById('btnModeSpotify');
@@ -2710,12 +2786,12 @@
                 btnLocal.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-slate-400 hover:text-white';
                 spotifyPanel.classList.remove('hidden');
                 localControls.classList.add('opacity-40', 'pointer-events-none');
-                state.isPlaying = false;
+                if(!recovering){state.isPlaying = false;
                 updatePlayButtonUI();
                 updateDynamicPlayheadUI();
-                syncVideoWithPlaybackState();
+                syncVideoWithPlaybackState();}
 
-                if (state.spotifyToken) {
+                if (state.spotifyToken && !recovering) {
                     startSpotifyPolling();
                 }
             }
@@ -2902,6 +2978,7 @@
         }
 
         function disconnectSpotify() {
+            previewCancelRecovery();
             stopSpotifyPolling();
             state.spotifyToken = null;
             state.isPlaying = false;
@@ -2995,13 +3072,17 @@
                 }
 
                 if (res.status === 401) {
+                    if(state.isPlaying){previewEmergency("sessione scaduta");return;}
                     disconnectSpotify();
                     showToast('Sessione Spotify scaduta, riconnetti');
                     return;
                 }
 
+                if(state.mode!=="spotify")return;
+                if(!res.ok)throw new Error("HTTP "+res.status);
                 const data = await res.json();
-                if (!data || !data.item) return;
+                if(state.mode!=="spotify" || !data || !data.item) return;
+                previewLastSpotifySync=Date.now();
 
                 const spotifyTitle = data.item.name;
                 const progressSec = (data.progress_ms || 0) / 1000;
@@ -3029,6 +3110,7 @@
                 syncVideoWithPlaybackState();
             } catch (err) {
                 console.error('Errore polling Spotify:', err);
+                if(state.isPlaying && previewLastSpotifySync && Date.now()-previewLastSpotifySync>5000)previewEmergency('connessione persa');
             }
         }
 
@@ -3051,6 +3133,23 @@
             showToast('Scaletta predefinita "All spinning 014" caricata nel box');
         }
 
+        function previewReport(msg){const el=document.getElementById('previewNotesReport');el.textContent=msg;el.classList.remove('hidden');}
+        function previewCheckNotes(){
+          const raw=document.getElementById('notesTextarea').value;
+          const tracks=parseSamsungNotes(raw);
+          if(!tracks.length){previewReport('Nessun brano riconosciuto. Formato: Titolo Durata RPM');return;}
+          const warnings=[];
+          tracks.forEach(t=>{if(t.bpm<40||t.bpm>180)warnings.push(t.title+': RPM insoliti ('+t.bpm+')');if(t.durationSec<=0)warnings.push(t.title+': durata non valida');if(!t.segments.length)warnings.push(t.title+': nessuna fase');});
+          previewReport(tracks.length+' brani riconosciuti · Durata lavoro: '+formatSeconds(tracks.reduce((a,t)=>a+(isCooldownTrack(t)?0:t.durationSec),0))+'\n'+(warnings.length?warnings.join('\n'):'Nessuna anomalia di base rilevata.')+'\nControllo preliminare: verifica comunque i singoli cambi.');
+        }
+        function previewLessonStats(){
+          const tracks=parseSamsungNotes(document.getElementById('notesTextarea').value);
+          const totals={};let sum=0,effort=0;
+          tracks.filter(t=>!isCooldownTrack(t)).forEach(t=>t.segments.forEach(seg=>{const d=Math.max(0,seg.end-seg.start);const label=(PHASE_STYLES[seg.type]||PHASE_STYLES.base).label;totals[label]=(totals[label]||0)+d;sum+=d;effort+=d*computePhaseIntensityValue(t,seg.type,seg);}));
+          const el=document.getElementById('previewNotesReport');el.replaceChildren();el.classList.remove('hidden');
+          const heading=document.createElement('div');heading.className='font-bold mb-2';heading.textContent='Lavoro: '+formatSeconds(sum)+' · Intensità stimata: '+(sum?(10*effort/sum).toFixed(1):'–')+'/10';el.appendChild(heading);
+          Object.entries(totals).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{const p=100*v/(sum||1);const row=document.createElement('div');row.className='mb-2';const label=document.createElement('div');label.textContent=k+' · '+formatSeconds(v)+' · '+Math.round(p)+'%';const rail=document.createElement('div');rail.style.cssText='height:5px;background:#334155;border-radius:4px;overflow:hidden';const bar=document.createElement('div');bar.style.cssText='height:100%;background:#38bdf8;width:'+p+'%';rail.appendChild(bar);row.append(label,rail);el.appendChild(row);});
+        }
         function saveAndParseNotes() {
             const rawText = document.getElementById('notesTextarea').value.trim();
             const titleText = document.getElementById('modalLessonTitleInput').value.trim() || 'All spinning 014';
