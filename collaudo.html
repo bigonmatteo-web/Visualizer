@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AllSpinning – Collaudo editor note V19</title>
+    <title>AllSpinning – Collaudo editor note V20</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -187,6 +187,7 @@ body[data-device-layout="large"] #fsIntensityBars span[style*="51, 65, 85"]{back
 body[data-device-layout="large"] #noteEditorTimeline {height:clamp(58px,9vh,90px);}
 body[data-device-layout="large"] #noteEditorTimeline span {font-size:clamp(13px,1.5vw,24px)!important;}
 #noteEditorTimeline.note-editor-wide {min-width:760px;}
+#noteEditorModeBar {position:sticky;top:0;z-index:40;background:#0f172a;padding:8px 0;margin-top:8px;border-bottom:1px solid #334155;box-shadow:0 6px 10px rgba(0,0,0,.25);}
 #noteEditorModeBar button[aria-pressed="true"],#noteEditorTrackList button[aria-expanded="true"] {background:#15304c;border-color:#38bdf8;color:white;}
 </style></head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
@@ -194,7 +195,7 @@ body[data-device-layout="large"] #noteEditorTimeline span {font-size:clamp(13px,
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO EDITOR NOTE V19 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;editorPreviewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;editorPreviewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO EDITOR NOTE V20 — Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;editorPreviewStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;editorPreviewStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -883,6 +884,10 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 </button>
             </div>
 
+ <div id="noteEditorModeBar" class="flex gap-2" role="group" aria-label="Visualizzazione delle note">
+ <button id="noteEditorSingleBtn" type="button" aria-pressed="true" onclick="setNoteEditorMode('single',true)" class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs font-bold">Nota unica</button>
+ <button id="noteEditorTracksBtn" type="button" aria-pressed="false" onclick="setNoteEditorMode('tracks',true)" class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs font-bold">Singoli brani</button></div>
+
             <!-- BARRA GESTIONE ARCHIVIO MULTI-LEZIONE -->
             <div class="mt-3 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2.5">
                 <div class="flex flex-wrap items-center gap-2">
@@ -918,20 +923,18 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 </div>
             </div>
 
-            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><div id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></div><div class="my-3 flex flex-col gap-2 min-w-0">
- <div id="noteEditorModeBar" class="flex gap-2" role="group" aria-label="Visualizzazione delle note">
- <button id="noteEditorSingleBtn" type="button" aria-pressed="true" onclick="setNoteEditorMode('single')" class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs font-bold">Nota unica</button>
- <button id="noteEditorTracksBtn" type="button" aria-pressed="false" onclick="setNoteEditorMode('tracks')" class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs font-bold">Singoli brani</button></div>
+            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><div id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></div><div id="noteEditorWorkArea" class="my-3 flex flex-col gap-2 min-w-0">
+
  <div id="noteEditorSinglePane" class="flex flex-col gap-2">
  <p class="text-xs text-slate-400">Incolla tutte le note. Lascia almeno una riga vuota fra i brani. Puoi tornare qui in qualsiasi momento.</p>
  <textarea id="notesTextarea" spellcheck="false"
                     class="w-full flex-1 min-h-[220px] bg-slate-950 border border-slate-700 rounded-2xl p-4 font-mono text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-500 resize-none leading-relaxed"
                     placeholder="Incolla qui il testo della tua nota..."></textarea>
- <button type="button" onclick="setNoteEditorMode('tracks')" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-bold">Dividi in singoli brani ›</button></div>
+ <button type="button" onclick="setNoteEditorMode('tracks',true)" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-bold">Dividi in singoli brani ›</button></div>
  <div id="noteEditorTracksPane" class="hidden flex flex-col gap-2">
  <p id="noteEditorSummary" class="text-xs text-slate-300" aria-live="polite"></p>
  <div id="noteEditorTrackList" class="flex flex-col gap-2"></div>
- <button type="button" onclick="setNoteEditorMode('single')" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm font-bold text-white">← Torna alla nota unica</button></div>
+ <button type="button" onclick="setNoteEditorMode('single',true)" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm font-bold text-white">← Torna alla nota unica</button></div>
  <div id="noteEditorPanel" class="hidden flex flex-col gap-2 bg-slate-950/80 rounded-xl p-2 border border-slate-700">
  <label for="noteEditorTrackText" class="text-xs font-bold text-slate-300">Note del brano (titolo, durata, RPM ed esercizi)</label>
  <textarea id="noteEditorTrackText" spellcheck="false" oninput="noteEditorSyncTrack()" class="w-full bg-slate-900 rounded-xl p-3 border border-slate-700 font-mono text-sm text-white leading-relaxed"></textarea>
@@ -3184,7 +3187,7 @@ function noteEditorClearPreview(){
  document.getElementById('noteEditorBarResult').classList.add('hidden');
  document.getElementById('noteEditorTimeline').replaceChildren();document.getElementById('noteEditorDetails').replaceChildren();
 }
-function setNoteEditorMode(mode){
+function setNoteEditorMode(mode,scrollToEditor=false){
  const single=mode!=='tracks';noteEditorClearPreview();noteEditorActiveRange=null;noteEditorSelectedIndex=-1;
  document.getElementById('noteEditorSinglePane').classList.toggle('hidden',!single);
  document.getElementById('noteEditorTracksPane').classList.toggle('hidden',single);
@@ -3192,6 +3195,8 @@ function setNoteEditorMode(mode){
  document.getElementById('noteEditorTracksBtn').setAttribute('aria-pressed',String(!single));
  const panel=document.getElementById('noteEditorPanel');panel.classList.add('hidden');
  document.getElementById('noteEditorTracksPane').after(panel);if(!single)noteEditorRenderList(-1);
+ if(scrollToEditor){const area=document.getElementById('noteEditorWorkArea'),bar=document.getElementById('noteEditorModeBar'),scroller=document.querySelector('#notesModal > div');const gap=bar.offsetHeight+12;scroller.scrollTop=Math.max(0,scroller.scrollTop+area.getBoundingClientRect().top-scroller.getBoundingClientRect().top-gap); }
+
 }
 function noteEditorReset(){setNoteEditorMode('single');document.getElementById('previewNotesReport').classList.add('hidden');}
 function noteEditorRenderList(selected){
