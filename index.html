@@ -178,6 +178,24 @@ body[data-device-layout="large"] #fsIntensityBars span[style*="51, 65, 85"]{back
 #lmTimelinePlayhead::before,#timelinePlayhead::before {content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='20' viewBox='0 0 5 20' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' d='M0 0h5v20H0z'/%3E%3C/svg%3E");background-size:100% 100%;background-repeat:no-repeat;filter:drop-shadow(0 0 1px #fff);pointer-events:none}
 
 </style>
+<style>
+#notesModal > div {overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;scroll-behavior:auto;max-height:92vh;max-height:92dvh;}
+#notesModal > div > * {flex-shrink:0;}
+#notesTextarea {height:clamp(190px,32vh,420px);min-height:190px;flex:none;}
+#noteEditorTrackText {min-height:145px;resize:vertical;}
+#noteEditorTimeline {height:44px;}
+body[data-device-layout="large"] #noteEditorTimeline {height:clamp(58px,9vh,90px);}
+body[data-device-layout="large"] #noteEditorTimeline span {font-size:clamp(13px,1.5vw,24px)!important;}
+#noteEditorScale.note-editor-wide {min-width:760px;}
+#noteEditorScale {width:100%;position:relative;}
+#noteEditorChangeTimes {position:relative;display:block!important;min-height:0;pointer-events:none;color:#f8fafc;overflow:visible;}
+#noteEditorChangeTimes .change-time {position:absolute;display:block;width:44px;text-align:center;white-space:nowrap;font:700 11px/16px ui-monospace,monospace;color:#f8fafc!important;background:#0f172a;border-radius:3px;z-index:2;}
+#noteEditorChangeTimes .change-tick {position:absolute;width:1px;background:#94a3b8;bottom:0;z-index:1;}
+#noteEditorChangeTimes .change-leader {position:absolute;height:1px;background:#64748b;z-index:1;}
+body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:12px;}
+#noteEditorModeBar {position:sticky;top:0;z-index:40;background:#0f172a;padding:8px 0;margin-top:8px;border-bottom:1px solid #334155;box-shadow:0 6px 10px rgba(0,0,0,.25);}
+#noteEditorModeBar button[aria-pressed="true"],#noteEditorTrackList button[aria-expanded="true"] {background:#15304c;border-color:#38bdf8;color:white;}
+</style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
 
@@ -873,6 +891,10 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 </button>
             </div>
 
+ <div id="noteEditorModeBar" class="flex gap-2" role="group" aria-label="Visualizzazione delle note">
+ <button id="noteEditorSingleBtn" type="button" aria-pressed="true" onclick="setNoteEditorMode('single',true)" class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs font-bold">Nota unica</button>
+ <button id="noteEditorTracksBtn" type="button" aria-pressed="false" onclick="setNoteEditorMode('tracks',true)" class="flex-1 px-3 py-2 rounded-xl border border-slate-700 bg-slate-800 text-white text-xs font-bold">Singoli brani</button></div>
+
             <!-- BARRA GESTIONE ARCHIVIO MULTI-LEZIONE -->
             <div class="mt-3 bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2.5">
                 <div class="flex flex-wrap items-center gap-2">
@@ -908,11 +930,36 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 </div>
             </div>
 
-            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><div id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></div><div class="my-3 flex-1 flex flex-col min-h-0">
-                <textarea id="notesTextarea" spellcheck="false"
+            <div class="flex flex-wrap gap-2 mt-2"><button type="button" onclick="previewCheckNotes()" class="px-3 py-2 rounded-xl bg-slate-800 text-sky-300 text-xs font-bold">Controlla note</button><button type="button" onclick="previewLessonStats()" class="px-3 py-2 rounded-xl bg-slate-800 text-emerald-300 text-xs font-bold">Statistiche lezione</button></div><div id="previewNotesReport" class="hidden mt-2 p-2 rounded-lg bg-slate-950 text-xs text-slate-200 whitespace-pre-wrap overflow-auto max-h-32"></div><div id="noteEditorWorkArea" class="my-3 flex flex-col gap-2 min-w-0">
+
+ <div id="noteEditorSinglePane" class="flex flex-col gap-2">
+ <p class="text-xs text-slate-400">Incolla tutte le note. Lascia almeno una riga vuota fra i brani. Puoi tornare qui in qualsiasi momento.</p>
+ <textarea id="notesTextarea" spellcheck="false"
                     class="w-full flex-1 min-h-[220px] bg-slate-950 border border-slate-700 rounded-2xl p-4 font-mono text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-sky-500 resize-none leading-relaxed"
                     placeholder="Incolla qui il testo della tua nota..."></textarea>
-            </div>
+ <button type="button" onclick="setNoteEditorMode('tracks',true)" class="px-4 py-2.5 rounded-xl bg-sky-600 text-white text-sm font-bold">Dividi in singoli brani ›</button></div>
+ <div id="noteEditorTracksPane" class="hidden flex flex-col gap-2">
+ <p id="noteEditorSummary" class="text-xs text-slate-300" aria-live="polite"></p>
+ <div id="noteEditorTrackList" class="flex flex-col gap-2"></div>
+ <button type="button" onclick="setNoteEditorMode('single',true)" class="px-3 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm font-bold text-white">← Torna alla nota unica</button></div>
+ <div id="noteEditorPanel" class="hidden flex flex-col gap-2 bg-slate-950/80 rounded-xl p-2 border border-slate-700">
+ <label for="noteEditorTrackText" class="text-xs font-bold text-slate-300">Note del brano (titolo, durata, RPM ed esercizi)</label>
+ <textarea id="noteEditorTrackText" spellcheck="false" oninput="noteEditorSyncTrack()" class="w-full bg-slate-900 rounded-xl p-3 border border-slate-700 font-mono text-sm text-white leading-relaxed"></textarea>
+ <p class="text-[11px] text-slate-400">Le modifiche restano nella bozza. Usa Salva e Genera Grafico solo quando hai finito.</p>
+ <button type="button" onclick="noteEditorCheckBar()" class="px-4 py-3 rounded-xl bg-sky-600 text-white text-sm font-black">Controlla barra</button>
+ <div id="noteEditorBarResult" class="hidden flex flex-col gap-2" aria-live="polite">
+ <p id="noteEditorBarHeading" class="font-bold text-sm text-white"></p>
+ <div id="noteEditorWarnings" class="hidden whitespace-pre-wrap text-xs text-amber-300 bg-amber-950/30 rounded-lg p-2"></div>
+ <div id="noteEditorBarContent" class="flex flex-col gap-2">
+ <div class="flex items-center justify-between gap-2"><span class="text-xs text-slate-400">Anteprima modalità lezione · Tempi dei cambi</span>
+ <button id="noteEditorWideBtn" type="button" onclick="noteEditorToggleWide()" aria-pressed="false" class="px-2 py-1 bg-slate-800 rounded-lg text-xs font-bold text-white">Barra larga</button></div>
+ <div class="overflow-x-auto w-full"><div id="noteEditorScale">
+ <div id="noteEditorChangeTimes" aria-label="Tempi dei cambi di esercizio"></div>
+ <div id="noteEditorTimeline" class="relative w-full bg-slate-900 rounded-xl border border-slate-700 overflow-hidden flex"></div>
+ <div class="flex justify-between font-mono text-xs text-slate-400 mt-1"><span>00:00</span><span id="noteEditorBarDuration"></span></div>
+ </div></div>
+ <div id="noteEditorDetails" class="flex flex-col gap-1"></div>
+ </div></div></div></div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-800">
                 <button type="button" onclick="restoreDefaultNotes()"
@@ -1270,7 +1317,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             const modalTitle = document.getElementById('modalLessonTitleInput');
             const modalText = document.getElementById('notesTextarea');
             if (modalTitle) modalTitle.value = lesson.title;
-            if (modalText) modalText.value = lesson.notes;
+            if (modalText) {modalText.value = lesson.notes;noteEditorReset();}
 
             state.tracks = parseSamsungNotes(lesson.notes);
             state.currentTrackIndex = 0;
@@ -3132,10 +3179,178 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         /* ==================== MODALE NOTE & SCALETTA ==================== */
+let noteEditorActiveRange=null, noteEditorSelectedIndex=-1;
+function splitNoteEditorBlocks(raw){
+ const blocks=[],sep=/\r?\n[ \t]*\r?\n(?:[ \t]*\r?\n)*/g;let start=0,m;
+ const add=end=>{const value=raw.slice(start,end);if(value.trim())blocks.push({start,end,value});};
+ while((m=sep.exec(raw))!==null){add(m.index);start=sep.lastIndex;}add(raw.length);return blocks;
+}
+function noteEditorDescribe(raw){
+ const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),first=lines[0]||'';
+ const head=parseSamsungNotes(first+(/^defaticamento$/i.test(lines[1]||'')?'\n'+lines[1]:''));
+ const parsed=parseSamsungNotes(raw);
+ return {first,parsed,valid:head.length===1&&parsed.length===1,head:head[0]};
+}
+let noteEditorMarkerTrack=null, noteEditorMarkerObserver=null;
+function noteEditorMarkerLayout(times,duration,width){
+ const labelWidth=44,gap=3,ends=[],positions=[];
+ if(!(duration>0)||width<=0)return {positions,rows:0};
+ for(const time of times){
+  const x=time/duration*width;
+  const left=Math.max(0,Math.min(Math.max(0,width-labelWidth),x-labelWidth/2));
+  let row=0;
+  while(row<ends.length&&left<ends[row]+gap)row++;
+  ends[row]=left+labelWidth;positions.push({time,x,left,row});
+ }
+ return {positions,rows:ends.length};
+}
+function noteEditorDrawChangeTimes(){
+ const area=document.getElementById('noteEditorChangeTimes'),timeline=document.getElementById('noteEditorTimeline');
+ area.replaceChildren();area.style.height='0px';
+ const track=noteEditorMarkerTrack;
+ if(!track)return;
+ const duration=track.durationSec;
+ const times=Array.from(new Set(track.segments.map(seg=>seg.start).filter(t=>t>0&&t<duration))).sort((a,b)=>a-b);
+ const width=timeline.clientWidth||document.getElementById('noteEditorScale').clientWidth||300;
+ const layout=noteEditorMarkerLayout(times,duration,width);
+ if(!layout.rows)return;
+ area.style.height=(layout.rows*18+5)+'px';
+ layout.positions.forEach(p=>{
+  const x=p.x+timeline.clientLeft,left=p.left+timeline.clientLeft,bottom=5+p.row*18;
+  const tick=document.createElement('span');tick.className='change-tick';tick.style.left=(100*p.time/duration)+'%';tick.style.height=(bottom+2)+'px';area.appendChild(tick);
+  const mid=left+22;
+  if(Math.abs(mid-x)>1){const leader=document.createElement('span');leader.className='change-leader';leader.style.left=Math.min(mid,x)+'px';leader.style.width=Math.abs(mid-x)+'px';leader.style.bottom=bottom+'px';area.appendChild(leader);}
+  const label=document.createElement('span');label.className='change-time';label.style.left=(left/width*100)+'%';label.style.bottom=bottom+'px';label.textContent=formatSeconds(p.time);area.appendChild(label);
+ });
+}
+function noteEditorClearPreview(){
+ noteEditorMarkerTrack=null;document.getElementById('noteEditorChangeTimes').replaceChildren();document.getElementById('noteEditorChangeTimes').style.height='0px';
+ document.getElementById('noteEditorBarResult').classList.add('hidden');
+ document.getElementById('noteEditorTimeline').replaceChildren();document.getElementById('noteEditorDetails').replaceChildren();
+}
+function setNoteEditorMode(mode,scrollToEditor=false){
+ const single=mode!=='tracks';noteEditorClearPreview();noteEditorActiveRange=null;noteEditorSelectedIndex=-1;
+ document.getElementById('noteEditorSinglePane').classList.toggle('hidden',!single);
+ document.getElementById('noteEditorTracksPane').classList.toggle('hidden',single);
+ document.getElementById('noteEditorSingleBtn').setAttribute('aria-pressed',String(single));
+ document.getElementById('noteEditorTracksBtn').setAttribute('aria-pressed',String(!single));
+ const panel=document.getElementById('noteEditorPanel');panel.classList.add('hidden');
+ document.getElementById('noteEditorTracksPane').after(panel);if(!single)noteEditorRenderList(-1);
+ if(scrollToEditor){const area=document.getElementById('noteEditorWorkArea'),bar=document.getElementById('noteEditorModeBar'),scroller=document.querySelector('#notesModal > div');const gap=bar.offsetHeight+12;scroller.scrollTop=Math.max(0,scroller.scrollTop+area.getBoundingClientRect().top-scroller.getBoundingClientRect().top-gap); }
+
+}
+function noteEditorReset(){setNoteEditorMode('single');document.getElementById('previewNotesReport').classList.add('hidden');}
+function noteEditorUpdateButton(btn,b,i,expanded){
+ const d=noteEditorDescribe(b.value);
+ btn.setAttribute('aria-expanded',String(expanded));
+ btn.firstElementChild.textContent=(i+1)+'. '+(d.head?d.head.title:(d.first||'Blocco senza titolo'))+(expanded?'  ▴':'  ▾');
+ const desc=btn.lastElementChild;
+ desc.className='text-xs '+(d.valid?'text-slate-300':'text-amber-300');
+ desc.textContent=d.valid?formatSeconds(d.head.durationSec)+' · '+d.head.bpm+' RPM'+(isCooldownTrack(d.parsed[0])?' · Defaticamento':''):d.parsed.length>1?'Più brani nello stesso blocco: manca una riga vuota.':'Intestazione da verificare: torna alla nota unica.';
+ return d.valid;
+}
+function noteEditorRenderList(){
+ const blocks=splitNoteEditorBlocks(document.getElementById('notesTextarea').value);
+ const list=document.getElementById('noteEditorTrackList'),panel=document.getElementById('noteEditorPanel');
+ document.getElementById('noteEditorTracksPane').after(panel);panel.classList.add('hidden');noteEditorClearPreview();
+ list.replaceChildren();noteEditorActiveRange=null;noteEditorSelectedIndex=-1;let problems=0;
+ blocks.forEach((b,i)=>{
+  const card=document.createElement('div');card.className='flex flex-col gap-2 min-w-0';
+  const btn=document.createElement('button');btn.type='button';btn.className='w-full text-left px-3 py-2.5 rounded-xl bg-slate-800 border border-slate-700';btn.dataset.noteTrack=String(i);
+  const title=document.createElement('div');title.className='font-black text-sm text-white break-words';
+  const desc=document.createElement('div');btn.append(title,desc);
+  if(!noteEditorUpdateButton(btn,b,i,false))problems++;
+  btn.addEventListener('click',()=>noteEditorToggleTrack(i,btn));
+  card.appendChild(btn);list.appendChild(card);
+ });
+ document.getElementById('noteEditorSummary').textContent=blocks.length?blocks.length+' blocchi individuati'+(problems?' · '+problems+' da verificare (separazioni o intestazioni).':' · Seleziona un brano.'):'Nessuna nota: torna alla nota unica per incollare la scaletta.';
+}
+function noteEditorToggleTrack(i,btn){
+ const master=document.getElementById('notesTextarea'),blocks=splitNoteEditorBlocks(master.value);
+ const list=document.getElementById('noteEditorTrackList'),panel=document.getElementById('noteEditorPanel');
+ const scroller=document.querySelector('#notesModal > div'),bar=document.getElementById('noteEditorModeBar');
+ const offset=btn.getBoundingClientRect().top-scroller.getBoundingClientRect().top;
+ const close=noteEditorSelectedIndex===i;
+ if(blocks.length!==list.children.length){
+  // If a track edit changes the number of blocks, ask the user to re-divide the master draft.
+  setNoteEditorMode('single',true);showToast('Separazioni modificate: dividi di nuovo i brani.');return;
+ }
+ const previous=noteEditorSelectedIndex;
+ // Keep every song card and its button mounted. Move only the shared editor.
+ // Open the target before clearing the old preview so the list never collapses.
+ if(!close&&blocks[i]){
+  btn.parentElement.appendChild(panel);
+  panel.classList.remove('hidden');
+  noteEditorActiveRange={start:blocks[i].start,end:blocks[i].end};noteEditorSelectedIndex=i;
+  document.getElementById('noteEditorTrackText').value=blocks[i].value;
+ }else{
+  panel.classList.add('hidden');noteEditorActiveRange=null;noteEditorSelectedIndex=-1;
+ }
+ noteEditorClearPreview();
+ if(previous>=0&&blocks[previous]){
+  const old=list.querySelector('button[data-note-track="'+previous+'"]');
+  if(old)noteEditorUpdateButton(old,blocks[previous],previous,previous===noteEditorSelectedIndex);
+ }
+ if(blocks[i])noteEditorUpdateButton(btn,blocks[i],i,!close);
+ // Preserve the clicked card's visual position after the accordion changes height.
+ const align=()=>{
+  const rect=scroller.getBoundingClientRect();
+  const safeTop=Math.max(0,bar.getBoundingClientRect().bottom-rect.top)+8;
+  const maxTop=Math.max(safeTop,scroller.clientHeight-btn.offsetHeight-16);
+  const target=Math.min(maxTop,Math.max(safeTop,offset));
+  const delta=btn.getBoundingClientRect().top-rect.top-target;
+  if(Math.abs(delta)>1)scroller.scrollTop+=delta;
+ };
+ align();
+ requestAnimationFrame(()=>{if(btn.isConnected&&noteEditorSelectedIndex===(close?-1:i))align();});
+}
+function noteEditorSyncTrack(){
+ if(!noteEditorActiveRange)return;
+ const master=document.getElementById('notesTextarea'),edited=document.getElementById('noteEditorTrackText').value;
+ const {start,end}=noteEditorActiveRange;master.value=master.value.slice(0,start)+edited+master.value.slice(end);
+ noteEditorActiveRange.end=start+edited.length;noteEditorClearPreview();
+}
+function noteEditorToggleWide(){
+ const active=document.getElementById('noteEditorScale').classList.toggle('note-editor-wide'),btn=document.getElementById('noteEditorWideBtn');
+ btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'Adatta allo schermo':'Barra larga';noteEditorDrawChangeTimes();
+}
+function noteEditorCheckBar(){
+ if(!noteEditorActiveRange)return;
+ const d=noteEditorDescribe(document.getElementById('noteEditorTrackText').value);
+ const result=document.getElementById('noteEditorBarResult'),content=document.getElementById('noteEditorBarContent'),warning=document.getElementById('noteEditorWarnings'),heading=document.getElementById('noteEditorBarHeading'),timeline=document.getElementById('noteEditorTimeline'),details=document.getElementById('noteEditorDetails');
+ timeline.replaceChildren();details.replaceChildren();result.classList.remove('hidden');
+ if(!d.valid){heading.textContent='Verifica la divisione dei brani';warning.textContent=d.parsed.length>1?'Più canzoni nello stesso blocco. Torna alla nota unica e inserisci una riga vuota tra i brani.':'Intestazione non riconosciuta. Controlla titolo, durata e RPM nella nota unica.';warning.classList.remove('hidden');content.classList.add('hidden');return;}
+ const track=d.parsed[0],warnings=[];
+ heading.textContent=track.title+' · '+formatSeconds(track.durationSec)+' · '+track.bpm+' RPM';content.classList.remove('hidden');
+ const chain=/^(?:(?:ri|ritmo|V\s+resistenza|J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+)?[+-]?\s*\d{1,2}[:.]\d{2}(?:\s*>\s*[+-]?\s*\d{1,2}[:.]\d{2})*\s*>?\s*$/i;
+ track.rawEvents.forEach(line=>{
+  if(/^defaticamento$/i.test(line))return;
+  if(/^J\s*x\s*[842]\s*-\s*[842]/i.test(line))warnings.push('Possibile Jump misto interpretato come resistenza: '+line+' (usa i numeri separati da spazi, es. J x 4 2).');
+  else if(!chain.test(line))warnings.push('Sintassi da verificare: '+line);
+  let prev=-1;(line.match(/\d{1,2}[:.]\d{2}/g)||[]).forEach(stamp=>{const n=parseTimeToSeconds(stamp);if(n>track.durationSec||Number(stamp.split(/[:.]/)[1])>59)warnings.push('Tempo fuori durata o non valido: '+stamp);if(n<=prev)warnings.push('Tempi non crescenti: '+line);prev=n;});
+ });
+ let cursor=0;track.segments.forEach(seg=>{if(seg.start<cursor)warnings.push('Fasi sovrapposte vicino a '+formatSeconds(seg.start)+'.');cursor=Math.max(cursor,seg.end);});
+ if(!track.rawEvents.length)warnings.push('Nessuna nota di esercizio: controlla se il brano è volutamente senza fasi.');
+ warning.textContent=warnings.join('\n');warning.classList.toggle('hidden',!warnings.length);
+ document.getElementById('noteEditorBarDuration').textContent=formatSeconds(track.durationSec);
+ renderTimelineBlocksInto(timeline,track,true);
+ noteEditorMarkerTrack=track;noteEditorDrawChangeTimes();
+ if(!noteEditorMarkerObserver&&typeof ResizeObserver!=='undefined'){noteEditorMarkerObserver=new ResizeObserver(()=>{if(noteEditorMarkerTrack)noteEditorDrawChangeTimes();});noteEditorMarkerObserver.observe(timeline);}
+ requestAnimationFrame(()=>{if(noteEditorMarkerTrack===track)noteEditorDrawChangeTimes();});
+ track.segments.forEach(seg=>{
+  const phase=PHASE_STYLES[seg.type]||PHASE_STYLES.base,row=document.createElement('div');row.className='flex flex-wrap items-center justify-between gap-2 px-2 py-1.5 border-b border-slate-800 text-xs';
+  const time=document.createElement('span');time.className='font-mono text-slate-300';time.textContent=formatSeconds(seg.start)+' – '+formatSeconds(seg.end);
+  const exercise=document.createElement('span');exercise.className='font-bold text-white flex items-center gap-1';
+  const chip=document.createElement('span');chip.style.cssText='display:inline-block;width:10px;height:10px;border-radius:2px;background:'+phase.barColor;
+  exercise.append(chip,document.createTextNode(phase.label+' · '+formatSeconds(seg.end-seg.start)));row.append(time,exercise);details.appendChild(row);
+ });
+}
+
         function openNotesModal() {
             const current = state.lessons.find(function(l) { return l.id === state.activeLessonId; }) || state.lessons[0];
             document.getElementById('modalLessonTitleInput').value = current ? current.title : 'All spinning 014';
             document.getElementById('notesTextarea').value = current ? current.notes : DEFAULT_NOTES_TEXT;
+            noteEditorReset();
             renderLessonsDropdowns();
             document.getElementById('notesModal').classList.remove('hidden');
         }
@@ -3146,6 +3361,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
         function restoreDefaultNotes() {
             document.getElementById('notesTextarea').value = DEFAULT_NOTES_TEXT;
+            noteEditorReset();
             document.getElementById('modalLessonTitleInput').value = 'All spinning 014';
             showToast('Scaletta predefinita "All spinning 014" caricata nel box');
         }
