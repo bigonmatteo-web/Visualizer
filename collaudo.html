@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AllSpinning – Collaudo video V26</title>
+    <title>AllSpinning – Collaudo grafici V27</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -196,13 +196,33 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
 #noteEditorModeBar {position:sticky;top:0;z-index:40;background:#0f172a;padding:8px 0;margin-top:8px;border-bottom:1px solid #334155;box-shadow:0 6px 10px rgba(0,0,0,.25);}
 #noteEditorModeBar button[aria-pressed="true"],#noteEditorTrackList button[aria-expanded="true"] {background:#15304c;border-color:#38bdf8;color:white;}
 </style>
+<style>
+/* Collaudo grafici: compact chrome, full available plotting area. */
+#fsRightLessonPanel {box-sizing:border-box;gap:3px!important;padding:4px!important;justify-content:stretch!important;}
+#fsRightLessonPanel .fs-graph-card {flex:1 1 0%!important;min-height:0!important;min-width:0;padding:3px 4px!important;gap:1px!important;justify-content:flex-start!important;}
+#fsRightLessonPanel .fs-graph-head,#fsRightLessonPanel .fs-graph-foot {flex:0 0 auto!important;padding:1px 0!important;min-height:0!important;line-height:1.05!important;}
+#fsRightLessonPanel .fs-graph-head span,#fsRightLessonPanel .fs-graph-foot span {line-height:1.05!important;}
+#fsRightLessonPanel .fs-graph-head > span {padding:1px 3px!important;}
+#fsRightLessonPanel .fs-graph-plot {flex:1 1 0%!important;min-height:0!important;margin:1px 0!important;position:relative;}
+#fsRightLessonPanel .fs-graph-plot svg {position:absolute;inset:0;width:100%!important;height:100%!important;display:block;}
+#fsRightLessonPanel .fs-intensity-card {padding:2px 4px!important;line-height:1.05!important;}
+#fsIntensityBars {margin-top:2px!important;}
+#fsTrackPathWhite {stroke:#73bfe8;stroke-width:1.6;opacity:.85;vector-effect:non-scaling-stroke;}
+#fsTrackPathActive {stroke:#38bdf8;stroke-width:2.5;vector-effect:non-scaling-stroke;}
+#fsTrackAreaFuture {opacity:.85;}
+@media (max-height:520px) {
+  #fsRightLessonPanel .fs-graph-head span,#fsRightLessonPanel .fs-graph-foot span,#fsRightLessonPanel .fs-intensity-card span {font-size:clamp(8px,2.4vh,12px)!important;}
+  #fsRightLessonPanel #fsIntensityBars span {height:clamp(6px,2vh,10px)!important;}
+  #fsRightLessonPanel .fs-graph-card {padding:2px 3px!important;}
+}
+</style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
 
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO VIDEO V26 — Accesso Spotify separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;popupTestStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;popupTestStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO V27 — Grafici più leggibili · Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;graphTestStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;graphTestStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -602,8 +622,8 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                         <!-- PANNELLO DESTRO SCHERMO INTERO: DOPPIO GRAFICO TELEMETRICO (LEZIONE + PEZZO ATTUALE) -->
                         <div id="fsRightLessonPanel" class="hidden flex-col justify-between gap-1.5 bg-slate-950/95 border border-slate-800/90 rounded-2xl p-2 overflow-hidden select-none shadow-2xl">
                             <!-- SEZIONE 1: GRAFICO INTERA LEZIONE -->
-                            <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
-                                <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
+                            <div class="fs-graph-card flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
+                                <div class="fs-graph-head flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
                                     <div class="flex items-center gap-1 min-w-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
                                         <span class="text-[9px] font-black uppercase tracking-wider text-orange-400 truncate">LEZIONE</span>
@@ -611,7 +631,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                     <span id="fsLessonProgressPct" class="font-mono text-[10px] font-black text-white bg-rose-500/20 border border-rose-500/40 px-1.5 rounded shrink-0">0%</span>
                                 </div>
 
-                                <div class="flex-1 min-h-0 w-full relative my-1">
+                                <div class="fs-graph-plot flex-1 min-h-0 w-full relative my-1">
                                     <svg id="fsEffortSvg" viewBox="0 0 200 103" preserveAspectRatio="none" class="w-full h-full overflow-visible">
                                         <defs>
                                             <clipPath id="fsDoneClip">
@@ -645,17 +665,17 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                     </svg>
                                 </div>
 
-                                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
+                                <div class="fs-graph-foot pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
                                     <span id="fsGlobalElapsed" class="text-rose-400 font-extrabold">00:00</span>
                                     <span id="fsEffortCurrentLabel" class="hidden">MEDIO</span>
                                     <span id="fsGlobalRemaining" class="text-slate-400">00:00</span>
                                 </div>
                             </div>
 
-                            <div style="flex:none;min-width:0;padding:4px 5px;background:#111827;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:#e2e8f0"><span>INTENSITÀ</span><span id="fsIntensityMeter">5/10</span></div><div id="fsIntensityBars" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:3px"><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span></div></div>
+                            <div class="fs-intensity-card" style="flex:none;min-width:0;padding:4px 5px;background:#111827;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:#e2e8f0"><span>INTENSITÀ</span><span id="fsIntensityMeter">5/10</span></div><div id="fsIntensityBars" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:3px"><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span></div></div>
 <!-- SEZIONE 2: GRAFICO PEZZO ATTUALE -->
-                            <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
-                                <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
+                            <div class="fs-graph-card flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
+                                <div class="fs-graph-head flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
                                     <div class="flex items-center gap-1 min-w-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
                                         <span class="text-[9px] font-black uppercase tracking-wider text-sky-400 truncate">BRANO</span>
@@ -663,7 +683,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                     <span id="fsTrackProgressPct" class="font-mono text-[10px] font-black text-sky-300 bg-sky-500/20 border border-sky-500/40 px-1.5 rounded shrink-0">0%</span>
                                 </div>
 
-                                <div class="flex-1 min-h-0 w-full relative my-1">
+                                <div class="fs-graph-plot flex-1 min-h-0 w-full relative my-1">
                                     <svg id="fsTrackSvg" viewBox="0 0 200 110" preserveAspectRatio="none" class="w-full h-full overflow-visible">
                                         <defs>
                                             <clipPath id="fsTrackDoneClip">
@@ -699,7 +719,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                     </svg>
                                 </div>
 
-                                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
+                                <div class="fs-graph-foot pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
                                     <span id="fsTrackGraphElapsed" class="text-sky-400 font-extrabold">00:00</span>
                                     <span id="fsTrackGraphPhase" class="text-slate-200 font-bold truncate px-0.5">SELLA</span>
                                     <span id="fsTrackGraphRemaining" class="text-slate-400">-00:00</span>
@@ -990,7 +1010,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
     </div>
 
     <script>
-        const popupTestStorage={getItem:k=>window.localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>window.localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>window.localStorage.removeItem('allspinning_preview_v2:'+k)};
+        const graphTestStorage={getItem:k=>window.localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>window.localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>window.localStorage.removeItem('allspinning_preview_v2:'+k)};
         const DEFAULT_SPOTIFY_CLIENT_ID = '727a38fd77cf494eb67c8955d5512279';
         const STORAGE_LESSONS_KEY = 'spinning_saved_lessons_v1';
         const STORAGE_ACTIVE_ID_KEY = 'spinning_active_lesson_id_v1';
@@ -1202,7 +1222,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if (!force && (now - lastResumeSaveMs) < 2000) return;
             lastResumeSaveMs = now;
             try {
-                popupTestStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
+                graphTestStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
                     lessonId: state.activeLessonId,
                     trackIndex: state.currentTrackIndex,
                     elapsedSec: state.trackElapsedSec,
@@ -1212,12 +1232,12 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function clearPlaybackResumePosition() {
-            try { popupTestStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
+            try { graphTestStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
         }
 
         function restorePlaybackResumePosition() {
             try {
-                const raw = popupTestStorage.getItem(STORAGE_RESUME_KEY);
+                const raw = graphTestStorage.getItem(STORAGE_RESUME_KEY);
                 if (!raw) return;
                 const data = JSON.parse(raw);
                 if (!data || data.lessonId !== state.activeLessonId) return;
@@ -1253,29 +1273,29 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         function initLessonsArchive() {
             let saved = [];
             try {
-                const raw = popupTestStorage.getItem(STORAGE_LESSONS_KEY);
+                const raw = graphTestStorage.getItem(STORAGE_LESSONS_KEY);
                 if (raw) saved = JSON.parse(raw);
             } catch (e) {
                 saved = [];
             }
 
             if (!Array.isArray(saved) || saved.length === 0) {
-                const legacyTitle = popupTestStorage.getItem('spinning_lesson_title') || 'All spinning 014';
-                const legacyNotes = popupTestStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
+                const legacyTitle = graphTestStorage.getItem('spinning_lesson_title') || 'All spinning 014';
+                const legacyNotes = graphTestStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
                 saved = [{
                     id: 'lesson_014',
                     title: legacyTitle,
                     notes: legacyNotes,
                     updatedAt: Date.now()
                 }];
-                popupTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
+                graphTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
             }
 
             state.lessons = saved;
-            const activeId = popupTestStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+            const activeId = graphTestStorage.getItem(STORAGE_ACTIVE_ID_KEY);
             const found = state.lessons.find(function(l) { return l.id === activeId; }) || state.lessons[0];
             state.activeLessonId = found.id;
-            popupTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
+            graphTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
 
             document.getElementById('lessonTitleInput').value = found.title;
             document.getElementById('lmLessonTitle').textContent = found.title;
@@ -1284,8 +1304,8 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function persistLessonsArchive() {
-            popupTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
-            popupTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
+            graphTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
+            graphTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
             renderLessonsDropdowns();
         }
 
@@ -1312,7 +1332,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if (!lesson) return;
 
             state.activeLessonId = lesson.id;
-            popupTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
+            graphTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
 
             document.getElementById('lessonTitleInput').value = lesson.title;
             document.getElementById('lmLessonTitle').textContent = lesson.title;
@@ -1433,7 +1453,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                     const merged=state.lessons.slice();
                     imported.forEach((l,i)=>{if(!merged.some(x=>x.title===l.title && x.notes===l.notes)) merged.push({id:'import_'+Date.now()+'_'+i,title:l.title,notes:l.notes,updatedAt:Date.now()});});
                     const added=merged.length-state.lessons.length;
-                    popupTestStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
+                    graphTestStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
                     state.lessons=merged;
                     state.activeLessonId=merged[0].id;
                     persistLessonsArchive();
@@ -1946,7 +1966,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             const spanY = baseY - topY;
 
             // Profilo globale: media ponderata per finestre temporali, non oscillazioni artificiali.
-            const steps = Math.max(12, Math.min(24, Math.round(totalDur / 150)));
+            const steps = Math.max(12, Math.min(90, Math.ceil(totalDur / 60)));
             fsEffortSamples = [];
             const pts = [];
             const intervals = [];
@@ -1966,7 +1986,9 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             }
             // Expand the displayed range for readability; intensity meter remains absolute.
             const minVal=Math.min(...pts.map(p=>p.val)), maxVal=Math.max(...pts.map(p=>p.val));
-            const loVal=Math.max(0,minVal-.04), hiVal=Math.min(1,Math.max(maxVal+.04,loVal+.25));
+            const rangePad=.035, minRange=.20; const midpoint=(minVal+maxVal)/2;
+            const halfRange=Math.max(minRange/2,(maxVal-minVal)/2+rangePad);
+            const loVal=Math.max(0,midpoint-halfRange), hiVal=Math.min(1,midpoint+halfRange);
             pts.forEach(p=>{p.y=baseY-(.08+.84*Math.max(0,Math.min(1,(p.val-loVal)/(hiVal-loVal))))*spanY;});
             for (let i = 0; i < pts.length; i++) {
                 const p = pts[i];
@@ -2057,7 +2079,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 };
             });
 
-            const profile = buildSmoothSteppedProfile(blocks, dur, 200, 94, 14);
+            const profile = buildSmoothSteppedProfile(blocks, dur, 200, 94, 5);
             fsTrackGraphSamples = profile.samples;
 
             if (pathWhite) pathWhite.setAttribute('d', profile.lineD);
@@ -2819,7 +2841,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             state.mode='spotify';
             previewEmergency('disconnessione simulata');
         }
-        window.addEventListener('DOMContentLoaded',()=>{const layout=popupTestStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=popupTestStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
+        window.addEventListener('DOMContentLoaded',()=>{const layout=graphTestStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=graphTestStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
         async function previewSpotifyCheck(){
           if(!state.spotifyToken){showToast('Spotify non collegato. Premi Connetti Spotify.');return;}
           try{
@@ -2920,7 +2942,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         let spotifyPopupSession=null;
-        const spotifyPopupPrefix='allspinning26_';
+        const spotifyPopupPrefix='allspinning_graph27_';
         function spotifyPopupHint(message){document.getElementById('spotifyPopupHint').textContent=message;}
         function closeSpotifyPopupSession(session){
             if(spotifyPopupSession!==session)return;
@@ -2945,10 +2967,10 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             spotifyPopupSession=session;
             document.getElementById('spotifyPopupLoginBtn').disabled=true;
             const receive=async data=>{
-                if(spotifyPopupSession!==session||session.processing||!data||data.kind!=='allspinning26_callback'||data.state!==session.nonce)return;
+                if(spotifyPopupSession!==session||session.processing||!data||data.kind!=='allspinning_graph27_callback'||data.state!==session.nonce)return;
                 session.processing=true;
                 clearTimeout(session.timeout);
-                const ack={kind:'allspinning26_ack',state:session.nonce};
+                const ack={kind:'allspinning_graph27_ack',state:session.nonce};
                 try{
                     if(data.error)throw new Error('Accesso rifiutato: '+String(data.error));
                     if(typeof data.code!=='string'||!data.code)throw new Error('Codice Spotify mancante.');
@@ -2980,7 +3002,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             session.timeout=setTimeout(()=>{if(spotifyPopupSession===session){closeSpotifyPopupSession(session);showSpotifyError('Autorizzazione scaduta o finestra separata non raggiungibile. Riprova.');}},300000);
             try{
                 if(inputEl)inputEl.value=clientId;
-                popupTestStorage.setItem('spinning_spotify_client_id',clientId);
+                graphTestStorage.setItem('spinning_spotify_client_id',clientId);
                 const challenge=base64encode(await sha256(verifier));
                 const authUrl=new URL('https://accounts.spotify.com/authorize');
                 authUrl.search=new URLSearchParams({response_type:'code',client_id:clientId,scope:'user-read-playback-state user-read-currently-playing',code_challenge_method:'S256',code_challenge:challenge,redirect_uri:redirectUri,state:nonce}).toString();
@@ -2993,19 +3015,19 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if(!q.has('code')&&!q.has('error'))return false;
             const nonce=q.get('state')||'';
             history.replaceState({},document.title,location.pathname);
-            const valid=/^allspinning26_[a-f0-9]{48}$/.test(nonce);
+            const valid=/^allspinning_graph27_[a-f0-9]{48}$/.test(nonce);
             // The callback page is not a second app instance: never initialise the archive or player.
             const overlay=document.createElement('div');
             overlay.style.cssText='position:fixed;inset:0;z-index:20000;background:#070a11;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center;';
-            const title=document.createElement('h2');title.style.cssText='font-size:22px;font-weight:800';title.textContent='AllSpinning · Spotify V26';
-            const message=document.createElement('p');message.textContent=valid?'Autorizzazione ricevuta. Ritorno alla pagina originale…':'Risposta Spotify non associata a questo collaudo.';
+            const title=document.createElement('h2');title.style.cssText='font-size:22px;font-weight:800';title.textContent='AllSpinning · Spotify';
+            const message=document.createElement('p');message.textContent=valid?'Autorizzazione ricevuta. Ritorno alla pagina originale…':'Risposta Spotify non associata a questa richiesta.';
             const close=document.createElement('button');close.type='button';close.textContent='Torna alla pagina originale';close.style.cssText='background:#15803d;padding:12px 20px;border-radius:10px;font-weight:bold;color:white';close.onclick=()=>window.close();
             overlay.append(title,message,close);document.body.appendChild(overlay);
             if(!valid)return true;
-            const data={kind:'allspinning26_callback',state:nonce,code:q.get('code'),error:q.get('error')};
+            const data={kind:'allspinning_graph27_callback',state:nonce,code:q.get('code'),error:q.get('error')};
             let channel=null,interval=null,timeout=null,acknowledged=false;
             const done=msg=>{
-                if(!msg||msg.kind!=='allspinning26_ack'||msg.state!==nonce||acknowledged)return;
+                if(!msg||msg.kind!=='allspinning_graph27_ack'||msg.state!==nonce||acknowledged)return;
                 acknowledged=true;clearInterval(interval);clearTimeout(timeout);if(channel)channel.close();
                 message.textContent='Risposta consegnata. Torna ad AllSpinning.';
                 window.close();
@@ -3435,9 +3457,9 @@ function noteEditorCheckBar(){
 
         function initApp() {
             if(handleSpotifyCallback())return;
-            const savedClientId = popupTestStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
+            const savedClientId = graphTestStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
             document.getElementById('spotifyClientIdInput').value = savedClientId;
-            popupTestStorage.setItem('spinning_spotify_client_id', savedClientId);
+            graphTestStorage.setItem('spinning_spotify_client_id', savedClientId);
 
             initLessonsArchive();
             restorePlaybackResumePosition();
