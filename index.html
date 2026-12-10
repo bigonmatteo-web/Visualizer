@@ -196,6 +196,39 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
 #noteEditorModeBar {position:sticky;top:0;z-index:40;background:#0f172a;padding:8px 0;margin-top:8px;border-bottom:1px solid #334155;box-shadow:0 6px 10px rgba(0,0,0,.25);}
 #noteEditorModeBar button[aria-pressed="true"],#noteEditorTrackList button[aria-expanded="true"] {background:#15304c;border-color:#38bdf8;color:white;}
 </style>
+<style>
+/* Fullscreen graph layout and plotting area. */
+#fsRightLessonPanel {box-sizing:border-box;gap:3px!important;padding:4px!important;justify-content:stretch!important;}
+#fsRightLessonPanel .fs-graph-card {flex:1 1 0%!important;min-height:0!important;min-width:0;padding:3px 4px!important;gap:1px!important;justify-content:flex-start!important;}
+#fsRightLessonPanel .fs-graph-head,#fsRightLessonPanel .fs-graph-foot {flex:0 0 auto!important;padding:1px 0!important;min-height:0!important;line-height:1.05!important;}
+#fsRightLessonPanel .fs-graph-head span,#fsRightLessonPanel .fs-graph-foot span {line-height:1.05!important;}
+#fsRightLessonPanel .fs-graph-head > span {padding:1px 3px!important;}
+#fsRightLessonPanel .fs-graph-plot {flex:1 1 0%!important;min-height:0!important;margin:1px 0!important;position:relative;}
+#fsRightLessonPanel .fs-graph-plot svg {position:absolute;inset:0;width:100%!important;height:100%!important;display:block;}
+#fsRightLessonPanel .fs-intensity-card {padding:2px 4px!important;line-height:1.05!important;}
+#fsIntensityBars {margin-top:2px!important;}
+#fsTrackPathWhite {stroke:#73bfe8;stroke-width:1.6;opacity:.85;vector-effect:non-scaling-stroke;}
+#fsTrackPathActive {stroke:#38bdf8;stroke-width:2.5;vector-effect:non-scaling-stroke;}
+#fsTrackAreaFuture {opacity:.85;}
+@media (max-height:520px) {
+  #fsRightLessonPanel .fs-graph-head span,#fsRightLessonPanel .fs-graph-foot span,#fsRightLessonPanel .fs-intensity-card span {font-size:clamp(8px,2.4vh,12px)!important;}
+  #fsRightLessonPanel #fsIntensityBars span {height:clamp(6px,2vh,10px)!important;}
+  #fsRightLessonPanel .fs-graph-card {padding:2px 3px!important;}
+}
+</style>
+<style>
+/* High-contrast graph lines and position indicators. */
+#fsRightLessonPanel .fs-graph-card {background:#080f1c!important;}
+#fsEffortPathWhite,#fsEffortPathRed {stroke-width:2;opacity:1;stroke-linecap:round;}
+#fsTrackPathWhite {stroke:#8bd5ff;stroke-width:2;opacity:1;}
+#fsTrackPathActive {stroke:#38bdf8;stroke-width:2.8;}
+#fsEffortCursorLine,#fsTrackCursorLine {stroke:#fff;stroke-width:1.3;stroke-opacity:.95;stroke-dasharray:3 2;vector-effect:non-scaling-stroke;}
+#fsEffortCursorDot,#fsTrackCursorDot {stroke:#fff;stroke-width:1.3;vector-effect:non-scaling-stroke;}
+#fsEffortCursorDot {fill:#ffff00;}
+#fsTrackCursorDot {fill:#38bdf8;}
+#fsRightLessonPanel .fs-graph-foot #fsGlobalRemaining,#fsRightLessonPanel .fs-graph-foot #fsTrackGraphRemaining,#fsTrackGraphPhase {color:#e2e8f0!important;}
+#fsTrackGraphElapsed,#fsGlobalElapsed {font-weight:900;}
+</style>
 </head>
 <body class="min-h-screen flex flex-col justify-between antialiased selection:bg-sky-500 selection:text-white">
 
@@ -602,16 +635,16 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                         <!-- PANNELLO DESTRO SCHERMO INTERO: DOPPIO GRAFICO TELEMETRICO (LEZIONE + PEZZO ATTUALE) -->
                         <div id="fsRightLessonPanel" class="hidden flex-col justify-between gap-1.5 bg-slate-950/95 border border-slate-800/90 rounded-2xl p-2 overflow-hidden select-none shadow-2xl">
                             <!-- SEZIONE 1: GRAFICO INTERA LEZIONE -->
-                            <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
-                                <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
+                            <div class="fs-graph-card flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
+                                <div class="fs-graph-head flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
                                     <div class="flex items-center gap-1 min-w-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
-                                        <span class="text-[9px] font-black uppercase tracking-wider text-orange-400 truncate">LEZIONE</span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider text-orange-400 truncate" title="Profilo sintetico della lezione">LEZIONE</span>
                                     </div>
                                     <span id="fsLessonProgressPct" class="font-mono text-[10px] font-black text-white bg-rose-500/20 border border-rose-500/40 px-1.5 rounded shrink-0">0%</span>
                                 </div>
 
-                                <div class="flex-1 min-h-0 w-full relative my-1">
+                                <div class="fs-graph-plot flex-1 min-h-0 w-full relative my-1">
                                     <svg id="fsEffortSvg" viewBox="0 0 200 103" preserveAspectRatio="none" class="w-full h-full overflow-visible">
                                         <defs>
                                             <clipPath id="fsDoneClip">
@@ -621,8 +654,8 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                                 <path id="fsFartlekClipPath" d="M 0 98 L 200 98 Z"></path>
                                             </clipPath>
                                         </defs>
-                                        <defs><linearGradient id="fsCleanProfile" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".95"/><stop offset="100%" stop-color="#ea580c" stop-opacity=".25"/></linearGradient></defs>
-<g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)"><rect x="0" y="10" width="200" height="88" fill="url(#fsCleanProfile)"/><rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity=".08"/></g>
+                                        <defs><linearGradient id="fsCleanProfile" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".38"/><stop offset="100%" stop-color="#ea580c" stop-opacity=".08"/></linearGradient></defs>
+<g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)"><rect x="0" y="0" width="200" height="98" fill="url(#fsCleanProfile)"/><rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity=".08"/></g>
 <!-- Linee guida orizzontali -->
                                         <line x1="0" y1="28" x2="200" y2="28" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
                                         <line x1="0" y1="48" x2="200" y2="48" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
@@ -645,17 +678,17 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                     </svg>
                                 </div>
 
-                                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
+                                <div class="fs-graph-foot pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
                                     <span id="fsGlobalElapsed" class="text-rose-400 font-extrabold">00:00</span>
                                     <span id="fsEffortCurrentLabel" class="hidden">MEDIO</span>
                                     <span id="fsGlobalRemaining" class="text-slate-400">00:00</span>
                                 </div>
                             </div>
 
-                            <div style="flex:none;min-width:0;padding:4px 5px;background:#111827;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:#e2e8f0"><span>INTENSITÀ</span><span id="fsIntensityMeter">5/10</span></div><div id="fsIntensityBars" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:3px"><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span></div></div>
+                            <div class="fs-intensity-card" style="flex:none;min-width:0;padding:4px 5px;background:#111827;border-radius:6px"><div style="display:flex;justify-content:space-between;align-items:center;font-size:9px;font-weight:800;color:#e2e8f0"><span>INTENSITÀ</span><span id="fsIntensityMeter">5/10</span></div><div id="fsIntensityBars" style="display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;margin-top:3px"><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span><span style="height:7px;border-radius:1px;background:#334155"></span></div></div>
 <!-- SEZIONE 2: GRAFICO PEZZO ATTUALE -->
-                            <div class="flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
-                                <div class="flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
+                            <div class="fs-graph-card flex-1 min-h-0 flex flex-col justify-between bg-slate-900/70 border border-slate-800/80 rounded-xl p-1.5">
+                                <div class="fs-graph-head flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
                                     <div class="flex items-center gap-1 min-w-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-sky-400 shrink-0"></span>
                                         <span class="text-[9px] font-black uppercase tracking-wider text-sky-400 truncate">BRANO</span>
@@ -663,7 +696,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                     <span id="fsTrackProgressPct" class="font-mono text-[10px] font-black text-sky-300 bg-sky-500/20 border border-sky-500/40 px-1.5 rounded shrink-0">0%</span>
                                 </div>
 
-                                <div class="flex-1 min-h-0 w-full relative my-1">
+                                <div class="fs-graph-plot flex-1 min-h-0 w-full relative my-1">
                                     <svg id="fsTrackSvg" viewBox="0 0 200 110" preserveAspectRatio="none" class="w-full h-full overflow-visible">
                                         <defs>
                                             <clipPath id="fsTrackDoneClip">
@@ -699,7 +732,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                     </svg>
                                 </div>
 
-                                <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
+                                <div class="fs-graph-foot pt-1 border-t border-slate-800/80 flex items-center justify-between text-[9px] font-mono shrink-0">
                                     <span id="fsTrackGraphElapsed" class="text-sky-400 font-extrabold">00:00</span>
                                     <span id="fsTrackGraphPhase" class="text-slate-200 font-bold truncate px-0.5">SELLA</span>
                                     <span id="fsTrackGraphRemaining" class="text-slate-400">-00:00</span>
@@ -1932,6 +1965,15 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             return 0.25;
         }
 
+        // Follow the same monotone cubic curve drawn for the lesson.
+        function interpolateLessonGraphCursor(samples, elapsed, fallbackY) {
+            if(!samples.length)return {y:fallbackY,label:''};
+            const sec=Math.max(0,elapsed);
+            const p=samples.find(p=>sec>=p.startSec&&sec<=p.endSec)||samples[samples.length-1];
+            const ratio=p.endSec>p.startSec?Math.max(0,Math.min(1,(sec-p.startSec)/(p.endSec-p.startSec))):0;
+            const eased=ratio*ratio*(3-2*ratio);
+            return {y:p.y+(p.nextY-p.y)*eased,label:p.label};
+        }
         function renderFullLessonGraphFs() {
             const pathWhite = document.getElementById('fsEffortPathWhite');
             const pathRed = document.getElementById('fsEffortPathRed');
@@ -1945,7 +1987,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             const spanY = baseY - topY;
 
             // Profilo globale: media ponderata per finestre temporali, non oscillazioni artificiali.
-            const steps = Math.max(12, Math.min(24, Math.round(totalDur / 150)));
+            const steps = Math.max(6, Math.min(12, Math.round(totalDur / 240)));
             fsEffortSamples = [];
             const pts = [];
             const intervals = [];
@@ -1957,7 +1999,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             });
             const windowSize = totalDur / steps;
             for (let i=0;i<=steps;i++){
-                const sec=i*windowSize, lo=Math.max(0,sec-windowSize/2), hi=Math.min(totalDur,sec+windowSize/2);
+                const sec=i*windowSize, lo=Math.max(0,sec-windowSize*.55), hi=Math.min(totalDur,sec+windowSize*.55);
                 let sum=0, weight=0;
                 intervals.forEach(b=>{const w=Math.max(0,Math.min(hi,b.end)-Math.max(lo,b.start));sum+=w*b.val;weight+=w;});
                 const val=weight?sum/weight:0.15;
@@ -1965,7 +2007,9 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             }
             // Expand the displayed range for readability; intensity meter remains absolute.
             const minVal=Math.min(...pts.map(p=>p.val)), maxVal=Math.max(...pts.map(p=>p.val));
-            const loVal=Math.max(0,minVal-.04), hiVal=Math.min(1,Math.max(maxVal+.04,loVal+.25));
+            const rangePad=.025, minRange=.16; const midpoint=(minVal+maxVal)/2;
+            const halfRange=Math.max(minRange/2,(maxVal-minVal)/2+rangePad);
+            const loVal=Math.max(0,midpoint-halfRange), hiVal=Math.min(1,midpoint+halfRange);
             pts.forEach(p=>{p.y=baseY-(.08+.84*Math.max(0,Math.min(1,(p.val-loVal)/(hiVal-loVal))))*spanY;});
             for (let i = 0; i < pts.length; i++) {
                 const p = pts[i];
@@ -1977,14 +2021,16 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                     xStart: p.x,
                     xEnd: (i < pts.length - 1) ? pts[i + 1].x : svgW,
                     y: p.y,
+                    nextY: i < pts.length - 1 ? pts[i + 1].y : p.y,
                     label: lvlLabel
                 });
             }
 
             if (pts.length > 0) {
-                let d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+                let d = 'M ' + pts[0].x.toFixed(3) + ' ' + pts[0].y.toFixed(3);
                 for (let i = 1; i < pts.length; i++) {
-                    d += ' L ' + pts[i].x.toFixed(1) + ' ' + pts[i].y.toFixed(1);
+                    const prev=pts[i-1], curr=pts[i], dx=(curr.x-prev.x)/3;
+                    d += ' C '+(prev.x+dx).toFixed(3)+' '+prev.y.toFixed(3)+', '+(curr.x-dx).toFixed(3)+' '+curr.y.toFixed(3)+', '+curr.x.toFixed(3)+' '+curr.y.toFixed(3);
                 }
                 const areaD = d + ' L ' + svgW + ' ' + baseY + ' L 0 ' + baseY + ' Z';
 
@@ -2056,7 +2102,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 };
             });
 
-            const profile = buildSmoothSteppedProfile(blocks, dur, 200, 94, 14);
+            const profile = buildSmoothSteppedProfile(blocks, dur, 200, 94, 5);
             fsTrackGraphSamples = profile.samples;
 
             if (pathWhite) pathWhite.setAttribute('d', profile.lineD);
@@ -2448,7 +2494,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 cursorLine.setAttribute('x2', curX.toFixed(1));
             }
 
-            const lessonCursor = interpolateCursorY(fsEffortSamples, globalElapsed, 94);
+            const lessonCursor = interpolateLessonGraphCursor(fsEffortSamples, globalElapsed, 94);
             if (cursorDot) {
                 cursorDot.setAttribute('cx', curX.toFixed(1));
                 cursorDot.setAttribute('cy', lessonCursor.y.toFixed(1));
