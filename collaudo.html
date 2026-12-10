@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AllSpinning – Collaudo grafici V29</title>
+    <title>AllSpinning – Collaudo V31</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -197,7 +197,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
 #noteEditorModeBar button[aria-pressed="true"],#noteEditorTrackList button[aria-expanded="true"] {background:#15304c;border-color:#38bdf8;color:white;}
 </style>
 <style>
-/* Collaudo grafici: compact chrome, full available plotting area. */
+/* Fullscreen graph layout and plotting area. */
 #fsRightLessonPanel {box-sizing:border-box;gap:3px!important;padding:4px!important;justify-content:stretch!important;}
 #fsRightLessonPanel .fs-graph-card {flex:1 1 0%!important;min-height:0!important;min-width:0;padding:3px 4px!important;gap:1px!important;justify-content:flex-start!important;}
 #fsRightLessonPanel .fs-graph-head,#fsRightLessonPanel .fs-graph-foot {flex:0 0 auto!important;padding:1px 0!important;min-height:0!important;line-height:1.05!important;}
@@ -217,9 +217,9 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
 }
 </style>
 <style>
-/* V28: steady high-contrast graph lines and position indicators. */
+/* High-contrast graph lines and position indicators. */
 #fsRightLessonPanel .fs-graph-card {background:#080f1c!important;}
-#fsEffortPathWhite,#fsEffortPathRed {stroke-width:2.2;opacity:1;stroke-linecap:round;}
+#fsEffortPathWhite,#fsEffortPathRed {stroke-width:2;opacity:1;stroke-linecap:round;}
 #fsTrackPathWhite {stroke:#8bd5ff;stroke-width:2;opacity:1;}
 #fsTrackPathActive {stroke:#38bdf8;stroke-width:2.8;}
 #fsEffortCursorLine,#fsTrackCursorLine {stroke:#fff;stroke-width:1.3;stroke-opacity:.95;stroke-dasharray:3 2;vector-effect:non-scaling-stroke;}
@@ -235,7 +235,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO V29 — Profilo lezione più fluido · Archivio separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;graphTestStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;graphTestStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;font-weight:bold;padding:6px">COLLAUDO V31 — Profilo reale e diagnostica Spotify · Archivio separato</div><div style="padding:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px"><button type="button" class="px-3 py-2 rounded-lg bg-slate-800" onclick="toggleSyncDiagnostic()">Avvia / ferma diagnostica</button><button type="button" class="px-3 py-2 rounded-lg bg-slate-800" onclick="downloadSyncDiagnostic()">Esporta diagnostica CSV</button><span id="syncDiagnosticStatus">Diagnostica spenta</span></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;diagnosticTestStorage.setItem('device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;diagnosticTestStorage.setItem('theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -639,7 +639,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                 <div class="fs-graph-head flex items-center justify-between gap-1 pb-1 border-b border-slate-800/80 shrink-0">
                                     <div class="flex items-center gap-1 min-w-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-rose-500 shrink-0"></span>
-                                        <span class="text-[9px] font-black uppercase tracking-wider text-orange-400 truncate">LEZIONE</span>
+                                        <span class="text-[9px] font-black uppercase tracking-wider text-orange-400 truncate" title="Profilo sintetico della lezione">LEZIONE</span>
                                     </div>
                                     <span id="fsLessonProgressPct" class="font-mono text-[10px] font-black text-white bg-rose-500/20 border border-rose-500/40 px-1.5 rounded shrink-0">0%</span>
                                 </div>
@@ -654,8 +654,8 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
                                                 <path id="fsFartlekClipPath" d="M 0 98 L 200 98 Z"></path>
                                             </clipPath>
                                         </defs>
-                                        <defs><linearGradient id="fsCleanProfile" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".95"/><stop offset="100%" stop-color="#ea580c" stop-opacity=".25"/></linearGradient></defs>
-<g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)"><rect x="0" y="10" width="200" height="88" fill="url(#fsCleanProfile)"/><rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity=".08"/></g>
+                                        <defs><linearGradient id="fsCleanProfile" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#fb923c" stop-opacity=".38"/><stop offset="100%" stop-color="#ea580c" stop-opacity=".08"/></linearGradient></defs>
+<g id="fsFartlekColoredFill" clip-path="url(#fsFartlekShapeClip)"><rect x="0" y="0" width="200" height="98" fill="url(#fsCleanProfile)"/><rect id="fsFutureDimRect" x="0" y="10" width="200" height="90" fill="#04070d" opacity=".08"/></g>
 <!-- Linee guida orizzontali -->
                                         <line x1="0" y1="28" x2="200" y2="28" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
                                         <line x1="0" y1="48" x2="200" y2="48" stroke="#ffffff" stroke-opacity="0.16" stroke-width="0.6" stroke-dasharray="2 2"/>
@@ -1023,7 +1023,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
     </div>
 
     <script>
-        const graphTestStorage={getItem:k=>window.localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>window.localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>window.localStorage.removeItem('allspinning_preview_v2:'+k)};
+        const diagnosticTestStorage={getItem:k=>window.localStorage.getItem('allspinning_preview_v2:'+k),setItem:(k,v)=>window.localStorage.setItem('allspinning_preview_v2:'+k,v),removeItem:k=>window.localStorage.removeItem('allspinning_preview_v2:'+k)};
         const DEFAULT_SPOTIFY_CLIENT_ID = '727a38fd77cf494eb67c8955d5512279';
         const STORAGE_LESSONS_KEY = 'spinning_saved_lessons_v1';
         const STORAGE_ACTIVE_ID_KEY = 'spinning_active_lesson_id_v1';
@@ -1235,7 +1235,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if (!force && (now - lastResumeSaveMs) < 2000) return;
             lastResumeSaveMs = now;
             try {
-                graphTestStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
+                diagnosticTestStorage.setItem(STORAGE_RESUME_KEY, JSON.stringify({
                     lessonId: state.activeLessonId,
                     trackIndex: state.currentTrackIndex,
                     elapsedSec: state.trackElapsedSec,
@@ -1245,12 +1245,12 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function clearPlaybackResumePosition() {
-            try { graphTestStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
+            try { diagnosticTestStorage.removeItem(STORAGE_RESUME_KEY); } catch (e) {}
         }
 
         function restorePlaybackResumePosition() {
             try {
-                const raw = graphTestStorage.getItem(STORAGE_RESUME_KEY);
+                const raw = diagnosticTestStorage.getItem(STORAGE_RESUME_KEY);
                 if (!raw) return;
                 const data = JSON.parse(raw);
                 if (!data || data.lessonId !== state.activeLessonId) return;
@@ -1286,29 +1286,29 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         function initLessonsArchive() {
             let saved = [];
             try {
-                const raw = graphTestStorage.getItem(STORAGE_LESSONS_KEY);
+                const raw = diagnosticTestStorage.getItem(STORAGE_LESSONS_KEY);
                 if (raw) saved = JSON.parse(raw);
             } catch (e) {
                 saved = [];
             }
 
             if (!Array.isArray(saved) || saved.length === 0) {
-                const legacyTitle = graphTestStorage.getItem('spinning_lesson_title') || 'All spinning 014';
-                const legacyNotes = graphTestStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
+                const legacyTitle = diagnosticTestStorage.getItem('spinning_lesson_title') || 'All spinning 014';
+                const legacyNotes = diagnosticTestStorage.getItem('spinning_notes_text') || DEFAULT_NOTES_TEXT;
                 saved = [{
                     id: 'lesson_014',
                     title: legacyTitle,
                     notes: legacyNotes,
                     updatedAt: Date.now()
                 }];
-                graphTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
+                diagnosticTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(saved));
             }
 
             state.lessons = saved;
-            const activeId = graphTestStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+            const activeId = diagnosticTestStorage.getItem(STORAGE_ACTIVE_ID_KEY);
             const found = state.lessons.find(function(l) { return l.id === activeId; }) || state.lessons[0];
             state.activeLessonId = found.id;
-            graphTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
+            diagnosticTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, found.id);
 
             document.getElementById('lessonTitleInput').value = found.title;
             document.getElementById('lmLessonTitle').textContent = found.title;
@@ -1317,8 +1317,8 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         }
 
         function persistLessonsArchive() {
-            graphTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
-            graphTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
+            diagnosticTestStorage.setItem(STORAGE_LESSONS_KEY, JSON.stringify(state.lessons));
+            diagnosticTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, state.activeLessonId);
             renderLessonsDropdowns();
         }
 
@@ -1345,7 +1345,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if (!lesson) return;
 
             state.activeLessonId = lesson.id;
-            graphTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
+            diagnosticTestStorage.setItem(STORAGE_ACTIVE_ID_KEY, lesson.id);
 
             document.getElementById('lessonTitleInput').value = lesson.title;
             document.getElementById('lmLessonTitle').textContent = lesson.title;
@@ -1466,7 +1466,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                     const merged=state.lessons.slice();
                     imported.forEach((l,i)=>{if(!merged.some(x=>x.title===l.title && x.notes===l.notes)) merged.push({id:'import_'+Date.now()+'_'+i,title:l.title,notes:l.notes,updatedAt:Date.now()});});
                     const added=merged.length-state.lessons.length;
-                    graphTestStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
+                    diagnosticTestStorage.setItem('backup_before_import',JSON.stringify(state.lessons));
                     state.lessons=merged;
                     state.activeLessonId=merged[0].id;
                     persistLessonsArchive();
@@ -1987,31 +1987,31 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             const topY = 5;
             const spanY = baseY - topY;
 
-            // Profilo globale: media ponderata per finestre temporali, non oscillazioni artificiali.
-            const steps = Math.max(12, Math.min(24, Math.round(totalDur / 125)));
+            // Profile of sustained work: time-weighted 75th percentile within each song section.
+            // Fixed intensity scale, identical to the song graph, no cross-song averaging.
             fsEffortSamples = [];
             const pts = [];
-            const intervals = [];
-            let offset = 0;
-            state.tracks.forEach(t => {
-                if(isCooldownTrack(t))return;
-                t.segments.forEach(seg => intervals.push({start:offset+seg.start,end:offset+seg.end,val:computePhaseIntensityValue(t,seg.type,seg)}));
-                offset += t.durationSec;
+            let offset=0;
+            state.tracks.forEach(t=>{
+                if(isCooldownTrack(t)||t.durationSec<=0)return;
+                const count=Math.max(1,Math.min(3,Math.round(t.durationSec/100)));
+                for(let i=0;i<count;i++){
+                    const lo=t.durationSec*i/count,hi=t.durationSec*(i+1)/count;
+                    const values=t.segments.map(seg=>({val:computePhaseIntensityValue(t,seg.type,seg),w:Math.max(0,Math.min(hi,seg.end)-Math.max(lo,seg.start))})).filter(v=>v.w>0).sort((a,b)=>a.val-b.val);
+                    const weight=values.reduce((sum,v)=>sum+v.w,0);
+                    let acc=0,val=values.length?values[values.length-1].val:.15;
+                    for(const v of values){acc+=v.w;if(acc>=weight*.75){val=v.val;break;}}
+                    const sec=offset+(lo+hi)/2;
+                    pts.push({sec,val,x:sec/totalDur*svgW,y:baseY-val*spanY});
+                }
+                offset+=t.durationSec;
             });
-            const windowSize = totalDur / steps;
-            for (let i=0;i<=steps;i++){
-                const sec=i*windowSize, lo=Math.max(0,sec-windowSize*.60), hi=Math.min(totalDur,sec+windowSize*.60);
-                let sum=0, weight=0;
-                intervals.forEach(b=>{const w=Math.max(0,Math.min(hi,b.end)-Math.max(lo,b.start));sum+=w*b.val;weight+=w;});
-                const val=weight?sum/weight:0.15;
-                pts.push({x:sec/totalDur*svgW,y:baseY-val*spanY,sec:sec,val:val});
+            if(pts.length){
+                pts.unshift({...pts[0],sec:0,x:0});
+                pts.push({...pts[pts.length-1],sec:totalDur,x:svgW});
+            }else{
+                pts.push({sec:0,x:0,val:0,y:baseY},{sec:totalDur,x:svgW,val:0,y:baseY});
             }
-            // Expand the displayed range for readability; intensity meter remains absolute.
-            const minVal=Math.min(...pts.map(p=>p.val)), maxVal=Math.max(...pts.map(p=>p.val));
-            const rangePad=.035, minRange=.20; const midpoint=(minVal+maxVal)/2;
-            const halfRange=Math.max(minRange/2,(maxVal-minVal)/2+rangePad);
-            const loVal=Math.max(0,midpoint-halfRange), hiVal=Math.min(1,midpoint+halfRange);
-            pts.forEach(p=>{p.y=baseY-(.08+.84*Math.max(0,Math.min(1,(p.val-loVal)/(hiVal-loVal))))*spanY;});
             for (let i = 0; i < pts.length; i++) {
                 const p = pts[i];
                 const nextSec = (i < pts.length - 1) ? pts[i + 1].sec : totalDur;
@@ -2028,7 +2028,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             }
 
             if (pts.length > 0) {
-                let d = 'M ' + pts[0].x.toFixed(1) + ' ' + pts[0].y.toFixed(1);
+                let d = 'M ' + pts[0].x.toFixed(3) + ' ' + pts[0].y.toFixed(3);
                 for (let i = 1; i < pts.length; i++) {
                     const prev=pts[i-1], curr=pts[i], dx=(curr.x-prev.x)/3;
                     d += ' C '+(prev.x+dx).toFixed(3)+' '+prev.y.toFixed(3)+', '+(curr.x-dx).toFixed(3)+' '+curr.y.toFixed(3)+', '+curr.x.toFixed(3)+' '+curr.y.toFixed(3);
@@ -2045,6 +2045,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 markersGroup.innerHTML = '';
                 let accSec = 0;
                 state.tracks.forEach(function(track, tIdx) {
+                    if(isCooldownTrack(track))return;
                     if (tIdx > 0 && tIdx % 2 === 0) {
                         const xMark = (accSec / totalDur) * svgW;
                         const vLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -2865,7 +2866,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             state.mode='spotify';
             previewEmergency('disconnessione simulata');
         }
-        window.addEventListener('DOMContentLoaded',()=>{const layout=graphTestStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=graphTestStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
+        window.addEventListener('DOMContentLoaded',()=>{const layout=diagnosticTestStorage.getItem('device_layout')==='large'?'large':'phone';document.body.dataset.deviceLayout=layout;document.getElementById('deviceLayout').value=layout;const t=diagnosticTestStorage.getItem('theme')||'classic';document.body.dataset.previewTheme=t;document.getElementById('previewTheme').value=t;});
         async function previewSpotifyCheck(){
           if(!state.spotifyToken){showToast('Spotify non collegato. Premi Connetti Spotify.');return;}
           try{
@@ -3026,7 +3027,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             session.timeout=setTimeout(()=>{if(spotifyPopupSession===session){closeSpotifyPopupSession(session);showSpotifyError('Autorizzazione scaduta o finestra separata non raggiungibile. Riprova.');}},300000);
             try{
                 if(inputEl)inputEl.value=clientId;
-                graphTestStorage.setItem('spinning_spotify_client_id',clientId);
+                diagnosticTestStorage.setItem('spinning_spotify_client_id',clientId);
                 const challenge=base64encode(await sha256(verifier));
                 const authUrl=new URL('https://accounts.spotify.com/authorize');
                 authUrl.search=new URLSearchParams({response_type:'code',client_id:clientId,scope:'user-read-playback-state user-read-currently-playing',code_challenge_method:'S256',code_challenge:challenge,redirect_uri:redirectUri,state:nonce}).toString();
@@ -3161,9 +3162,30 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             return bestIdx;
         }
 
+        let syncDiagnosticEnabled=false,syncDiagnosticRows=[],syncDiagnosticLast=null;
+        function toggleSyncDiagnostic(){
+            syncDiagnosticEnabled=!syncDiagnosticEnabled;
+            if(syncDiagnosticEnabled){syncDiagnosticRows=[];syncDiagnosticLast=null;}
+            document.getElementById('syncDiagnosticStatus').textContent=syncDiagnosticEnabled?'Registrazione attiva':'Registrazione ferma · '+syncDiagnosticRows.length+' campioni';
+        }
+        function logSyncDiagnostic(data,matchedIndex,requestAt){
+            if(!syncDiagnosticEnabled)return;
+            const now=performance.now(),p=Number(data.progress_ms),track=state.tracks[matchedIndex],key=data.item.id||data.item.name;
+            const prev=syncDiagnosticLast, same=prev&&prev.key===key;
+            syncDiagnosticRows.push([new Date().toISOString(),data.item.name,p,data.item.duration_ms??'',track?track.durationSec*1000:'',Math.round(state.trackElapsedSec*1000),state.currentTrackIndex,matchedIndex,data.is_playing?1:0,Math.round(now-requestAt),same?Math.round(now-prev.now):'',same?p-prev.p:'',same?Math.round(p-state.trackElapsedSec*1000):'',data.timestamp??'']);
+            if(syncDiagnosticRows.length>10000)syncDiagnosticRows.shift();
+            syncDiagnosticLast={key,p,now};
+            document.getElementById('syncDiagnosticStatus').textContent='Registrazione attiva · '+syncDiagnosticRows.length+' campioni';
+        }
+        function downloadSyncDiagnostic(){
+            const rows=[['utc','brano','spotify_progress_ms','spotify_duration_ms','note_duration_ms','display_before_ms','previous_track_index','matched_index','playing','request_ms','sample_gap_ms','spotify_delta_ms','correction_ms','spotify_timestamp'],...syncDiagnosticRows];
+            const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+            const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='allspinning-diagnostica.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        }
         async function pollSpotifyPlayback() {
             if (!state.spotifyToken || state.mode !== 'spotify') return;
 
+            const diagnosticRequestAt=performance.now();
             try {
                 const res = await fetch('https://api.spotify.com/v1/me/player', {
                     headers: { 'Authorization': 'Bearer ' + state.spotifyToken }
@@ -3197,6 +3219,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 document.getElementById('spotifyDeviceBadge').textContent = '▶ ' + deviceName;
 
                 const matchedIndex = findMatchingTrackIndex(spotifyTitle);
+                logSyncDiagnostic(data,matchedIndex,diagnosticRequestAt);
 
                 if (matchedIndex !== -1) {
                     if (state.currentTrackIndex !== matchedIndex) {
@@ -3481,9 +3504,9 @@ function noteEditorCheckBar(){
 
         function initApp() {
             if(handleSpotifyCallback())return;
-            const savedClientId = graphTestStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
+            const savedClientId = diagnosticTestStorage.getItem('spinning_spotify_client_id') || DEFAULT_SPOTIFY_CLIENT_ID;
             document.getElementById('spotifyClientIdInput').value = savedClientId;
-            graphTestStorage.setItem('spinning_spotify_client_id', savedClientId);
+            diagnosticTestStorage.setItem('spinning_spotify_client_id', savedClientId);
 
             initLessonsArchive();
             restorePlaybackResumePosition();
