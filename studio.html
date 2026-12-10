@@ -1,0 +1,346 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AllSpinning Studio V1</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080e19;color:#f1f5f9;font:15px system-ui,sans-serif}main{max-width:880px;margin:auto;padding:12px}h1{font-size:26px;margin:6px 0}h2{font-size:18px;margin:0 0 12px}p{line-height:1.45}small,.muted{color:#a7b6c9}section{background:#111c2c;border:1px solid #334155;border-radius:16px;padding:13px;margin:12px 0}button,input,select,textarea{font:inherit;color:inherit;background:#1e293b;border:1px solid #475569;border-radius:9px;padding:10px;min-width:0}button{cursor:pointer;font-weight:700}button:disabled{opacity:.45}button.primary{background:#0369a1;border-color:#0284c7}button.good{background:#166534}button.danger{background:#7f1d1d}input,select,textarea{width:100%}textarea{min-height:100px;resize:vertical;font-family:monospace}label{display:block;color:#b9c9dc;font-size:13px;margin:6px 0}label input,label select{display:block;margin-top:5px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.clock{font:800 36px ui-monospace,monospace;color:#38bdf8}.tag{color:#fbbf24;font-size:12px;font-weight:700}.track{display:flex;gap:6px;align-items:center;margin:5px 0}.track>button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}.selected{outline:2px solid #38bdf8}#timeline{position:relative;height:90px;touch-action:pan-y;background:#0b1220;border:1px solid #334155;border-radius:8px;margin:14px 0 4px;overflow:hidden}#timeline .block{position:absolute;top:44px;height:44px;display:grid;place-items:center;overflow:hidden;font-size:10px;font-weight:800;border-right:1px solid #94a3b8;text-align:center}#timeline .pin{position:absolute;top:0;bottom:0;width:2px;background:#a5b4fc;pointer-events:none}#timeline .pin b{position:absolute;top:2px;left:2px;font:10px monospace;color:#f8fafc;white-space:nowrap}#timeline .pin.active{background:#facc15;width:3px}#head{position:absolute;top:22px;bottom:0;width:2px;background:white;pointer-events:none;z-index:5}.marker{margin:6px 0;display:grid;grid-template-columns:80px 1fr;gap:6px;align-items:center}.notice{padding:9px;background:#0c1421;border-radius:8px;color:#cbd5e1;white-space:pre-wrap;overflow-wrap:anywhere}.warn{color:#fbbf24}.ok{color:#86efac}details summary{cursor:pointer;font-weight:700}details{margin:10px 0}input[type=range]{padding:0;accent-color:#38bdf8}a{color:#7dd3fc}.full{width:100%}[hidden]{display:none!important}
+</style></head><body><main><span class="tag">STUDIO V1 · COLLAUDO INDIPENDENTE</span><h1>AllSpinning Studio</h1><small>Studia la musica, segna i cambi, genera le note. Archivio separato dall'app ufficiale.</small>
+<section><h2>1 · Playlist e brani</h2><label>Nome lezione<input id="lessonName" placeholder="All spinning 015"></label><details><summary>Collega Spotify / importa playlist</summary><p class="muted">Accesso in sola lettura. I BPM del mix non sono restituiti dall'API documentata: inserisci quelli che vedi in Mixa. Verifica le durate importate.</p><label>Client ID Spotify<input id="client" autocomplete="off"></label><label>Redirect URI da aggiungere in Spotify Developer<input id="redirect" readonly></label><button id="login" class="primary full">Collega Spotify</button><p id="spotifyStatus" class="notice">Non collegato</p><label>Link della tua playlist<input id="playlistUrl" placeholder="https://open.spotify.com/playlist/..."></label><button id="importPlaylist" class="full">Importa titoli e durate</button></details>
+<details><summary>Importa note o archivio esistente</summary><label>Incolla note AllSpinning<textarea id="importNotes" placeholder="Titolo 4.29 64 ..."></textarea></label><button id="importText">Importa note nella bozza</button><label>Backup JSON delle lezioni (solo lettura)<input type="file" id="backupFile" accept=".json,application/json"></label><p class="muted">Il backup costruisce la libreria, non modifica le lezioni originali.</p></details>
+<div id="tracks"></div><button id="addTrack" class="primary full">+ Aggiungi brano</button><p id="libraryStatus" class="muted"></p><button id="libraryOpen">Libreria brani</button><div id="library" hidden></div></section>
+<section id="editor" hidden><h2>2 · Studia il brano</h2><label>Titolo<input id="title"></label><div class="grid"><label>Durata effettiva (mm:ss)<input id="duration" placeholder="04:15"></label><label>BPM Spotify Mix<input id="bpm" type="number" min="1" max="350" placeholder="128"></label><label>Pedalata<select id="ratio"><option value="0.5">Metà BPM</option><option value="1">BPM interi</option></select></label><label>RPM da usare<input id="rpm" type="number" min="10" max="300" placeholder="64"></label></div><p id="durationNote" class="muted"></p><div class="row"><strong class="clock" id="time">00:00</strong><span id="total" class="muted"></span></div><label>Sorgente tempo<select id="clockMode"><option value="manual">Timer manuale / prova</option><option value="spotify">Spotify in ascolto (sperimentale)</option></select></label><div class="row"><button id="play">Avvia timer</button><button id="back5">−5 s</button><button id="forward5">+5 s</button></div><input id="seek" type="range" min="0" max="269" step="1" value="0" aria-label="Posizione tempo"><div id="timeline" aria-label="Timeline marker"></div><p class="muted">In modalità manuale tocca la timeline per spostare il timer. In modalità Spotify usa i controlli dell'app Spotify.</p>
+<label>Compensazione ritardo tocco (secondi)<input id="latency" type="number" min="0" max="10" step=".1" value="0"></label><button id="mark" class="primary full">+ Marker al tempo attuale</button><p id="clockStatus" class="notice"></p>
+<h2>3 · Assegna e correggi i marker</h2><div id="markers"></div><div id="markerEditor" hidden><label>Tempo marker (mm:ss)<input id="markerTime"></label><input id="markerSeek" type="range" min="0" max="269" step="1" aria-label="Sposta marker"><div class="grid4"><button data-move="-5">−5 s</button><button data-move="-1">−1 s</button><button data-move="1">+1 s</button><button data-move="5">+5 s</button></div><label>Da questo marker inizia<select id="phase"></select></label><button id="deleteMarker" class="danger">Elimina marker</button></div><div class="row"><button id="cooldown">Segna defaticamento</button><button id="saveLibrary" class="good">Salva nella libreria</button></div><p id="validation" class="notice"></p></section>
+<section><h2>4 · Esporta per AllSpinning</h2><p class="muted">Le note vengono controllate con lo stesso interprete dell'app ufficiale. Le combinazioni non traducibili vengono segnalate.</p><button class="primary full" id="generate">Genera e verifica note</button><textarea id="output" readonly placeholder="Qui compariranno le note generate"></textarea><p id="exportStatus" class="notice"></p><div class="row"><button id="copy" disabled>Copia note</button><button id="download" disabled>Scarica TXT</button></div><button id="projectBackup">Esporta progetto Studio</button><label>Ripristina progetto Studio<input id="projectFile" type="file" accept=".json,application/json"></label></section><div id="status" class="notice" role="status"></div></main><script>
+"use strict";
+        function parseTimeToSeconds(timeStr) {
+            if (!timeStr) return null;
+            const cleaned = timeStr.trim().replace(',', '.');
+            const parts = cleaned.split(/[:.]/);
+            if (parts.length !== 2) return null;
+            const mins = parseInt(parts[0], 10);
+            const secs = parseInt(parts[1], 10);
+            if (isNaN(mins) || isNaN(secs)) return null;
+            return mins * 60 + secs;
+        }
+
+        function formatSeconds(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const mins = Math.floor(s / 60);
+            const rem = s % 60;
+            return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+        }
+
+        function parseSamsungNotes(rawText) {
+            const lines = rawText.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+            const tracks = [];
+            let currentTrack = null;
+
+            const headerRegex = /^(.*?)\s+(?:(\d{1,2}[:.]\d{2})\s+(\d{2,3})|(\d{2,3})\s+(\d{1,2}[:.]\d{2}))$/;
+
+            for (let li = 0; li < lines.length; li++) {
+                const line = lines[li];
+                const coolHeader = /^defaticamento$/i.test(lines[li+1] || '') ? line.match(/^(.+?)\s+(\d{1,2}[:.]\d{2})$/) : null;
+                const headerMatch = line.match(headerRegex) || (coolHeader ? [line,coolHeader[1],coolHeader[2],'60'] : null);
+                if (headerMatch) {
+                    if (currentTrack) {
+                        tracks.push(finalizeTrackSegments(currentTrack));
+                    }
+                    const title = headerMatch[1].trim();
+                    const durStr = headerMatch[2] || headerMatch[5];
+                    const bpmStr = headerMatch[3] || headerMatch[4];
+                    const durationSec = parseTimeToSeconds(durStr) || 180;
+                    const bpm = parseInt(bpmStr, 10) || 120;
+
+                    currentTrack = {
+                        title: title,
+                        durationSec: durationSec,
+                        bpm: bpm,
+                        rawEvents: []
+                    };
+                } else if (currentTrack) {
+                    currentTrack.rawEvents.push(line);
+                }
+            }
+
+            if (currentTrack) {
+                tracks.push(finalizeTrackSegments(currentTrack));
+            }
+
+            return tracks;
+        }
+
+        function notePhase(prefix) {
+            const p = prefix.toUpperCase().replace(/\s+/g, '');
+            if (p === 'R+') return 'running_hard';
+            if (p === 'V+') return 'speed_hard';
+            if (p === 'R') return 'running';
+            if (p === 'JX8') return 'jump8';
+            if (p === 'JX4') return 'jump4';
+            if (p === 'JX2') return 'jump2';
+            if (/^JX[842]{2,}$/.test(p)) return p.includes('8') ? 'jump_mixed' : 'jump_mixed_short';
+            return 'sella';
+        }
+
+        function finalizeTrackSegments(track) {
+            const dur = track.durationSec;
+            if (track.rawEvents.some(l => /^defaticamento$/i.test(String(l).trim()))) {
+                track.segments = [{start:0,end:dur,type:'lesson_cooldown'}];
+                return track;
+            }
+            const rawIntervals = [];
+            let ritmoOpenStart = null;
+
+            for (const line of track.rawEvents) {
+                const openRitmoMatch = line.match(/^(?:ri|ritmo)\s+(\d{1,2}[:.]\d{2})$/i);
+                if (openRitmoMatch) {
+                    ritmoOpenStart = parseTimeToSeconds(openRitmoMatch[1]);
+                    continue;
+                }
+
+                if (line.indexOf('>') !== -1) {
+                    let prefix = '';
+                    let timePart = line;
+
+                    const prefixMatch = line.match(/^(ri|ritmo|V\s+resistenza|J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+(.*)$/i);
+                    if (prefixMatch) {
+                        prefix = prefixMatch[1].toUpperCase().replace(/\s+/g, '');
+                        timePart = prefixMatch[2];
+                    }
+
+                    const signedPoints = timePart.split('>').map(function(p) { return p.trim(); });
+                    const points = signedPoints.map(p => p.replace(/^[+-]\s*/, ''));
+                    if (prefix === 'VRESISTENZA' || ((prefix === 'RI' || prefix === 'RITMO') && points.length >= 3) || signedPoints.some(p => /^[+-]/.test(p))) {
+                        const base = /^(RI|RITMO)$/.test(prefix) ? 'ritmo' : notePhase(prefix);
+                        let step = 0;
+                        for (let i=0;i<points.length;i++) {
+                            const signed = /^[+-]/.test(signedPoints[i]);
+                            if (i===points.length-1 && !signed) break;
+                            const start = parseTimeToSeconds(points[i]);
+                            if (start===null) continue;
+                            const change = signed ? (signedPoints[i][0]==='-'?-1:1) : (i>0?1:0);
+                            step += change;
+                            const family = base==='ritmo'?'ritmo':base==='running'?'running':'sella';
+                            const type = change===0?base:family+(change>0?'_inc':'_dec');
+                            rawIntervals.push({start,end:points[i+1]?parseTimeToSeconds(points[i+1]):null,type,resistanceStep:step,resistanceBase:base});
+                        }
+                        continue;
+                    }
+
+                    if (prefix === 'RI' || prefix === 'RITMO') {
+                        const t1 = parseTimeToSeconds(points[0]);
+                        const t2 = points[1] ? parseTimeToSeconds(points[1]) : null;
+                        if (t1 !== null) {
+                            rawIntervals.push({ start: t1, end: t2, type: 'ritmo', isMantieniTrigger: true });
+                        }
+                        continue;
+                    }
+
+                    let baseType = notePhase(prefix);
+
+                    if (points.length === 2) {
+                        const start = parseTimeToSeconds(points[0]);
+                        const end = points[1] ? parseTimeToSeconds(points[1]) : null;
+                        if (start !== null) {
+                            rawIntervals.push({ start: start, end: end, type: baseType });
+                        }
+                    } else if (points.length >= 3) {
+                        let resistanceStep = 0;
+                        for (let i = 0; i < points.length - 1; i++) {
+                            const s = parseTimeToSeconds(points[i]);
+                            const e = points[i + 1] ? parseTimeToSeconds(points[i + 1]) : null;
+                            if (s !== null) {
+                                let segType = baseType;
+                                if (i >= 1) {
+                                    const down = /^-/.test(signedPoints[i]);
+                                    resistanceStep += down ? -1 : 1;
+                                    if (baseType === 'running') segType = down ? 'running_dec' : 'running_inc';
+                                    else if (baseType === 'sella') segType = down ? 'sella_dec' : 'sella_inc';
+                                }
+                                rawIntervals.push({ start: s, end: e, type: segType, resistanceStep: /^(sella|running)$/.test(baseType) ? resistanceStep : undefined, resistanceBase: baseType });
+                            }
+                        }
+                    }
+                } else {
+                    const singleMatch = line.match(/^(?:(J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+)?(\d{1,2}[:.]\d{2})$/i);
+                    if (singleMatch) {
+                        const pfx = (singleMatch[1] || '').toUpperCase().replace(/\s+/g, '');
+                        const s = parseTimeToSeconds(singleMatch[2]);
+                        let segType = notePhase(pfx);
+                        if (s !== null) {
+                            rawIntervals.push({ start: s, end: null, type: segType });
+                        }
+                    }
+                }
+            }
+
+            if (rawIntervals.length === 0 && ritmoOpenStart === null) {
+                track.segments = [{ start: 0, end: dur, type: 'cooldown' }];
+                return track;
+            }
+
+            rawIntervals.sort(function(a, b) { return a.start - b.start; });
+
+            const expanded = [];
+            for (let i = 0; i < rawIntervals.length; i++) {
+                const iv = rawIntervals[i];
+                const nextStart = (i + 1 < rawIntervals.length) ? rawIntervals[i + 1].start : dur;
+                const s = Math.max(0, Math.min(dur, iv.start));
+                let e = (iv.end !== null) ? iv.end : nextStart;
+                e = Math.max(s, Math.min(dur, e));
+
+                if (e > s) {
+                    expanded.push({ start: s, end: e, type: iv.type, resistanceStep: iv.resistanceStep, resistanceBase: iv.resistanceBase });
+                }
+
+                if (iv.isMantieniTrigger && iv.end !== null) {
+                    const mStart = Math.max(e, Math.min(dur, iv.end));
+                    const mEnd = Math.max(mStart, Math.min(dur, nextStart));
+                    if (mEnd > mStart) {
+                        expanded.push({ start: mStart, end: mEnd, type: 'mantieni' });
+                    }
+                }
+            }
+
+            const segments = [];
+            let cursor = 0;
+
+            if (ritmoOpenStart !== null && ritmoOpenStart < dur) {
+                const firstExpStart = expanded.length > 0 ? expanded[0].start : dur;
+                if (ritmoOpenStart > 0) {
+                    segments.push({ start: 0, end: ritmoOpenStart, type: 'sella' });
+                }
+                if (firstExpStart > ritmoOpenStart) {
+                    segments.push({ start: ritmoOpenStart, end: firstExpStart, type: 'ritmo' });
+                    cursor = firstExpStart;
+                } else {
+                    cursor = ritmoOpenStart;
+                }
+            }
+
+            for (const seg of expanded) {
+                if (seg.start > cursor) {
+                    segments.push({ start: cursor, end: seg.start, type: 'sella' });
+                }
+                if (seg.end > seg.start) {
+                    segments.push({ start: seg.start, end: seg.end, type: seg.type, resistanceStep: seg.resistanceStep, resistanceBase: seg.resistanceBase });
+                    cursor = seg.end;
+                }
+            }
+
+            if (cursor < dur) {
+                const last = segments[segments.length - 1];
+                segments.push({ start: cursor, end: dur, type: last && /^running/.test(last.type) ? 'sella_mantieni' : 'mantieni' });
+            }
+
+            track.segments = segments;
+            return track;
+        }
+
+
+const CLIENT_DEFAULT='727a38fd77cf494eb67c8955d5512279';
+const $=id=>document.getElementById(id);
+const KEY='allspinning_studio_v1:project', LIB='allspinning_studio_v1:library', AUTH='allspinning_studio_v1:auth';
+const phaseDefs={unassigned:['Da assegnare','#475569'],sella:['Sella / fine lavoro','#19354c'],ritmo:['Ritmo','#9a3412'],running:['Running','#581c87'],running_hard:['Running +','#86198f'],speed_hard:['Velocità +','#b91c1c'],jump8:['Jump x 8','#1d4ed8'],jump4:['Jump x 4','#166534'],jump2:['Jump x 2','#be123c'],jump_mixed:['Jump x 8 / 4 / 2','#1e40af'],jump_mixed_short:['Jump x 4 / 2','#047857'],sella_inc:['↑ Resistenza in sella','#991b1b'],sella_dec:['↓ Resistenza in sella','#475569'],running_inc:['↑ Resistenza in running','#7e22ce'],running_dec:['↓ Resistenza in running','#6b21a8'],mantieni:['Mantieni','#78350f'],sella_mantieni:['Sella mantieni','#78350f']};
+const uid=()=>crypto.randomUUID();
+const clone=x=>JSON.parse(JSON.stringify(x));
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+let project=read(KEY,{name:'',tracks:[],selected:null}),library=read(LIB,[]);
+let position=0,playing=false,lastTick=performance.now(),chosen=null,token=null,spotifySample=null,pollBusy=false,exported='';
+function status(s){$('status').textContent=s}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(project));localStorage.setItem(LIB,JSON.stringify(library));}catch(e){status('Memoria locale non disponibile: esporta il progetto.');}}
+function changed(){exported='';$('output').value='';$('copy').disabled=$('download').disabled=true;$('exportStatus').textContent='';persist();}
+function fmt(n){return formatSeconds(Math.round(Number(n)||0))}
+function time(s){if(!/^\d{1,2}[:.][0-5]\d$/.test(String(s).trim()))return null;return parseTimeToSeconds(String(s).trim())}
+function track(){return project.tracks.find(t=>t.id===project.selected)}
+function newTrack(t={}){return {id:uid(),title:t.title||'Nuovo brano',duration:t.duration||0,bpm:t.bpm||'',rpm:t.rpm||'',ratio:t.ratio||'0.5',spotifyId:t.spotifyId||'',sourceDuration:t.sourceDuration||0,cooldown:!!t.cooldown,markers:t.markers||[{id:uid(),t:0,phase:'sella'}],original:t.original||'',dirty:!!t.dirty}}
+function ordered(t){return [...t.markers].sort((a,b)=>a.t-b.t)}
+function segments(t){const ms=ordered(t);return ms.map((m,i)=>({start:m.t,end:ms[i+1]?.t??t.duration,type:m.phase})).filter(m=>m.end>m.start)}
+function merged(segs){const arr=[];for(const s of segs){const p=arr.at(-1);if(p&&p.type===s.type&&p.end===s.start)p.end=s.end;else arr.push({start:s.start,end:s.end,type:s.type})}return arr}
+const prefix={sella:'',ritmo:'Ritmo ',running:'R ',running_hard:'R+ ',speed_hard:'V+ ',jump8:'J x 8 ',jump4:'J x 4 ',jump2:'J x 2 ',jump_mixed:'J x 8 4 2 ',jump_mixed_short:'J x 4 2 ',sella_inc:'+',sella_dec:'-',running_inc:'R +',running_dec:'R -'};
+function encode(t){
+ if(!t.title.trim()||/[\r\n]/.test(t.title)||!Number.isInteger(t.duration)||t.duration<1||t.duration>5999||!Number.isInteger(Number(t.rpm))||Number(t.rpm)<10||Number(t.rpm)>300)return {error:'Inserisci titolo, durata e RPM validi.'};
+ const header=t.title.trim()+' '+fmt(t.duration).replace(':','.')+' '+t.rpm;
+ if(t.cooldown)return {text:header+'\nDefaticamento'};
+ if(t.original&&!t.dirty){const p=parseSamsungNotes(t.original);if(p.length===1)return {text:t.original};}
+ const ms=ordered(t);if(!ms.length||ms[0].t!==0||ms.some((m,i)=>!Number.isInteger(m.t)||m.t<0||m.t>=t.duration||(i>0&&m.t===ms[i-1].t)))return {error:'Marker fuori durata o sovrapposti.'};
+ const segs=segments(t);if(segs.some(s=>s.type==='unassigned'))return {error:'Assegna tutti i marker prima di esportare.'};
+ const out=[header];let i=0;
+ const tm=n=>fmt(n).replace(':','.');
+ while(i<segs.length){const v=segs[i];
+  if(v.type==='mantieni'||v.type==='sella_mantieni'){i++;continue;}
+  if(v.type.endsWith('_inc')||v.type.endsWith('_dec')){
+   const family=v.type.split('_')[0],parts=[];let j=i;
+   while(j<segs.length&&segs[j].type.startsWith(family+'_')&&/_(inc|dec)$/.test(segs[j].type)){const z=segs[j];parts.push((z.type.endsWith('_inc')?'+':'-')+tm(z.start));j++;}
+   out.push((family==='running'?'R ':'')+parts.join(' > ')+' > '+tm(segs[j-1].end));i=j;continue;
+  }
+  if(!(v.type in prefix))return {error:'Fase non supportata: '+v.type};
+  out.push(prefix[v.type]+tm(v.start)+' > '+tm(v.end));i++;
+ }
+ const raw=out.join('\n'),parsed=parseSamsungNotes(raw);
+ const actual=parsed[0]?.segments||[];
+ if(parsed.length!==1||JSON.stringify(merged(actual))!==JSON.stringify(merged(segs)))return {error:'Combinazione non riproducibile esattamente dal parser attuale. Controlla i marker (es. Mantieni in posizione intermedia).'};
+ return {text:raw};
+}
+function fromParsed(raw){return parseSamsungNotes(raw).map(p=>newTrack({title:p.title,duration:p.durationSec,rpm:p.bpm,cooldown:p.segments.every(s=>s.type==='lesson_cooldown'),markers:p.segments.map(s=>({id:uid(),t:s.start,phase:phaseDefs[s.type]?s.type:'sella'})),original:[p.title+' '+fmt(p.durationSec).replace(':','.')+' '+p.bpm,...p.rawEvents].join('\n')}));}
+function storeLibrary(t){const key=[t.spotifyId||t.title.trim().toLowerCase(),t.duration,t.rpm,JSON.stringify(ordered(t).map(m=>[m.t,m.phase])),t.original].join('|');if(!library.some(x=>x.key===key))library.push({key,track:clone(t)});persist();}
+function selectTrack(id){project.selected=id;position=0;playing=false;chosen=null;spotifySample=null;persist();render();}
+function render(){
+ $('lessonName').value=project.name||'';$('tracks').replaceChildren();project.tracks.forEach((t,i)=>{const row=document.createElement('div');row.className='track';const b=document.createElement('button');b.textContent=(i+1)+'. '+t.title+' · '+(t.duration?fmt(t.duration):'durata?')+' · '+(t.rpm||'?')+' RPM';if(t.id===project.selected)b.className='selected';b.onclick=()=>selectTrack(t.id);row.append(b);
+ for(const [label,action] of [['↑',()=>reorder(i,-1)],['↓',()=>reorder(i,1)],['×',()=>{if(confirm('Rimuovere '+t.title+' dalla bozza?')){project.tracks=project.tracks.filter(x=>x.id!==t.id);if(project.selected===t.id)project.selected=project.tracks[0]?.id||null;changed();render()}}]]){const x=document.createElement('button');x.textContent=label;x.onclick=action;row.append(x)}$('tracks').append(row)});
+ $('libraryStatus').textContent=library.length+' versioni nella libreria personale';
+ const t=track();$('editor').hidden=!t;if(!t)return;
+ $('title').value=t.title;$('duration').value=t.duration?fmt(t.duration):'';$('bpm').value=t.bpm;$('ratio').value=t.ratio;$('rpm').value=t.rpm;$('durationNote').textContent=t.sourceDuration?'Durata da API: '+fmt(t.sourceDuration)+' · verifica la durata nella playlist Mixa.':'Durata da inserire o verificare sulla playlist Mixa.';
+ $('cooldown').textContent=t.cooldown?'Defaticamento ✓ (tocca per togliere)':'Segna defaticamento';
+ $('seek').max=Math.max(1,t.duration);$('markerSeek').max=Math.max(0,t.duration-1);position=Math.min(position,t.duration||0);drawMarkers();drawClock();
+}
+function reorder(i,d){const j=i+d;if(j<0||j>=project.tracks.length)return;[project.tracks[i],project.tracks[j]]=[project.tracks[j],project.tracks[i]];changed();render()}
+function drawMarkers(){const t=track();if(!t)return;const tl=$('timeline');tl.replaceChildren();const dur=t.duration||1;
+ for(const seg of segments(t)){const b=document.createElement('div');b.className='block';b.style.left=seg.start/dur*100+'%';b.style.width=(seg.end-seg.start)/dur*100+'%';b.style.background=phaseDefs[seg.type]?.[1]||'#475569';b.textContent=(phaseDefs[seg.type]?.[0]||seg.type)+' '+fmt(seg.end-seg.start);tl.append(b)}
+ $('markers').replaceChildren();for(const m of ordered(t)){const pin=document.createElement('div');pin.className='pin'+(m.id===chosen?' active':'');pin.style.left=m.t/dur*100+'%';const label=document.createElement('b');label.textContent=fmt(m.t);pin.append(label);tl.append(pin);const row=document.createElement('div');row.className='marker';const b=document.createElement('button');b.textContent=fmt(m.t);if(m.id===chosen)b.className='selected';b.onclick=()=>{chosen=m.id;drawMarkers()};const text=document.createElement('span');text.textContent=phaseDefs[m.phase]?.[0]||m.phase;row.append(b,text);$('markers').append(row)}
+ const head=document.createElement('div');head.id='head';tl.append(head);const m=t.markers.find(m=>m.id===chosen);$('markerEditor').hidden=!m;
+ if(m){$('markerTime').value=fmt(m.t);$('markerSeek').value=m.t;$('markerSeek').disabled=$('markerTime').disabled=$('deleteMarker').disabled=m.t===0;$('phase').value=m.phase;document.querySelectorAll('[data-move]').forEach(x=>x.disabled=m.t===0)}
+ const v=encode(t);$('validation').textContent=v.error?'Da verificare: '+v.error:'Note compatibili con l’interprete attuale.';$('validation').className='notice '+(v.error?'warn':'ok');drawClock();
+}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function spotifyMatch(t,s){return !!(t&&s&&(t.spotifyId?t.spotifyId===s.id:norm(t.title)===norm(s.name)))}
+function clockPosition(){const t=track();if(!t)return 0;if($('clockMode').value==='spotify'){if(!spotifyMatch(t,spotifySample)||performance.now()-spotifySample.at>4000)return null;return Math.min(t.duration,Math.max(0,spotifySample.sec+(spotifySample.playing?(performance.now()-spotifySample.at)/1000:0)))}return Math.min(t.duration,position)}
+function drawClock(){const t=track();if(!t)return;const p=clockPosition(),live=$('clockMode').value==='spotify';$('time').textContent=p===null?'--:--':fmt(p);$('total').textContent='/ '+fmt(t.duration);$('seek').disabled=live;$('play').disabled=live;$('back5').disabled=live;$('forward5').disabled=live;$('mark').disabled=p===null||t.duration<1||t.cooldown;$('play').textContent=playing?'Pausa timer':'Avvia timer';$('seek').value=p??0;const head=$('head');if(head)head.style.left=((p??0)/(t.duration||1))*100+'%';$('clockStatus').textContent=live?(p===null?'Avvia in Spotify il brano selezionato. Posizione non disponibile o campione scaduto.':'Tempo Spotify (non ancora calibrato per il mix)'):'Timer manuale, non riproduce musica.';}
+function editTrack(fn){const t=track();if(!t)return;fn(t);t.dirty=true;changed();render();}
+function shiftMarker(n){const t=track(),m=t?.markers.find(m=>m.id===chosen);if(!m||m.t===0)return;const next=Math.max(1,Math.min(t.duration-1,Math.round(n)));if(t.markers.some(x=>x.id!==m.id&&x.t===next)){status('Esiste già un marker a questo tempo.');drawMarkers();return;}m.t=next;t.dirty=true;changed();drawMarkers();}
+function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function showLibrary(){const el=$('library');el.replaceChildren();for(const x of library){const t=x.track,b=document.createElement('button');b.className='full';b.style.marginTop='5px';b.textContent=t.title+' · '+fmt(t.duration)+' · '+t.rpm+' RPM';b.onclick=()=>{const current=track();if(current&&norm(current.title)===norm(t.title)&&current.duration===t.duration&&String(current.rpm)===String(t.rpm)&&confirm('Riutilizzare i marker nel brano selezionato?')){current.markers=clone(t.markers);current.original=t.original;current.dirty=t.dirty;current.cooldown=t.cooldown;changed();render()}else{const item=newTrack(clone(t));project.tracks.push(item);changed();selectTrack(item.id)}};el.append(b)}if(!library.length)el.textContent='Nessun brano salvato.'}
+$('lessonName').onchange=e=>{project.name=e.target.value;changed()};
+$('addTrack').onclick=()=>{const t=newTrack();project.tracks.push(t);changed();selectTrack(t.id);$('editor').scrollIntoView({block:'start'})};
+$('title').onchange=e=>editTrack(t=>t.title=e.target.value.trim());
+$('duration').onchange=e=>{const n=time(e.target.value);if(!n){status('Durata non valida. Usa mm:ss.');render();return}if(track().markers.some(m=>m.t>=n)){status('Sposta o elimina prima i marker oltre la nuova durata.');render();return}editTrack(t=>t.duration=n)};
+$('bpm').onchange=e=>editTrack(t=>{t.bpm=e.target.value; if(Number(t.bpm)>0)t.rpm=Math.round(Number(t.bpm)*Number(t.ratio))});
+$('ratio').onchange=e=>editTrack(t=>{t.ratio=e.target.value;if(Number(t.bpm)>0)t.rpm=Math.round(Number(t.bpm)*Number(t.ratio))});
+$('rpm').onchange=e=>editTrack(t=>t.rpm=e.target.value);
+$('clockMode').onchange=()=>{playing=false;drawClock();poll()};
+$('play').onclick=()=>{if(position>=track().duration)position=0;playing=!playing;lastTick=performance.now();drawClock()};
+function seek(n){if($('clockMode').value==='manual'&&track()){position=Math.max(0,Math.min(track().duration,n));drawClock()}}
+$('back5').onclick=()=>seek(position-5);$('forward5').onclick=()=>seek(position+5);$('seek').oninput=e=>seek(Number(e.target.value));$('timeline').onclick=e=>{const r=$('timeline').getBoundingClientRect();seek((e.clientX-r.left)/r.width*track().duration)};
+$('mark').onclick=()=>{const t=track(),p=clockPosition();if(!t||p===null||!t.duration||t.cooldown)return;const n=Math.max(0,Math.min(t.duration-1,Math.round(p-Math.max(0,Math.min(10,Number($('latency').value)||0)))));let m=t.markers.find(x=>x.t===n);if(!m){m={id:uid(),t:n,phase:'unassigned'};t.markers.push(m);t.dirty=true;changed()}chosen=m.id;drawMarkers()};
+for(const [v,[label]] of Object.entries(phaseDefs)){$('phase').add(new Option(label,v))}
+$('phase').onchange=e=>{const t=track(),m=t?.markers.find(x=>x.id===chosen);if(m){m.phase=e.target.value;t.dirty=true;changed();drawMarkers()}};
+$('markerTime').onchange=e=>{const n=time(e.target.value);if(n!==null)shiftMarker(n);else drawMarkers()};
+$('markerSeek').onchange=e=>shiftMarker(Number(e.target.value));
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const m=track()?.markers.find(x=>x.id===chosen);if(m)shiftMarker(m.t+Number(b.dataset.move))});
+$('deleteMarker').onclick=()=>{const t=track(),m=t?.markers.find(x=>x.id===chosen);if(m&&m.t>0){t.markers=t.markers.filter(x=>x.id!==chosen);chosen=null;t.dirty=true;changed();drawMarkers()}};
+$('cooldown').onclick=()=>editTrack(t=>t.cooldown=!t.cooldown);
+$('saveLibrary').onclick=()=>{const t=track(),v=encode(t);if(v.error){status(v.error);return}storeLibrary(t);$('libraryStatus').textContent=library.length+' versioni nella libreria personale';status('Brano salvato nella libreria Studio.')};
+$('libraryOpen').onclick=()=>{const el=$('library');el.hidden=!el.hidden;if(!el.hidden)showLibrary()};
+$('importText').onclick=()=>{const ts=fromParsed($('importNotes').value);if(!ts.length){status('Nessun brano riconosciuto.');return}if(project.tracks.length&&!confirm('Aggiungere '+ts.length+' brani alla bozza?'))return;project.tracks.push(...ts);changed();selectTrack(ts[0].id);status('Note importate. Gli originali rimangono invariati.')};
+$('backupFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const rows=JSON.parse(await f.text());if(!Array.isArray(rows))throw Error('Formato backup non riconosciuto');let count=0;for(const row of rows){if(typeof row.notes==='string')for(const t of fromParsed(row.notes)){storeLibrary(t);count++}}status(count+' brani letti dal backup; '+library.length+' versioni in libreria.');render()}catch(e){status(e.message)}};
+$('generate').onclick=()=>{const out=[],errors=[];for(const t of project.tracks){const v=encode(t);if(v.error)errors.push(t.title+': '+v.error);else out.push(v.text)}if(!project.tracks.length)errors.push('Aggiungi almeno un brano.');if(errors.length){$('exportStatus').textContent=errors.join('\n');return}exported=out.join('\n\n');$('output').value=exported;$('copy').disabled=$('download').disabled=false;$('exportStatus').textContent=out.length+' brani verificati. Incolla in AllSpinning > Note / Scaletta.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(exported);status('Note copiate.')}catch(e){$('output').select();status('Seleziona e copia manualmente le note.')}};
+$('download').onclick=()=>download('allspinning-note.txt',exported,'text/plain;charset=utf-8');
+$('projectBackup').onclick=()=>download('allspinning-studio.json',JSON.stringify({version:1,project,library},null,2),'application/json');
+$('projectFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(x.version!==1||!Array.isArray(x.project?.tracks)||!Array.isArray(x.library))throw Error('Backup Studio non valido');const valid=t=>t&&typeof t.title==='string'&&typeof t.id==='string'&&Array.isArray(t.markers)&&t.markers.every(m=>m&&typeof m.id==='string'&&Number.isInteger(m.t)&&m.phase in phaseDefs);if(!x.project.tracks.every(valid)||!x.library.every(v=>v&&typeof v.key==='string'&&valid(v.track)))throw Error('Dati non validi');if(!confirm('Sostituire la bozza Studio e unire le librerie?'))return;project=x.project;for(const v of x.library)if(!library.some(k=>k.key===v.key))library.push(v);changed();render()}catch(e){status(e.message)}};
+const redirect=location.origin+location.pathname;$('redirect').value=redirect;$('client').value=CLIENT_DEFAULT;
+function b64(a){return btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+$('login').onclick=async()=>{try{persist();const client=$('client').value.trim(),verifier=b64(crypto.getRandomValues(new Uint8Array(48))),state=b64(crypto.getRandomValues(new Uint8Array(24)));if(!client)throw Error('Client ID mancante');const challenge=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));sessionStorage.setItem(AUTH,JSON.stringify({client,verifier,state}));location.assign('https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:client,response_type:'code',redirect_uri:redirect,code_challenge_method:'S256',code_challenge:challenge,state,scope:'user-read-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative'}))}catch(e){$('spotifyStatus').textContent=e.message}};
+async function callback(){const q=new URLSearchParams(location.search);if(!q.has('code')&&!q.has('error'))return;history.replaceState({},'',location.pathname);try{const a=JSON.parse(sessionStorage.getItem(AUTH)||'null');sessionStorage.removeItem(AUTH);if(!a||q.get('state')!==a.state)throw Error('Autorizzazione non valida. Riprova.');if(q.has('error'))throw Error(q.get('error'));const response=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:a.client,grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirect,code_verifier:a.verifier})});const data=await response.json();if(!response.ok||!data.access_token)throw Error(data.error_description||'Autorizzazione non riuscita');token=data.access_token;$('spotifyStatus').textContent='Spotify collegato in sola lettura.';poll()}catch(e){$('spotifyStatus').textContent=e.message}}
+async function api(path){if(!token)throw Error('Collega prima Spotify.');const u=new URL(path,'https://api.spotify.com');if(u.origin!=='https://api.spotify.com')throw Error('URL API non valido');const res=await fetch(u,{headers:{Authorization:'Bearer '+token}});if(res.status===204)return null;if(!res.ok){if(res.status===401){token=null;$('spotifyStatus').textContent='Sessione scaduta: ricollega Spotify.'}throw Error('Spotify HTTP '+res.status)}return res.json()}
+$('importPlaylist').onclick=async()=>{try{const raw=$('playlistUrl').value.trim(),m=raw.match(/(?:playlist[/:])([A-Za-z0-9]+)(?:[?/#]|$)/);if(!m)throw Error('Incolla un link playlist Spotify valido.');$('importPlaylist').disabled=true;const ts=[];let skipped=0,next='/v1/playlists/'+m[1]+'/items?limit=50',pages=0;while(next&&pages++<30){let data;try{data=await api(next)}catch(e){if(pages===1&&/HTTP 404/.test(e.message))data=await api('/v1/playlists/'+m[1]+'/tracks?limit=50');else throw e}for(const row of data?.items||[]){const t=row.item||row.track;if(t?.type!=='track'||!t.name||!t.duration_ms){skipped++;continue}ts.push(newTrack({title:t.name,duration:Math.round(t.duration_ms/1000),sourceDuration:Math.round(t.duration_ms/1000),spotifyId:t.id||''}))}next=data?.next}if(!ts.length)throw Error('Nessun brano importabile.');if(project.tracks.length&&!confirm('Aggiungere '+ts.length+' brani alla bozza?'))return;project.tracks.push(...ts);changed();selectTrack(ts[0].id);status(ts.length+' brani importati. '+skipped+' non disponibili. Verifica durata Mixa e BPM.')}catch(e){status('Importazione: '+e.message)}finally{$('importPlaylist').disabled=false}};
+async function poll(){if(!token||pollBusy||$('clockMode').value!=='spotify')return;pollBusy=true;try{const d=await api('/v1/me/player');spotifySample=d?.item&&Number.isFinite(d.progress_ms)?{id:d.item.id,name:d.item.name,sec:d.progress_ms/1000,at:performance.now(),playing:!!d.is_playing}:null}catch(e){spotifySample=null;$('spotifyStatus').textContent=e.message}finally{pollBusy=false;drawClock()}}
+setInterval(poll,1000);setInterval(()=>{const now=performance.now();if(playing&&$('clockMode').value==='manual'&&track()){position=Math.min(track().duration,position+(now-lastTick)/1000);if(position>=track().duration)playing=false}lastTick=now;drawClock()},100);
+render();callback();
+</script></body></html>
