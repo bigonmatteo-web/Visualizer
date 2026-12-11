@@ -3640,17 +3640,17 @@ function noteEditorCheckBar(){
         function archiveToggleAuto(){archiveSetPref('autoBackup',archiveEl('archiveAutoBackup').checked);if(archiveEl('archiveAutoBackup').checked)archiveScheduleBackup();else clearTimeout(archiveTimer);}
         function archiveScheduleBackup(){if(!archiveReady||!archivePref('autoBackup',false))return;clearTimeout(archiveTimer);archiveTimer=setTimeout(()=>{if(archiveWriteBusy){archiveScheduleBackup();return}if(archiveReady&&archivePref('autoBackup',false))void archiveSaveBackup(true)},1800);}
         function archiveFilename(base,extension){const safe=String(base||'allspinning').replace(/[^a-zA-Z0-9_ -]/g,'_').trim().slice(0,70)||'allspinning';return safe+'_'+new Date().toISOString().replace(/[:.]/g,'-')+'_'+crypto.randomUUID().slice(0,8)+'.'+extension;}
-        async function archiveWrite(kind,name,content){const dir=await archiveDir(kind);try{await dir.getFileHandle(name);throw Error('File già presente, nessuna sovrascrittura.');}catch(e){if(e.name!=='NotFoundError')throw e}const handle=await dir.getFileHandle(name,{create:true});if(typeof handle.createWritable!=='function')throw Error('Scrittura diretta non supportata da questo browser.');const writer=await handle.createWritable();try{await writer.write(content);await writer.close()}catch(e){try{await writer.abort()}catch(_){}throw e}return name;}
+        async function archiveWrite(kind,name,content){if(typeof window.FileSystemFileHandle!=='function'||typeof window.FileSystemFileHandle.prototype.createWritable!=='function')throw Error('Scrittura diretta non supportata da questo browser.');const dir=await archiveDir(kind);try{await dir.getFileHandle(name);throw Error('File già presente, nessuna sovrascrittura.');}catch(e){if(e.name!=='NotFoundError')throw e}const handle=await dir.getFileHandle(name,{create:true});if(typeof handle.createWritable!=='function')throw Error('Scrittura diretta non supportata da questo browser.');const writer=await handle.createWritable();try{await writer.write(content);await writer.close()}catch(e){try{await writer.abort()}catch(_){}throw e}return name;}
         async function archiveSaveBackup(automatic){
             if(archiveWriteBusy){if(!automatic)archiveWriteStatus('Un salvataggio è già in corso.');return;}
-            archiveWriteBusy=true;
+            archiveWriteBusy=true;let saved=false;
             try{
                 const payload=JSON.stringify(state.lessons,null,2);if(automatic&&payload===archiveLastBackup)return;
                 const name=await archiveWrite('backup',archiveFilename('backup_lezioni_spinning','json'),payload);
-                archiveLastBackup=payload;
-                archiveWriteStatus((automatic?'Backup automatico: ':'Backup salvato: ')+name);await archiveRefresh();
+                archiveLastBackup=payload;saved=true;
+                archiveWriteStatus((automatic?'Backup automatico: ':'Backup salvato: ')+name);try{await archiveRefresh()}catch(e){archiveStatus('Backup salvato; aggiorna elenco: '+e.message)}
             }catch(e){archiveWriteStatus('Backup non salvato: '+e.message);}
-            finally{archiveWriteBusy=false;if(archiveReady&&archivePref('autoBackup',false)&&archiveLastBackup&&archiveLastBackup!==JSON.stringify(state.lessons,null,2))archiveScheduleBackup();}
+            finally{archiveWriteBusy=false;if(saved&&archiveReady&&archivePref('autoBackup',false)&&archiveLastBackup!==JSON.stringify(state.lessons,null,2))archiveScheduleBackup();}
         }
         async function archiveSaveLesson(){
             if(archiveWriteBusy){archiveWriteStatus('Un salvataggio è già in corso.');return;}
