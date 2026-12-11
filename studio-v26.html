@@ -1,0 +1,757 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AllSpinning Studio V2.6</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080e19;color:#f1f5f9;font:15px system-ui,sans-serif}main{max-width:880px;margin:auto;padding:12px}h1{font-size:26px;margin:6px 0}h2{font-size:18px;margin:0 0 12px}p{line-height:1.45}small,.muted{color:#a7b6c9}section{background:#111c2c;border:1px solid #334155;border-radius:16px;padding:13px;margin:12px 0}button,input,select,textarea{font:inherit;color:inherit;background:#1e293b;border:1px solid #475569;border-radius:9px;padding:10px;min-width:0}button{cursor:pointer;font-weight:700}button:disabled{opacity:.45}button.primary{background:#0369a1;border-color:#0284c7}button.good{background:#166534}button.danger{background:#7f1d1d}input,select,textarea{width:100%}textarea{min-height:100px;resize:vertical;font-family:monospace}label{display:block;color:#b9c9dc;font-size:13px;margin:6px 0}label input,label select{display:block;margin-top:5px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.clock{font:800 36px ui-monospace,monospace;color:#38bdf8}.tag{color:#fbbf24;font-size:12px;font-weight:700}.track{display:flex;gap:6px;align-items:center;margin:5px 0}.track>button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}.selected{outline:2px solid #38bdf8}#timeline{position:relative;height:90px;touch-action:pan-y;background:#0b1220;border:1px solid #334155;border-radius:8px;margin:14px 0 4px;overflow:hidden}#timeline .block{position:absolute;top:44px;height:44px;display:grid;place-items:center;overflow:hidden;font-size:10px;font-weight:800;border-right:1px solid #94a3b8;text-align:center}#timeline .pin{position:absolute;top:0;bottom:0;width:2px;background:#a5b4fc;pointer-events:none}#timeline .pin b{position:absolute;top:2px;left:2px;font:10px monospace;color:#f8fafc;white-space:nowrap}#timeline .pin.active{background:#facc15;width:3px}#head{position:absolute;top:22px;bottom:0;width:2px;background:white;pointer-events:none;z-index:5}.marker{margin:6px 0;display:grid;grid-template-columns:80px 1fr;gap:6px;align-items:center}.notice{padding:9px;background:#0c1421;border-radius:8px;color:#cbd5e1;white-space:pre-wrap;overflow-wrap:anywhere}.warn{color:#fbbf24}.ok{color:#86efac}details summary{cursor:pointer;font-weight:700}details{margin:10px 0}input[type=range]{padding:0;accent-color:#38bdf8}a{color:#7dd3fc}.full{width:100%}[hidden]{display:none!important}
+#profileScroll{overflow-x:auto;background:#0b1220;border:1px solid #334155;border-radius:10px;margin:12px 0;overscroll-behavior-x:contain}#profileSvg{display:block;touch-action:none;user-select:none;min-width:100%;height:230px}#profileSvg text{pointer-events:none;font-family:system-ui,sans-serif}#profileSvg circle{cursor:grab}#profileSvg circle:active{cursor:grabbing}.profileModes button{flex:1 1 0;font-size:13px;padding:10px 5px}#profileInfo{min-height:44px}.profileHint{font-size:12px;color:#a7b6c9}.profileActions button{font-size:13px}.profileActions{margin:8px 0}
+/* Compact mobile workspace. No changes to exercise parser or profile geometry. */
+#studioNav{position:sticky;top:0;z-index:20;background:#080e19;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px 0 6px}
+#studioNav button{font-size:12px;padding:11px 3px;white-space:nowrap}#studioNav button[aria-pressed=true]{background:#075985;border-color:#38bdf8}
+.studioPane.studioOff{display:none!important}#activeSong{font-size:13px;color:#cbd5e1;padding:6px 0;overflow-wrap:anywhere}
+#status:empty{display:none}#status{margin:4px 0;font-size:13px}
+#songSwitcher{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;margin-bottom:8px}#songSwitcher button{padding:9px 3px}#songSwitcher select{font-size:13px}
+#songMeta{border:1px solid #334155;border-radius:10px;padding:9px;margin:6px 0 10px}#songMeta summary{color:#7dd3fc;font-size:14px}#cadenceStatus,#durationNote,#clockStatus,#validation{font-size:13px;margin:7px 0}#cadenceStatus{padding:6px}
+#markerListPanel{margin:6px 0}#markers{max-height:210px;overflow:auto;overscroll-behavior:contain}
+.marker{grid-template-columns:70px 1fr;margin:3px 0;font-size:13px}.marker button{padding:7px 4px;min-height:36px}
+#markerEditor{border:1px solid #334155;border-radius:10px;padding:8px;margin:8px 0}
+#timeline{height:104px;margin:9px 0}#timeline .block{top:58px;height:44px}#timeline .pin b{padding:1px 2px;background:#0b1220;font-size:10px;z-index:2}#timeline .pin.active b{color:#facc15;z-index:4}
+#head{top:44px}#mark{min-height:48px;font-size:16px;margin-top:8px}
+#markBar{position:sticky;bottom:0;background:#111c2c;padding:3px 0 6px;z-index:8}
+#markerQuick{font-size:13px}#profileSection h2{margin-bottom:6px}
+@media(max-width:600px){main{padding:8px}h1{font-size:21px}section{padding:10px;margin:8px 0}h2{font-size:16px;margin:0 0 8px}button,input,select{padding:9px;font-size:14px}label{margin:4px 0;font-size:12px}.row{gap:5px}.grid{gap:5px}.notice{padding:7px}.clock{font-size:32px}.track{gap:4px}.track>button:not(:first-child){padding:9px 7px}.profileHint{font-size:11px}}
+</style></head><body><main><span class="tag">STUDIO V2.6 · COLLAUDO INDIPENDENTE</span><h1>AllSpinning Studio</h1><small>Studia la musica, segna i cambi, genera le note. Archivio separato dall'app ufficiale.</small>
+<nav id="studioNav" aria-label="Sezioni Studio"><button data-pane="playlist" aria-pressed="true">Playlist</button><button data-pane="study" aria-pressed="false">Marker</button><button data-pane="profile" aria-pressed="false">Grafico</button><button data-pane="export" aria-pressed="false">Esporta</button></nav><div id="activeSong"></div><div id="spotifyBadge" class="notice" role="status" style="font-size:13px;margin:3px 0">● Spotify non collegato</div><div id="status" class="notice" role="status"></div><section id="playlistPane" class="studioPane"><h2>1 · Playlist e brani</h2><label>Nome lezione<input id="lessonName" placeholder="All spinning 015"></label><details id="spotifyPanel" open><summary id="spotifySummary">Spotify · Non collegato</summary>
+<p id="spotifyStatus" class="notice" role="status">Non collegato</p>
+<button id="login" class="primary full" type="button">Collega Spotify</button>
+<button id="logout" class="full" type="button" hidden>Scollega Spotify da Studio</button>
+<div id="playlistChooser" hidden>
+<h2 style="margin-top:14px">Le mie playlist</h2>
+<button id="refreshPlaylists" class="full" type="button">Aggiorna elenco playlist</button>
+<label>Cerca playlist<input id="playlistFilter" type="search" placeholder="Es. All spinning"></label>
+<label>Scegli playlist<select id="myPlaylist"><option value="">Seleziona una playlist</option></select></label>
+<p id="playlistListStatus" class="muted" role="status"></p>
+<button id="importPlaylist" class="primary full" disabled>Importa playlist selezionata</button>
+<details><summary>Oppure incolla un link Spotify</summary><label>Link della tua playlist<input id="playlistUrl" placeholder="https://open.spotify.com/playlist/..."></label><button id="importLink" class="full">Importa dal link</button></details>
+<p class="muted" style="font-size:12px">Sostituisce la playlist di lavoro dopo conferma. La libreria personale rimane invariata.</p>
+</div>
+<button id="restorePreviousPlaylist" class="full" hidden>Ripristina playlist precedente</button>
+<details><summary>Impostazioni collegamento</summary><p class="muted">Accesso in sola lettura. I BPM del mix non sono restituiti dall'API documentata: inserisci quelli che vedi in Mixa. Verifica le durate importate.</p><label>Client ID Spotify<input id="client" autocomplete="off"></label><label>Redirect URI da aggiungere in Spotify Developer<input id="redirect" readonly></label></details>
+</details>
+<details><summary>Importa note o archivio esistente</summary><label>Incolla note AllSpinning<textarea id="importNotes" placeholder="Titolo 4.29 64 ..."></textarea></label><button id="importText">Importa note nella bozza</button><label>Backup JSON delle lezioni (solo lettura)<input type="file" id="backupFile" accept=".json,application/json"></label><p class="muted">Il backup costruisce la libreria, non modifica le lezioni originali.</p></details>
+<div id="tracks"></div><button id="addTrack" class="primary full">+ Aggiungi brano</button><p id="libraryStatus" class="muted"></p><button id="libraryOpen">Libreria brani</button><div id="library" hidden></div></section>
+<section id="editor" class="studioPane studioOff" hidden><h2>2 · Studia il brano</h2><div id="songSwitcher"><button id="songPrev" aria-label="Brano precedente">‹</button><select id="songSelect" aria-label="Seleziona brano"></select><button id="songNext" aria-label="Brano successivo">›</button></div><details id="songMeta" open><summary id="songMetaSummary">Durata e cadenza</summary><label>Titolo<input id="title"></label><div class="grid"><label>Durata effettiva (mm:ss)<input id="duration" placeholder="04:15"></label><label>BPM Spotify Mix<input id="bpm" type="number" min="1" max="350" placeholder="Es. 128"></label><label>Pedalata<select id="ratio"><option value="0.5">Metà BPM</option><option value="1">BPM interi</option></select></label><label>RPM da usare<input id="rpm" type="number" min="10" max="300" inputmode="numeric" placeholder="Inserisci RPM"></label></div><button id="confirmCadence" class="primary full" type="button">Conferma cadenza</button><p id="cadenceStatus" class="notice" role="status"></p><p id="durationNote" class="muted"></p></details><div class="row"><strong class="clock" id="time">00:00</strong><span id="total" class="muted"></span></div><label>Sorgente tempo<select id="clockMode"><option value="manual">Timer manuale / prova</option><option value="spotify">Spotify in ascolto (sperimentale)</option></select></label><div class="row"><button id="play">Avvia timer</button><button id="back5">−5 s</button><button id="forward5">+5 s</button></div><input id="seek" type="range" min="0" max="269" step="1" value="0" aria-label="Posizione tempo"><div id="timeline" aria-label="Timeline marker"></div><div id="markBar"><button id="mark" class="primary full">+ Marker al tempo attuale</button></div><p id="clockStatus" class="notice"></p><details><summary>Impostazioni tempo e ritardo</summary><label>Compensazione ritardo tocco (secondi)<input id="latency" type="number" min="0" max="10" step=".1" value="0"></label><p class="muted">In manuale tocca la timeline per spostare il timer. In Spotify usa i controlli di Spotify.</p></details>
+<h2>3 · Assegna e correggi</h2><div id="markerListPanel"><div id="markerQuick" class="muted"></div><div id="markers"></div></div><div id="markerEditor" hidden><label>Tempo marker (mm:ss)<input id="markerTime"></label><input id="markerSeek" type="range" min="0" max="269" step="1" aria-label="Sposta marker"><div class="grid4"><button data-move="-5">−5 s</button><button data-move="-1">−1 s</button><button data-move="1">+1 s</button><button data-move="5">+5 s</button></div><label>Da questo marker inizia<select id="phase"></select></label><button id="deleteMarker" class="danger">Elimina marker</button></div><div class="row"><button id="cooldown">Segna defaticamento</button><button id="saveLibrary" class="good">Salva nella libreria · V2.6</button></div><p id="validation" class="notice"></p><button id="fixTrackFields" class="full" hidden>Controlla titolo, durata e RPM</button><p id="libraryFeedback" class="notice" role="status" hidden></p></section>
+<section id="profileSection" class="studioPane studioOff"><h2>4 · Disegna il grafico LEZIONE</h2><p class="muted">Profilo manuale del carico, indipendente dagli esercizi e dal grafico BRANO. Trascina i puntini: in alto più intenso, in basso più leggero.</p><div class="row profileModes"><button data-pmode="single">Brano</button><button data-pmode="range">Più brani</button><button data-pmode="all">Lezione</button></div><div id="profileRange" class="grid" hidden><label>Da<select id="profileFrom"></select></label><label>A<select id="profileTo"></select></label></div><div id="profileEmpty" class="notice" hidden>Aggiungi almeno un brano con durata valida.</div><div id="profileControls"><div class="row profileActions"><button id="profileZoomOut">− Zoom</button><button id="profileZoomIn">+ Zoom</button><button id="profileFit">Adatta</button><button id="profileUndo">Annulla</button></div><div id="profileScroll"><svg id="profileSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" role="img" aria-label="Editor grafico della lezione"></svg></div><p id="profileInfo" class="notice">Tocca un punto per vedere il brano, il tempo e l'intensità.</p><div class="row profileActions"><button class="primary" id="profileAdd">+ Aggiungi punto</button><button id="profileDelete">Elimina punto</button></div><div class="grid"><label>Tempo nel brano<input id="profileTime" placeholder="mm:ss"></label><label>Intensità (0–10)<input id="profileLevel" type="number" min="0" max="10" step=".1"></label></div><div class="row"><button id="profileEarlier">−1 s</button><button id="profileLater">+1 s</button><button id="profileLower">− Intensità</button><button id="profileHigher">+ Intensità</button></div><p id="profileProgress" class="muted"></p><button id="profileConfirm" class="good full">Conferma i profili visualizzati</button><p class="profileHint">I profili nuovi partono da una linea neutra a 5/10. I punti di confine sono condivisi tra i brani adiacenti per una curva continua. Il defaticamento è escluso dal grafico generale.</p></div></section>
+<section id="exportPane" class="studioPane studioOff"><h2>5 · Esporta per AllSpinning</h2><p class="muted">Le note vengono controllate con lo stesso interprete dell'app ufficiale. Le combinazioni non traducibili vengono segnalate.</p><button class="primary full" id="generate">Genera e verifica note</button><textarea id="output" readonly placeholder="Qui compariranno le note generate"></textarea><p id="exportStatus" class="notice"></p><div class="row"><button id="copy" disabled>Copia note</button><button id="download" disabled>Scarica TXT</button></div><button id="exportProfile" class="primary full" disabled>Esporta profilo LEZIONE (JSON)</button><p class="muted">Il JSON comprende note e profilo manuale; la lettura nell’app ufficiale non è ancora attiva. Le note TXT sono già utilizzabili.</p><button id="projectBackup">Esporta progetto Studio</button><label>Ripristina progetto Studio<input id="projectFile" type="file" accept=".json,application/json"></label></section></main><script>
+"use strict";
+        function parseTimeToSeconds(timeStr) {
+            if (!timeStr) return null;
+            const cleaned = timeStr.trim().replace(',', '.');
+            const parts = cleaned.split(/[:.]/);
+            if (parts.length !== 2) return null;
+            const mins = parseInt(parts[0], 10);
+            const secs = parseInt(parts[1], 10);
+            if (isNaN(mins) || isNaN(secs)) return null;
+            return mins * 60 + secs;
+        }
+
+        function formatSeconds(sec) {
+            const s = Math.max(0, Math.floor(sec));
+            const mins = Math.floor(s / 60);
+            const rem = s % 60;
+            return String(mins).padStart(2, '0') + ':' + String(rem).padStart(2, '0');
+        }
+
+        function parseSamsungNotes(rawText) {
+            const lines = rawText.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(function(l) { return l.length > 0; });
+            const tracks = [];
+            let currentTrack = null;
+
+            const headerRegex = /^(.*?)\s+(?:(\d{1,2}[:.]\d{2})\s+(\d{2,3})|(\d{2,3})\s+(\d{1,2}[:.]\d{2}))$/;
+
+            for (let li = 0; li < lines.length; li++) {
+                const line = lines[li];
+                const coolHeader = /^defaticamento$/i.test(lines[li+1] || '') ? line.match(/^(.+?)\s+(\d{1,2}[:.]\d{2})$/) : null;
+                const headerMatch = line.match(headerRegex) || (coolHeader ? [line,coolHeader[1],coolHeader[2],'60'] : null);
+                if (headerMatch) {
+                    if (currentTrack) {
+                        tracks.push(finalizeTrackSegments(currentTrack));
+                    }
+                    const title = headerMatch[1].trim();
+                    const durStr = headerMatch[2] || headerMatch[5];
+                    const bpmStr = headerMatch[3] || headerMatch[4];
+                    const durationSec = parseTimeToSeconds(durStr) || 180;
+                    const bpm = parseInt(bpmStr, 10) || 120;
+
+                    currentTrack = {
+                        title: title,
+                        durationSec: durationSec,
+                        bpm: bpm,
+                        rawEvents: []
+                    };
+                } else if (currentTrack) {
+                    currentTrack.rawEvents.push(line);
+                }
+            }
+
+            if (currentTrack) {
+                tracks.push(finalizeTrackSegments(currentTrack));
+            }
+
+            return tracks;
+        }
+
+        function notePhase(prefix) {
+            const p = prefix.toUpperCase().replace(/\s+/g, '');
+            if (p === 'R+') return 'running_hard';
+            if (p === 'V+') return 'speed_hard';
+            if (p === 'R') return 'running';
+            if (p === 'JX8') return 'jump8';
+            if (p === 'JX4') return 'jump4';
+            if (p === 'JX2') return 'jump2';
+            if (/^JX[842]{2,}$/.test(p)) return p.includes('8') ? 'jump_mixed' : 'jump_mixed_short';
+            return 'sella';
+        }
+
+        function finalizeTrackSegments(track) {
+            const dur = track.durationSec;
+            if (track.rawEvents.some(l => /^defaticamento$/i.test(String(l).trim()))) {
+                track.segments = [{start:0,end:dur,type:'lesson_cooldown'}];
+                return track;
+            }
+            const rawIntervals = [];
+            let ritmoOpenStart = null;
+
+            for (const line of track.rawEvents) {
+                const openRitmoMatch = line.match(/^(?:ri|ritmo)\s+(\d{1,2}[:.]\d{2})$/i);
+                if (openRitmoMatch) {
+                    ritmoOpenStart = parseTimeToSeconds(openRitmoMatch[1]);
+                    continue;
+                }
+
+                if (line.indexOf('>') !== -1) {
+                    let prefix = '';
+                    let timePart = line;
+
+                    const prefixMatch = line.match(/^(ri|ritmo|V\s+resistenza|J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+(.*)$/i);
+                    if (prefixMatch) {
+                        prefix = prefixMatch[1].toUpperCase().replace(/\s+/g, '');
+                        timePart = prefixMatch[2];
+                    }
+
+                    const signedPoints = timePart.split('>').map(function(p) { return p.trim(); });
+                    const points = signedPoints.map(p => p.replace(/^[+-]\s*/, ''));
+                    if (prefix === 'VRESISTENZA' || ((prefix === 'RI' || prefix === 'RITMO') && points.length >= 3) || signedPoints.some(p => /^[+-]/.test(p))) {
+                        const base = /^(RI|RITMO)$/.test(prefix) ? 'ritmo' : notePhase(prefix);
+                        let step = 0;
+                        for (let i=0;i<points.length;i++) {
+                            const signed = /^[+-]/.test(signedPoints[i]);
+                            if (i===points.length-1 && !signed) break;
+                            const start = parseTimeToSeconds(points[i]);
+                            if (start===null) continue;
+                            const change = signed ? (signedPoints[i][0]==='-'?-1:1) : (i>0?1:0);
+                            step += change;
+                            const family = base==='ritmo'?'ritmo':base==='running'?'running':'sella';
+                            const type = change===0?base:family+(change>0?'_inc':'_dec');
+                            rawIntervals.push({start,end:points[i+1]?parseTimeToSeconds(points[i+1]):null,type,resistanceStep:step,resistanceBase:base});
+                        }
+                        continue;
+                    }
+
+                    if (prefix === 'RI' || prefix === 'RITMO') {
+                        const t1 = parseTimeToSeconds(points[0]);
+                        const t2 = points[1] ? parseTimeToSeconds(points[1]) : null;
+                        if (t1 !== null) {
+                            rawIntervals.push({ start: t1, end: t2, type: 'ritmo', isMantieniTrigger: true });
+                        }
+                        continue;
+                    }
+
+                    let baseType = notePhase(prefix);
+
+                    if (points.length === 2) {
+                        const start = parseTimeToSeconds(points[0]);
+                        const end = points[1] ? parseTimeToSeconds(points[1]) : null;
+                        if (start !== null) {
+                            rawIntervals.push({ start: start, end: end, type: baseType });
+                        }
+                    } else if (points.length >= 3) {
+                        let resistanceStep = 0;
+                        for (let i = 0; i < points.length - 1; i++) {
+                            const s = parseTimeToSeconds(points[i]);
+                            const e = points[i + 1] ? parseTimeToSeconds(points[i + 1]) : null;
+                            if (s !== null) {
+                                let segType = baseType;
+                                if (i >= 1) {
+                                    const down = /^-/.test(signedPoints[i]);
+                                    resistanceStep += down ? -1 : 1;
+                                    if (baseType === 'running') segType = down ? 'running_dec' : 'running_inc';
+                                    else if (baseType === 'sella') segType = down ? 'sella_dec' : 'sella_inc';
+                                }
+                                rawIntervals.push({ start: s, end: e, type: segType, resistanceStep: /^(sella|running)$/.test(baseType) ? resistanceStep : undefined, resistanceBase: baseType });
+                            }
+                        }
+                    }
+                } else {
+                    const singleMatch = line.match(/^(?:(J\s*x\s*[842](?:\s+[842])*|R\+?|V\+)\s+)?(\d{1,2}[:.]\d{2})$/i);
+                    if (singleMatch) {
+                        const pfx = (singleMatch[1] || '').toUpperCase().replace(/\s+/g, '');
+                        const s = parseTimeToSeconds(singleMatch[2]);
+                        let segType = notePhase(pfx);
+                        if (s !== null) {
+                            rawIntervals.push({ start: s, end: null, type: segType });
+                        }
+                    }
+                }
+            }
+
+            if (rawIntervals.length === 0 && ritmoOpenStart === null) {
+                track.segments = [{ start: 0, end: dur, type: 'cooldown' }];
+                return track;
+            }
+
+            rawIntervals.sort(function(a, b) { return a.start - b.start; });
+
+            const expanded = [];
+            for (let i = 0; i < rawIntervals.length; i++) {
+                const iv = rawIntervals[i];
+                const nextStart = (i + 1 < rawIntervals.length) ? rawIntervals[i + 1].start : dur;
+                const s = Math.max(0, Math.min(dur, iv.start));
+                let e = (iv.end !== null) ? iv.end : nextStart;
+                e = Math.max(s, Math.min(dur, e));
+
+                if (e > s) {
+                    expanded.push({ start: s, end: e, type: iv.type, resistanceStep: iv.resistanceStep, resistanceBase: iv.resistanceBase });
+                }
+
+                if (iv.isMantieniTrigger && iv.end !== null) {
+                    const mStart = Math.max(e, Math.min(dur, iv.end));
+                    const mEnd = Math.max(mStart, Math.min(dur, nextStart));
+                    if (mEnd > mStart) {
+                        expanded.push({ start: mStart, end: mEnd, type: 'mantieni' });
+                    }
+                }
+            }
+
+            const segments = [];
+            let cursor = 0;
+
+            if (ritmoOpenStart !== null && ritmoOpenStart < dur) {
+                const firstExpStart = expanded.length > 0 ? expanded[0].start : dur;
+                if (ritmoOpenStart > 0) {
+                    segments.push({ start: 0, end: ritmoOpenStart, type: 'sella' });
+                }
+                if (firstExpStart > ritmoOpenStart) {
+                    segments.push({ start: ritmoOpenStart, end: firstExpStart, type: 'ritmo' });
+                    cursor = firstExpStart;
+                } else {
+                    cursor = ritmoOpenStart;
+                }
+            }
+
+            for (const seg of expanded) {
+                if (seg.start > cursor) {
+                    segments.push({ start: cursor, end: seg.start, type: 'sella' });
+                }
+                if (seg.end > seg.start) {
+                    segments.push({ start: seg.start, end: seg.end, type: seg.type, resistanceStep: seg.resistanceStep, resistanceBase: seg.resistanceBase });
+                    cursor = seg.end;
+                }
+            }
+
+            if (cursor < dur) {
+                const last = segments[segments.length - 1];
+                segments.push({ start: cursor, end: dur, type: last && /^running/.test(last.type) ? 'sella_mantieni' : 'mantieni' });
+            }
+
+            track.segments = segments;
+            return track;
+        }
+
+
+const CLIENT_DEFAULT='727a38fd77cf494eb67c8955d5512279';
+const $=id=>document.getElementById(id);
+const KEY='allspinning_studio_v1:project', LIB='allspinning_studio_v1:library', AUTH='allspinning_studio_v1:auth';
+const phaseDefs={unassigned:['Da assegnare','#475569'],sella:['Sella / fine lavoro','#19354c'],ritmo:['Ritmo','#9a3412'],running:['Running','#581c87'],running_hard:['Running +','#86198f'],speed_hard:['Velocità +','#b91c1c'],jump8:['Jump x 8','#1d4ed8'],jump4:['Jump x 4','#166534'],jump2:['Jump x 2','#be123c'],jump_mixed:['Jump x 8 / 4 / 2','#1e40af'],jump_mixed_short:['Jump x 4 / 2','#047857'],sella_inc:['↑ Resistenza in sella','#991b1b'],sella_dec:['↓ Resistenza in sella','#475569'],running_inc:['↑ Resistenza in running','#7e22ce'],running_dec:['↓ Resistenza in running','#6b21a8'],mantieni:['Mantieni','#78350f'],sella_mantieni:['Sella mantieni','#78350f']};
+const uid=()=>crypto.randomUUID();
+const clone=x=>JSON.parse(JSON.stringify(x));
+const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}};
+let project=read(KEY,{name:'',tracks:[],selected:null}),library=read(LIB,[]);
+let position=0,playing=false,lastTick=performance.now(),chosen=null,token=null,spotifySample=null,pollBusy=false,exported='';
+function status(s){$('status').textContent=s}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(project));localStorage.setItem(LIB,JSON.stringify(library));}catch(e){status('Memoria locale non disponibile: esporta il progetto.');}}
+function changed(){if($('exportProfile'))$('exportProfile').disabled=true;exported='';$('output').value='';$('copy').disabled=$('download').disabled=true;$('exportStatus').textContent='';persist();}
+function fmt(n){return formatSeconds(Math.round(Number(n)||0))}
+function time(s){if(!/^\d{1,2}[:.][0-5]\d$/.test(String(s).trim()))return null;return parseTimeToSeconds(String(s).trim())}
+function track(){return project.tracks.find(t=>t.id===project.selected)}
+function newTrack(t={}){return {id:uid(),title:t.title||'Nuovo brano',duration:t.duration||0,bpm:t.bpm||'',rpm:t.rpm||'',ratio:t.ratio||'0.5',spotifyId:t.spotifyId||'',sourceDuration:t.sourceDuration||0,cooldown:!!t.cooldown,markers:t.markers||[{id:uid(),t:0,phase:'sella'}],original:t.original||'',dirty:!!t.dirty,profile:Array.isArray(t.profile)?clone(t.profile):null,profileConfirmed:!!t.profileConfirmed}}
+function ordered(t){return [...t.markers].sort((a,b)=>a.t-b.t)}
+function segments(t){const ms=ordered(t);return ms.map((m,i)=>({start:m.t,end:ms[i+1]?.t??t.duration,type:m.phase})).filter(m=>m.end>m.start)}
+function merged(segs){const arr=[];for(const s of segs){const p=arr.at(-1);if(p&&p.type===s.type&&p.end===s.start)p.end=s.end;else arr.push({start:s.start,end:s.end,type:s.type})}return arr}
+const prefix={sella:'',ritmo:'Ritmo ',running:'R ',running_hard:'R+ ',speed_hard:'V+ ',jump8:'J x 8 ',jump4:'J x 4 ',jump2:'J x 2 ',jump_mixed:'J x 8 4 2 ',jump_mixed_short:'J x 4 2 ',sella_inc:'+',sella_dec:'-',running_inc:'R +',running_dec:'R -'};
+function validRPM(value){const n=Number(value);return Number.isInteger(n)&&n>=10&&n<=300?n:0}
+function derivedRPM(bpm,ratio){const b=Number(bpm),r=Number(ratio);return Number.isFinite(b)&&b>0&&(r===.5||r===1)?validRPM(Math.round(b*r)):0}
+function cadenceFor(t){return validRPM(t.rpm)||derivedRPM(t.bpm,t.ratio)}
+function encode(t){
+ t={...t,duration:Number(t.duration),rpm:cadenceFor(t)};
+ const missing=[];
+ if(typeof t.title!=='string'||!t.title.trim()||/[\r\n]/.test(t.title))missing.push('Titolo mancante o non valido');
+ if(!Number.isInteger(t.duration)||t.duration<1||t.duration>5999)missing.push('Durata non valida: '+(t.duration||'mancante')+' (usa mm:ss)');
+ if(!Number.isInteger(Number(t.rpm))||Number(t.rpm)<10||Number(t.rpm)>300)missing.push('RPM '+(t.rpm===''||t.rpm==null?'mancanti':('non validi: '+t.rpm))+' (10–300)');
+ if(missing.length)return {error:missing.join(' · '),fields:true};
+ const header=t.title.trim()+' '+fmt(t.duration).replace(':','.')+' '+t.rpm;
+ if(t.cooldown)return {text:header+'\nDefaticamento'};
+ if(t.original&&!t.dirty){const p=parseSamsungNotes(t.original);if(p.length===1)return {text:t.original};}
+ const ms=ordered(t);if(!ms.length||ms[0].t!==0||ms.some((m,i)=>!Number.isInteger(m.t)||m.t<0||m.t>=t.duration||(i>0&&m.t===ms[i-1].t)))return {error:'Marker fuori durata o sovrapposti.'};
+ const segs=segments(t);if(segs.some(s=>s.type==='unassigned'))return {error:'Assegna tutti i marker prima di esportare.'};
+ const out=[header];let i=0;
+ const tm=n=>fmt(n).replace(':','.');
+ while(i<segs.length){const v=segs[i];
+  if(v.type==='mantieni'||v.type==='sella_mantieni'){i++;continue;}
+  if(v.type.endsWith('_inc')||v.type.endsWith('_dec')){
+   const family=v.type.split('_')[0],parts=[];let j=i;
+   while(j<segs.length&&segs[j].type.startsWith(family+'_')&&/_(inc|dec)$/.test(segs[j].type)){const z=segs[j];parts.push((z.type.endsWith('_inc')?'+':'-')+tm(z.start));j++;}
+   out.push((family==='running'?'R ':'')+parts.join(' > ')+' > '+tm(segs[j-1].end));i=j;continue;
+  }
+  if(!(v.type in prefix))return {error:'Fase non supportata: '+v.type};
+  out.push(prefix[v.type]+tm(v.start)+' > '+tm(v.end));i++;
+ }
+ const raw=out.join('\n'),parsed=parseSamsungNotes(raw);
+ const actual=parsed[0]?.segments||[];
+ if(parsed.length!==1||JSON.stringify(merged(actual))!==JSON.stringify(merged(segs)))return {error:'Combinazione non riproducibile esattamente dal parser attuale. Controlla i marker (es. Mantieni in posizione intermedia).'};
+ return {text:raw};
+}
+function fromParsed(raw){return parseSamsungNotes(raw).map(p=>newTrack({title:p.title,duration:p.durationSec,rpm:p.bpm,cooldown:p.segments.every(s=>s.type==='lesson_cooldown'),markers:p.segments.map(s=>({id:uid(),t:s.start,phase:phaseDefs[s.type]?s.type:'sella'})),original:[p.title+' '+fmt(p.durationSec).replace(':','.')+' '+p.bpm,...p.rawEvents].join('\n')}));}
+function storeLibrary(t){const key=[t.spotifyId||t.title.trim().toLowerCase(),t.duration,t.rpm,JSON.stringify(ordered(t).map(m=>[m.t,m.phase])),t.original,JSON.stringify(t.profile||[]),!!t.profileConfirmed].join('|');if(!library.some(x=>x.key===key))library.push({key,track:clone(t)});persist();}
+function selectTrack(id){project.selected=id;position=0;playing=false;chosen=null;spotifySample=null;persist();render();}
+function render(){
+ $('lessonName').value=project.name||'';$('tracks').replaceChildren();project.tracks.forEach((t,i)=>{const row=document.createElement('div');row.className='track';const b=document.createElement('button');b.textContent=(i+1)+'. '+t.title+' · '+(t.duration?fmt(t.duration):'durata?')+' · '+(t.rpm||'?')+' RPM';if(t.id===project.selected)b.className='selected';b.onclick=()=>{selectTrack(t.id);studioPane("study")};row.append(b);
+ for(const [label,action] of [['↑',()=>reorder(i,-1)],['↓',()=>reorder(i,1)],['×',()=>{if(confirm('Rimuovere '+t.title+' dalla bozza?')){project.tracks=project.tracks.filter(x=>x.id!==t.id);if(project.selected===t.id)project.selected=project.tracks[0]?.id||null;changed();render()}}]]){const x=document.createElement('button');x.textContent=label;x.onclick=action;row.append(x)}$('tracks').append(row)});
+ $('libraryStatus').textContent=library.length+' versioni nella libreria personale';
+ drawProfile();const t=track();$('editor').hidden=!t;updateStudioHeader();if(!t)return;
+ $('title').value=t.title;$('duration').value=t.duration?fmt(t.duration):'';$('bpm').value=t.bpm;$('ratio').value=t.ratio;
+ const cadence=cadenceFor(t);
+ if(cadence&&!validRPM(t.rpm)){t.rpm=cadence;t.dirty=true;persist()}
+ $('rpm').value=cadence||'';updateCadenceStatus(t);$('durationNote').textContent=t.sourceDuration?'Durata da API: '+fmt(t.sourceDuration)+' · verifica la durata nella playlist Mixa.':'Durata da inserire o verificare sulla playlist Mixa.';
+ $('cooldown').textContent=t.cooldown?'Defaticamento ✓ (tocca per togliere)':'Segna defaticamento';
+ $('seek').max=Math.max(1,t.duration);$('markerSeek').max=Math.max(0,t.duration-1);position=Math.min(position,t.duration||0);drawMarkers();drawClock();
+}
+function reorder(i,d){const j=i+d;if(j<0||j>=project.tracks.length)return;[project.tracks[i],project.tracks[j]]=[project.tracks[j],project.tracks[i]];changed();render()}
+function drawMarkers(){const t=track();if(!t)return;const tl=$('timeline');tl.replaceChildren();const dur=t.duration||1;
+ for(const seg of segments(t)){const b=document.createElement('div');b.className='block';b.style.left=seg.start/dur*100+'%';b.style.width=(seg.end-seg.start)/dur*100+'%';b.style.background=phaseDefs[seg.type]?.[1]||'#475569';b.textContent=(phaseDefs[seg.type]?.[0]||seg.type)+' '+fmt(seg.end-seg.start);tl.append(b)}
+ $('markers').replaceChildren();for(const m of ordered(t)){const pin=document.createElement('div');pin.className='pin'+(m.id===chosen?' active':'');pin.style.left=m.t/dur*100+'%';const label=document.createElement('b');label.textContent=fmt(m.t);pin.append(label);tl.append(pin);const row=document.createElement('div');row.className='marker';const b=document.createElement('button');b.textContent=fmt(m.t);if(m.id===chosen)b.className='selected';b.onclick=()=>{chosen=m.id;drawMarkers()};const text=document.createElement('span');text.textContent=phaseDefs[m.phase]?.[0]||m.phase;row.append(b,text);$('markers').append(row)}
+ const head=document.createElement('div');head.id='head';tl.append(head);const m=t.markers.find(m=>m.id===chosen);$('markerEditor').hidden=!m;
+ if(m){$('markerTime').value=fmt(m.t);$('markerSeek').value=m.t;$('markerSeek').disabled=$('markerTime').disabled=$('deleteMarker').disabled=m.t===0;$('phase').value=m.phase;document.querySelectorAll('[data-move]').forEach(x=>x.disabled=m.t===0)}
+ layoutMarkerLabels();$('markerQuick').textContent=t.markers.length+' marker · '+t.markers.filter(m=>m.phase==='unassigned').length+' da assegnare';const v=encode(t);$('validation').textContent=t.title+' · '+fmt(t.duration)+' · '+(t.rpm||'?')+' RPM\n'+(v.error?'Da verificare: '+v.error:'Note compatibili con l’interprete attuale.');$('validation').className='notice '+(v.error?'warn':'ok');$('fixTrackFields').hidden=!v.fields;$('libraryFeedback').hidden=true;drawClock();
+}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')}
+function spotifyMatch(t,s){return !!(t&&s&&(t.spotifyId?t.spotifyId===s.id:norm(t.title)===norm(s.name)))}
+function clockPosition(){const t=track();if(!t)return 0;if($('clockMode').value==='spotify'){if(!spotifyMatch(t,spotifySample)||performance.now()-spotifySample.at>4000)return null;return Math.min(t.duration,Math.max(0,spotifySample.sec+(spotifySample.playing?(performance.now()-spotifySample.at)/1000:0)))}return Math.min(t.duration,position)}
+function drawClock(){const t=track();if(!t)return;const p=clockPosition(),live=$('clockMode').value==='spotify';$('time').textContent=p===null?'--:--':fmt(p);$('total').textContent='/ '+fmt(t.duration);$('seek').disabled=live;$('play').disabled=live;$('back5').disabled=live;$('forward5').disabled=live;$('mark').disabled=p===null||t.duration<1||t.cooldown;$('play').textContent=playing?'Pausa timer':'Avvia timer';$('seek').value=p??0;const head=$('head');if(head)head.style.left=((p??0)/(t.duration||1))*100+'%';$('clockStatus').textContent=live?(p===null?'Avvia in Spotify il brano selezionato. Posizione non disponibile o campione scaduto.':'Tempo Spotify (non ancora calibrato per il mix)'):'Timer manuale, non riproduce musica.';}
+function editTrack(fn){const t=track();if(!t)return;fn(t);t.dirty=true;changed();render();}
+function shiftMarker(n){const t=track(),m=t?.markers.find(m=>m.id===chosen);if(!m||m.t===0)return;const next=Math.max(1,Math.min(t.duration-1,Math.round(n)));if(t.markers.some(x=>x.id!==m.id&&x.t===next)){status('Esiste già un marker a questo tempo.');drawMarkers();return;}m.t=next;t.dirty=true;changed();drawMarkers();}
+function download(name,data,type){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function showLibrary(){const el=$('library');el.replaceChildren();for(const x of library){const t=x.track,b=document.createElement('button');b.className='full';b.style.marginTop='5px';b.textContent=t.title+' · '+fmt(t.duration)+' · '+t.rpm+' RPM';b.onclick=()=>{const current=track();if(current&&norm(current.title)===norm(t.title)&&current.duration===t.duration&&String(current.rpm)===String(t.rpm)&&confirm('Riutilizzare i marker nel brano selezionato?')){current.markers=clone(t.markers);current.original=t.original;current.dirty=t.dirty;current.cooldown=t.cooldown;current.profile=clone(t.profile||null);current.profileConfirmed=!!t.profileConfirmed;changed();render()}else{const item=newTrack(clone(t));project.tracks.push(item);changed();selectTrack(item.id)}};el.append(b)}if(!library.length)el.textContent='Nessun brano salvato.'}
+$('lessonName').onchange=e=>{project.name=e.target.value;changed()};
+$('addTrack').onclick=()=>{const t=newTrack();project.tracks.push(t);changed();selectTrack(t.id);$('editor').scrollIntoView({block:'start'})};
+$('title').onchange=e=>editTrack(t=>t.title=e.target.value.trim());
+$('duration').onchange=e=>{const n=time(e.target.value);if(!n){status('Durata non valida. Usa mm:ss.');render();return}if(track().markers.some(m=>m.t>=n)){status('Sposta o elimina prima i marker oltre la nuova durata.');render();return}editTrack(t=>t.duration=n)};
+function updateCadenceStatus(t){
+ const rpm=cadenceFor(t);
+ $('cadenceStatus').textContent=rpm?'Cadenza memorizzata: '+rpm+' RPM':'Cadenza non impostata. Inserisci i BPM effettivi del mix oppure direttamente gli RPM.';
+ $('cadenceStatus').className='notice '+(rpm?'ok':'warn');
+}
+function updateCadenceField(source){
+ const t=track();if(!t)return;
+ const bpm=$('bpm').value,ratio=$('ratio').value;
+ if(source==='bpm'||source==='ratio'){
+  t.bpm=bpm;t.ratio=ratio;t.rpm=derivedRPM(bpm,ratio)||'';
+  $('rpm').value=t.rpm;
+ }else if(source==='rpm'){t.rpm=validRPM($('rpm').value)||'';t.bpm=bpm;t.ratio=ratio}
+ else{
+  const v=validRPM($('rpm').value)||derivedRPM(bpm,ratio)||cadenceFor(t);
+  t.bpm=bpm||t.bpm;t.ratio=ratio;t.rpm=v||'';
+  $('rpm').value=t.rpm;
+ }
+ t.dirty=true;changed();updateCadenceStatus(t);drawMarkers();
+ const selected=project.tracks.findIndex(x=>x.id===t.id),btn=$('tracks').children[selected]?.firstElementChild;
+ if(btn)btn.textContent=(selected+1)+'. '+t.title+' · '+(t.duration?fmt(t.duration):'durata?')+' · '+(cadenceFor(t)||'?')+' RPM';
+}
+$('bpm').oninput=()=>updateCadenceField('bpm');
+$('ratio').onchange=()=>updateCadenceField('ratio');
+$('rpm').oninput=()=>updateCadenceField('rpm');
+$('confirmCadence').onclick=()=>updateCadenceField('confirm');
+$('clockMode').onchange=()=>{playing=false;drawClock();poll()};
+$('play').onclick=()=>{if(position>=track().duration)position=0;playing=!playing;lastTick=performance.now();drawClock()};
+function seek(n){if($('clockMode').value==='manual'&&track()){position=Math.max(0,Math.min(track().duration,n));drawClock()}}
+$('back5').onclick=()=>seek(position-5);$('forward5').onclick=()=>seek(position+5);$('seek').oninput=e=>seek(Number(e.target.value));$('timeline').onclick=e=>{const r=$('timeline').getBoundingClientRect();seek((e.clientX-r.left)/r.width*track().duration)};
+$('mark').onclick=()=>{const t=track(),p=clockPosition();if(!t||p===null||!t.duration||t.cooldown)return;const n=Math.max(0,Math.min(t.duration-1,Math.round(p-Math.max(0,Math.min(10,Number($('latency').value)||0)))));let m=t.markers.find(x=>x.t===n);if(!m){m={id:uid(),t:n,phase:'unassigned'};t.markers.push(m);t.dirty=true;changed()}chosen=m.id;drawMarkers()};
+for(const [v,[label]] of Object.entries(phaseDefs)){$('phase').add(new Option(label,v))}
+$('phase').onchange=e=>{const t=track(),m=t?.markers.find(x=>x.id===chosen);if(m){m.phase=e.target.value;t.dirty=true;changed();drawMarkers()}};
+$('markerTime').onchange=e=>{const n=time(e.target.value);if(n!==null)shiftMarker(n);else drawMarkers()};
+$('markerSeek').onchange=e=>shiftMarker(Number(e.target.value));
+document.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{const m=track()?.markers.find(x=>x.id===chosen);if(m)shiftMarker(m.t+Number(b.dataset.move))});
+$('deleteMarker').onclick=()=>{const t=track(),m=t?.markers.find(x=>x.id===chosen);if(m&&m.t>0){t.markers=t.markers.filter(x=>x.id!==chosen);chosen=null;t.dirty=true;changed();drawMarkers()}};
+$('cooldown').onclick=()=>editTrack(t=>t.cooldown=!t.cooldown);
+$('fixTrackFields').onclick=()=>{$('title').scrollIntoView({block:'center',behavior:'smooth'})};
+$('saveLibrary').onclick=()=>{
+ const t=track();if(!t)return;
+ const msg=$('libraryFeedback'),title=$('title').value.trim(),duration=time($('duration').value);
+ const bpm=$('bpm').value||t.bpm,ratio=$('ratio').value||t.ratio;
+ const rpm=validRPM($('rpm').value)||derivedRPM(bpm,ratio)||cadenceFor(t);
+ const candidate={...t,title,duration,bpm,ratio,rpm};
+ if(title!==t.title||duration!==Number(t.duration)||rpm!==Number(t.rpm))candidate.dirty=true;
+ const v=encode(candidate);
+ msg.hidden=false;
+ if(v.error){msg.textContent='V2.6 · Non salvato: '+v.error+'\nValori letti: '+(title||'—')+' · '+$('duration').value+' · '+$('rpm').value+' RPM';msg.className='notice warn';return}
+ Object.assign(t,candidate);changed();storeLibrary(t);render();
+ msg.hidden=false;msg.textContent='V2.6 · Salvato nella libreria: '+t.title+' · '+fmt(t.duration)+' · '+t.rpm+' RPM';msg.className='notice ok';status(msg.textContent)
+};
+$('libraryOpen').onclick=()=>{const el=$('library');el.hidden=!el.hidden;if(!el.hidden)showLibrary()};
+$('importText').onclick=()=>{const ts=fromParsed($('importNotes').value);if(!ts.length){status('Nessun brano riconosciuto.');return}if(project.tracks.length&&!confirm('Aggiungere '+ts.length+' brani alla bozza?'))return;project.tracks.push(...ts);changed();selectTrack(ts[0].id);status('Note importate. Gli originali rimangono invariati.')};
+$('backupFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const rows=JSON.parse(await f.text());if(!Array.isArray(rows))throw Error('Formato backup non riconosciuto');let count=0;for(const row of rows){if(typeof row.notes==='string')for(const t of fromParsed(row.notes)){storeLibrary(t);count++}}status(count+' brani letti dal backup; '+library.length+' versioni in libreria.');render()}catch(e){status(e.message)}};
+$('generate').onclick=()=>{const out=[],errors=[];for(const t of project.tracks){const v=encode(t);if(v.error)errors.push(t.title+': '+v.error);else out.push(v.text)}if(!project.tracks.length)errors.push('Aggiungi almeno un brano.');if(errors.length){$('exportStatus').textContent=errors.join('\n');return}exported=out.join('\n\n');$('output').value=exported;$('copy').disabled=$('download').disabled=false;$('exportProfile').disabled=!profileAllConfirmed();$('exportStatus').textContent=out.length+' brani verificati. Incolla in AllSpinning > Note / Scaletta.'};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(exported);status('Note copiate.')}catch(e){$('output').select();status('Seleziona e copia manualmente le note.')}};
+$('download').onclick=()=>download('allspinning-note.txt',exported,'text/plain;charset=utf-8');
+$('projectBackup').onclick=()=>download('allspinning-studio.json',JSON.stringify({version:1,project,library},null,2),'application/json');
+$('projectFile').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;const x=JSON.parse(await f.text());if(x.version!==1||!Array.isArray(x.project?.tracks)||!Array.isArray(x.library))throw Error('Backup Studio non valido');const valid=t=>t&&typeof t.title==='string'&&typeof t.id==='string'&&Array.isArray(t.markers)&&t.markers.every(m=>m&&typeof m.id==='string'&&Number.isInteger(m.t)&&m.phase in phaseDefs);if(!x.project.tracks.every(valid)||!x.library.every(v=>v&&typeof v.key==='string'&&valid(v.track)))throw Error('Dati non validi');if(!confirm('Sostituire la bozza Studio e unire le librerie?'))return;project=x.project;for(const v of x.library)if(!library.some(k=>k.key===v.key))library.push(v);changed();render()}catch(e){status(e.message)}};
+const redirect=new URL('studio.html',location.href).href;
+$('redirect').value=redirect;$('client').value=CLIENT_DEFAULT;
+const SESSION_KEY='allspinning_studio_v1:spotify_session';
+let spotifySession=null,authGeneration=0,refreshInFlight=null,playlistList=[],listBusy=false;
+function b64(a){return btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function readSpotifySession(){try{return JSON.parse(sessionStorage.getItem(SESSION_KEY)||'null')}catch(e){return null}}
+function storeSpotifySession(s){
+ spotifySession=s;token=s?.access||null;
+ try{if(s)sessionStorage.setItem(SESSION_KEY,JSON.stringify(s));else sessionStorage.removeItem(SESSION_KEY)}catch(e){}
+}
+function spotifyUI(state,message){
+ const connected=state==='connected',busy=state==='connecting';
+ $('spotifyBadge').textContent=connected?'● Spotify collegato':busy?'● Spotify · collegamento in corso':'● Spotify non collegato';
+ $('spotifyBadge').className='notice '+(connected?'ok':busy?'':'warn');
+ $('spotifySummary').textContent=connected?'Spotify · Collegato ✓':busy?'Spotify · Collegamento…':'Spotify · Non collegato';
+ $('spotifyStatus').textContent=message||(connected?'Spotify collegato in sola lettura.':busy?'Autorizzazione in corso…':'Non collegato');
+ $('spotifyStatus').className='notice '+(connected?'ok':busy?'':'warn');
+ $('login').textContent=connected?'✓ Spotify collegato':busy?'Collegamento…':'Collega Spotify';
+ $('login').disabled=connected||busy;
+ $('logout').hidden=!connected;
+ $('playlistChooser').hidden=!connected;
+ if(!connected){$('importPlaylist').disabled=true}
+}
+function clearSpotifySession(message){
+ authGeneration++;storeSpotifySession(null);refreshInFlight=null;spotifySample=null;playlistList=[];
+ $('playlistFilter').value='';$('playlistUrl').value='';renderPlaylistOptions();spotifyUI('off',message);
+}
+$('logout').onclick=()=>{clearSpotifySession('Spotify scollegato da Studio. Playlist e libreria conservate.');status('Spotify scollegato da Studio.')};
+$('login').onclick=async()=>{try{
+ if(token)return;
+ spotifyUI('connecting');persist();const client=$('client').value.trim(),verifier=b64(crypto.getRandomValues(new Uint8Array(48))),state=b64(crypto.getRandomValues(new Uint8Array(24)));
+ if(!client)throw Error('Client ID mancante');
+ const challenge=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
+ sessionStorage.setItem(AUTH,JSON.stringify({client,verifier,state}));
+ location.assign('https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:client,response_type:'code',redirect_uri:redirect,code_challenge_method:'S256',code_challenge:challenge,state,scope:'user-read-playback-state user-read-currently-playing playlist-read-private playlist-read-collaborative'}))
+}catch(e){spotifyUI('off',e.message)}};
+async function tokenRequest(params){
+ const res=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(params)});
+ const data=await res.json();if(!res.ok||!data.access_token){const e=Error(data.error_description||'Autorizzazione non riuscita');e.expired=res.status===400||res.status===401;throw e}return data
+}
+async function refreshSpotify(force=false){
+ if(!spotifySession)throw Error('Collega prima Spotify.');
+ if(!force&&token&&Date.now()<spotifySession.expires-30000)return token;
+ if(refreshInFlight)return refreshInFlight;
+ const old=spotifySession,generation=authGeneration;
+ if(!old.refresh){clearSpotifySession('Sessione scaduta: ricollega Spotify.');throw Error('Sessione scaduta.')}
+ const task=(async()=>{
+  try{
+   const data=await tokenRequest({client_id:old.client,grant_type:'refresh_token',refresh_token:old.refresh});
+   if(generation!==authGeneration)throw Error('Collegamento cambiato.');
+   storeSpotifySession({client:old.client,access:data.access_token,refresh:data.refresh_token||old.refresh,expires:Date.now()+1000*(Number(data.expires_in)||3600)});
+   return token;
+  }catch(e){if(generation===authGeneration&&e.expired)clearSpotifySession('Sessione scaduta: ricollega Spotify.');throw e}
+ })();
+ refreshInFlight=task;try{return await task}finally{if(refreshInFlight===task)refreshInFlight=null}
+}
+async function callback(){
+ const q=new URLSearchParams(location.search),hasCode=q.has('code')||q.has('error');
+ try{
+  if(hasCode){
+   history.replaceState({},'',location.pathname);$('spotifyPanel').open=true;spotifyUI('connecting');
+   const a=JSON.parse(sessionStorage.getItem(AUTH)||'null');sessionStorage.removeItem(AUTH);
+   if(!a||q.get('state')!==a.state)throw Error('Autorizzazione non valida. Riprova.');
+   if(q.has('error'))throw Error(q.get('error'));
+   const data=await tokenRequest({client_id:a.client,grant_type:'authorization_code',code:q.get('code'),redirect_uri:redirect,code_verifier:a.verifier});
+   storeSpotifySession({client:a.client,access:data.access_token,refresh:data.refresh_token||'',expires:Date.now()+1000*(Number(data.expires_in)||3600)});
+  }else{
+   const saved=readSpotifySession();
+   if(!saved||!saved.access||!saved.client||!Number.isFinite(saved.expires)){spotifyUI('off');return}
+   storeSpotifySession(saved);spotifyUI('connecting','Ripristino collegamento Spotify…');await refreshSpotify()
+  }
+  $('client').value=spotifySession.client;
+  spotifyUI('connected');$('spotifyPanel').open=true;
+  await loadMyPlaylists();poll()
+ }catch(e){if(spotifySession)clearSpotifySession(e.message);else spotifyUI('off',e.message)}
+}
+async function api(path){
+ const u=new URL(path,'https://api.spotify.com');
+ if(u.origin!=='https://api.spotify.com')throw Error('URL API non valido');
+ const generation=authGeneration;
+ let access=await refreshSpotify(),res=await fetch(u,{headers:{Authorization:'Bearer '+access}});
+ if(res.status===401&&generation===authGeneration){access=await refreshSpotify(true);res=await fetch(u,{headers:{Authorization:'Bearer '+access}})}
+ if(generation!==authGeneration)throw Error('Collegamento cambiato.');
+ if(res.status===204)return null;
+ if(!res.ok){if(res.status===401)clearSpotifySession('Sessione scaduta: ricollega Spotify.');throw Error('Spotify HTTP '+res.status)}
+ return res.json()
+}
+function renderPlaylistOptions(){
+ const sel=$('myPlaylist'),old=sel.value,query=norm($('playlistFilter').value);
+ const visible=playlistList.filter(p=>!query||norm(p.name).includes(query));
+ sel.replaceChildren(new Option('Seleziona una playlist',''));
+ for(const p of visible)sel.add(new Option(p.name+(Number.isInteger(p.total)?' · '+p.total+' brani':''),p.id));
+ if(visible.some(p=>p.id===old))sel.value=old;
+ $('importPlaylist').disabled=!token||!sel.value||importBusy;
+ $('playlistListStatus').textContent=listBusy?'Caricamento playlist…':visible.length+' di '+playlistList.length+' playlist';
+}
+$('playlistFilter').oninput=renderPlaylistOptions;
+$('myPlaylist').onchange=()=>{$('importPlaylist').disabled=!token||!$('myPlaylist').value||importBusy};
+async function loadMyPlaylists(){
+ if(!token||listBusy)return;
+ listBusy=true;const generation=authGeneration;$('refreshPlaylists').disabled=true;$('playlistListStatus').textContent='Caricamento playlist…';
+ try{
+  const result=[],seen=new Set();let next='/v1/me/playlists?limit=50',pages=0;
+  while(next&&pages++<40){
+   const data=await api(next);if(!Array.isArray(data?.items))throw Error('Elenco non disponibile');
+   for(const p of data.items)if(p&&typeof p.id==='string'&&typeof p.name==='string'&&!seen.has(p.id)){seen.add(p.id);result.push({id:p.id,name:p.name,total:p.items?.total??p.tracks?.total})}
+   next=data.next;
+  }
+  if(generation!==authGeneration)return;
+  playlistList=result;listBusy=false;renderPlaylistOptions();
+  if(next)$('playlistListStatus').textContent+=' · Elenco parziale, usa la ricerca per link se necessario.';
+ }catch(e){if(generation===authGeneration)$('playlistListStatus').textContent='Elenco non disponibile: '+e.message+'. Puoi ancora importare tramite link.'}
+ finally{listBusy=false;$('refreshPlaylists').disabled=false}
+}
+$('refreshPlaylists').onclick=loadMyPlaylists;
+const PREVIOUS_PLAYLIST_KEY='allspinning_studio_v1:previous_playlist';
+function updatePreviousPlaylistButton(){
+ $('restorePreviousPlaylist').hidden=!read(PREVIOUS_PLAYLIST_KEY,null);
+}
+function installPlaylistProject(next){
+ // Save the previous project and the replacement before changing the working state.
+ const previous=clone(project);
+ if(previous.tracks.length)localStorage.setItem(PREVIOUS_PLAYLIST_KEY,JSON.stringify(previous));
+ localStorage.setItem(KEY,JSON.stringify(next));
+ project=next;
+ pSelected=null;pAdding=false;pDrag=null;pHistory=[];pMode='single';pFrom=0;pTo=0;pZoom=1;
+ position=0;playing=false;chosen=null;spotifySample=null;
+ changed();render();updatePreviousPlaylistButton();
+}
+$('restorePreviousPlaylist').onclick=()=>{
+ const previous=read(PREVIOUS_PLAYLIST_KEY,null);
+ if(!previous||!Array.isArray(previous.tracks)||!previous.tracks.length)return;
+ if(!confirm('Ripristinare la playlist precedente ('+previous.tracks.length+' brani)? La playlist di lavoro attuale sarà conservata come copia precedente. La libreria rimane intatta.'))return;
+ try{installPlaylistProject(previous);status('Playlist precedente ripristinata.')}catch(e){status('Ripristino non riuscito: '+e.message)}
+};
+let importBusy=false;
+async function importChosenPlaylist(id,playlistName){
+ try{
+  if(importBusy)return;
+  if(!/^[A-Za-z0-9]+$/.test(id))throw Error('Seleziona una playlist valida.');
+  importBusy=true;$('importPlaylist').disabled=$('importLink').disabled=true;
+  const ts=[];let skipped=0,next='/v1/playlists/'+id+'/items?limit=50',pages=0;
+  while(next&&pages++<30){
+   let data;
+   try{data=await api(next)}catch(e){if(pages===1&&/HTTP 404/.test(e.message))data=await api('/v1/playlists/'+id+'/tracks?limit=50');else throw e}
+   if(!data||!Array.isArray(data.items))throw Error('Risposta playlist incompleta');
+   for(const row of data.items){
+    const t=row.item||row.track;
+    if(t?.type!=='track'||!t.name||!t.duration_ms){skipped++;continue}
+    ts.push(newTrack({title:t.name,duration:Math.round(t.duration_ms/1000),sourceDuration:Math.round(t.duration_ms/1000),spotifyId:t.id||''}))
+   }
+   next=data.next;
+  }
+  if(next)throw Error('Playlist troppo lunga: importazione annullata per evitare dati incompleti.');
+  if(!ts.length)throw Error('Nessun brano importabile. La playlist attuale non è stata modificata.');
+  const count=project.tracks.length;
+  const warning=skipped?' Attenzione: '+skipped+' elementi non importabili.':'';
+  if(count&&!confirm('Sostituire la playlist attuale ('+count+' brani) con la nuova ('+ts.length+' brani)?'+warning+'\n\nI marker e i profili della bozza precedente saranno conservati nella copia ripristinabile. La libreria personale non verrà cancellata.')){status('Importazione annullata. Playlist precedente invariata.');return}
+  if(!count&&skipped&&!confirm('Importare '+ts.length+' brani?'+warning))return;
+  installPlaylistProject({name:playlistName||$('lessonName').value.trim(),tracks:ts,selected:ts[0].id});
+  status('Nuova playlist: '+ts.length+' brani. '+(count?'Playlist precedente sostituita. ':'')+(skipped?skipped+' non disponibili. ':'')+'Verifica durata Mixa e BPM.');
+ }catch(e){status('Importazione: '+e.message+' · Playlist attuale conservata.')}
+ finally{importBusy=false;$('importLink').disabled=false;$('importPlaylist').disabled=!token||!$('myPlaylist').value}
+}
+$('importPlaylist').onclick=()=>{const p=playlistList.find(p=>p.id===$('myPlaylist').value);if(p)importChosenPlaylist(p.id,p.name)};
+$('importLink').onclick=()=>{const raw=$('playlistUrl').value.trim(),m=raw.match(/(?:playlist[/:])([A-Za-z0-9]+)(?:[?/#]|$)/);if(!m){status('Incolla un link playlist Spotify valido.');return}importChosenPlaylist(m[1],playlistList.find(p=>p.id===m[1])?.name||'')};
+async function poll(){if(!token||pollBusy||$('clockMode').value!=='spotify')return;pollBusy=true;try{const d=await api('/v1/me/player');spotifySample=d?.item&&Number.isFinite(d.progress_ms)?{id:d.item.id,name:d.item.name,sec:d.progress_ms/1000,at:performance.now(),playing:!!d.is_playing}:null}catch(e){spotifySample=null;if(token)$('clockStatus').textContent='Lettura riproduzione: '+e.message}finally{pollBusy=false;drawClock()}}
+setInterval(poll,1000);setInterval(()=>{const now=performance.now();if(playing&&$('clockMode').value==='manual'&&track()){position=Math.min(track().duration,position+(now-lastTick)/1000);if(position>=track().duration)playing=false}lastTick=now;drawClock()},100);
+
+/* Manual lesson profile: independent of the exercise parser, normalized song-local points. */
+const P_NS='http://www.w3.org/2000/svg';
+let pMode='single',pFrom=0,pTo=0,pZoom=1,pSelected=null,pAdding=false,pDrag=null,pHistory=[];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function workTracks(){return project.tracks.filter(t=>!t.cooldown&&Number.isFinite(t.duration)&&t.duration>0)}
+function profilePoints(t){
+ const raw=Array.isArray(t.profile)?t.profile:[];
+ const valid=raw.filter(p=>p&&typeof p.id==='string'&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=10).sort((a,b)=>a.x-b.x);
+ if(valid.length>=2&&valid[0].x===0&&valid.at(-1).x===1&&valid.every((p,i)=>!i||p.x>valid[i-1].x))return valid;
+ return [{id:'start',x:0,y:5},{id:'middle',x:.5,y:5},{id:'end',x:1,y:5}];
+}
+function profileEnsure(t){t.profile=profilePoints(t).map(p=>({...p}));return t.profile}
+function profileAllConfirmed(){const list=workTracks();return list.length>0&&list.every(t=>t.profileConfirmed)&&project.tracks.every(t=>t.cooldown||t.duration>0)}
+function pSnapshot(){pHistory.push(project.tracks.map(t=>({id:t.id,profile:clone(t.profile||null),confirmed:!!t.profileConfirmed})));if(pHistory.length>30)pHistory.shift()}
+function pSave(){persist();$('exportProfile').disabled=!exported||!profileAllConfirmed();drawProfile()}
+function pView(){
+ const all=workTracks(),index=all.findIndex(t=>t.id===project.selected);
+ if(pMode==='all')return all;
+ if(pMode==='range'){const a=clamp(pFrom,0,Math.max(0,all.length-1)),b=clamp(pTo,a,Math.max(a,all.length-1));return all.slice(a,b+1)}
+ return index>=0?[all[index]]:[];
+}
+function pBoundary(t,p,all){
+ const i=all.findIndex(x=>x.id===t.id);
+ if(p.x===0&&i>0){const prev=all[i-1],a=profilePoints(prev).at(-1);return prev.profileConfirmed||prev.profile?((t.profileConfirmed||t.profile)?(a.y+p.y)/2:a.y):p.y}
+ if(p.x===1&&i<all.length-1){const next=all[i+1],b=profilePoints(next)[0];return next.profileConfirmed||next.profile?((t.profileConfirmed||t.profile)?(b.y+p.y)/2:b.y):p.y}
+ return p.y
+}
+function pGeometry(list){
+ const all=workTracks(),offsets=new Map();let total=0;for(const t of all){offsets.set(t.id,total);total+=t.duration}
+ let elapsed=0;const bands=[],points=[];
+ for(const t of list){
+  const pp=profilePoints(t);
+  bands.push({t,start:elapsed,end:elapsed+t.duration,global:offsets.get(t.id)});
+  pp.forEach((p,i)=>{if(i===0&&points.length)return;points.push({t,p,x:elapsed+p.x*t.duration,y:pBoundary(t,p,all),global:offsets.get(t.id)+p.x*t.duration})});
+  elapsed+=t.duration;
+ }
+ return {bands,points,duration:elapsed,total,all};
+}
+function pEl(tag,attrs={},label){const e=document.createElementNS(P_NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));if(label!==undefined)e.textContent=label;return e}
+let pLayout=null;
+function drawProfile(){
+ const all=workTracks(),list=pView();$('profileRange').hidden=pMode!=='range';
+ for(const id of ['profileFrom','profileTo']){
+  const sel=$(id),value=id==='profileFrom'?pFrom:pTo;sel.replaceChildren();
+  all.forEach((t,i)=>sel.add(new Option((i+1)+'. '+t.title,String(i))));
+  sel.value=String(clamp(value,0,Math.max(0,all.length-1)));
+ }
+ document.querySelectorAll('[data-pmode]').forEach(b=>b.classList.toggle('selected',b.dataset.pmode===pMode));
+ $('profileEmpty').hidden=!!list.length;$('profileControls').hidden=!list.length;if(!list.length){pLayout=null;return}
+ const svg=$('profileSvg'),scroll=$('profileScroll'),width=Math.max(340,Math.round((scroll.clientWidth||340)*pZoom));
+ const left=34,right=width-12,top=15,bottom=157;
+ svg.setAttribute('viewBox','0 0 '+width+' 230');svg.style.width=width+'px';
+ const g=pGeometry(list),gx=t=>left+(right-left)*t/g.duration,gy=y=>bottom-(bottom-top)*y/10;
+ pLayout={...g,width,left,right,top,bottom,gx,gy};
+ svg.replaceChildren();
+ for(const b of g.bands){
+  const x=gx(b.start),w=gx(b.end)-x;
+  svg.append(pEl('rect',{x,y:top,width:w,height:bottom-top,fill:b.t.id===project.selected?'#123348':'#142033',opacity:'.55'}));
+  svg.append(pEl('line',{x1:x,x2:x,y1:top,y2:194,stroke:'#64748b','stroke-dasharray':'3 4'}));
+  svg.append(pEl('rect',{x:x+1,y:164,width:Math.max(0,w-2),height:30,rx:4,fill:b.t.id===project.selected?'#075985':'#253449'}));
+  const maxChars=Math.max(0,Math.floor(w/6.5)-1);
+  if(maxChars>=2){const label=b.t.title.length>maxChars?b.t.title.slice(0,maxChars-1)+'…':b.t.title;svg.append(pEl('text',{x:x+w/2,y:176,'text-anchor':'middle',fill:'#fff','font-size':11},label));if(w>34)svg.append(pEl('text',{x:x+w/2,y:188,'text-anchor':'middle',fill:'#cbd5e1','font-size':9},fmt(b.t.duration)))}
+ }
+ for(const level of [0,2.5,5,7.5,10]){const y=gy(level);svg.append(pEl('line',{x1:left,x2:right,y1:y,y2:y,stroke:'#475569','stroke-dasharray':'3 4'}));svg.append(pEl('text',{x:left-6,y:y+4,'text-anchor':'end',fill:'#a7b6c9','font-size':10},level))}
+ const pts=g.points;let d='';
+ pts.forEach((p,i)=>{const x=gx(p.x),y=gy(p.y);if(!i){d='M '+x+' '+y;return}const q=pts[i-1],qx=gx(q.x),qy=gy(q.y),dx=(x-qx)/3;d+=' C '+(qx+dx)+' '+qy+' '+(x-dx)+' '+y+' '+x+' '+y});
+ if(pts.length){
+  const defs=pEl('defs'),gradient=pEl('linearGradient',{id:'profileGradient',x1:'0%',x2:'0%',y1:'0%',y2:'100%'});gradient.append(pEl('stop',{offset:'0%','stop-color':'#38bdf8','stop-opacity':'.38'}),pEl('stop',{offset:'100%','stop-color':'#38bdf8','stop-opacity':'.06'}));defs.append(gradient);svg.append(defs);
+  svg.append(pEl('path',{d:d+' L '+right+' '+bottom+' L '+left+' '+bottom+' Z',fill:'url(#profileGradient)'}),pEl('path',{d,fill:'none',stroke:'#38bdf8','stroke-width':2.4,'stroke-linecap':'round'}));
+  for(const z of pts){const active=pSelected&&pSelected.track===z.t.id&&pSelected.point===z.p.id;const c=pEl('circle',{cx:gx(z.x),cy:gy(z.y),r:active?6:4.5,fill:active?'#facc15':'#f8fafc',stroke:'#38bdf8','stroke-width':1.5,'data-track':z.t.id,'data-point':z.p.id});svg.append(c)}
+ }
+ const first=g.bands[0].global,last=g.bands.at(-1).global+g.bands.at(-1).t.duration;
+ svg.append(pEl('text',{x:left,y:213,fill:'#a7b6c9','font-size':10},fmt(first)),pEl('text',{x:right,y:213,fill:'#a7b6c9','font-size':10,'text-anchor':'end'},fmt(last)));
+ if(g.duration>120)svg.append(pEl('text',{x:(left+right)/2,y:213,fill:'#a7b6c9','font-size':10,'text-anchor':'middle'},fmt(first+g.duration/2)));
+ const confirmed=all.filter(t=>t.profileConfirmed).length;$('profileProgress').textContent=confirmed+'/'+all.length+' profili confermati · '+fmt(g.total)+' di lavoro. '+(pAdding?'Tocca il grafico per aggiungere un punto.':'');
+ $('profileAdd').classList.toggle('selected',pAdding);$('profileUndo').disabled=!pHistory.length;
+ const z=pts.find(q=>pSelected&&q.t.id===pSelected.track&&q.p.id===pSelected.point);
+ $('profileInfo').textContent=z?z.t.title+' · Brano '+fmt(z.p.x*z.t.duration)+' · Lezione '+fmt(z.global)+' · '+z.y.toFixed(1)+'/10'+((z.p.x===0||z.p.x===1)?' · confine':''):'Tocca un punto per vedere brano, tempo e intensità.';
+ $('profileTime').value=z?fmt(z.p.x*z.t.duration):'';$('profileLevel').value=z?z.y.toFixed(1):'';
+ const fixed=!z||z.p.x===0||z.p.x===1;
+ for(const id of ['profileTime','profileEarlier','profileLater','profileDelete'])$(id).disabled=fixed;
+ for(const id of ['profileLevel','profileLower','profileHigher'])$(id).disabled=!z;
+}
+function pSelectedPoint(){const t=project.tracks.find(t=>t.id===pSelected?.track);return t?{t,p:profilePoints(t).find(p=>p.id===pSelected.point)}:null}
+function pSet(t,id,x,y){
+ const all=workTracks(),pp=profileEnsure(t),i=pp.findIndex(p=>p.id===id);if(i<0)return;
+ const p=pp[i],oldx=p.x,spacing=Math.min(.01,1/Math.max(1,t.duration));
+ if(oldx>0&&oldx<1){const min=pp[i-1].x+spacing,max=pp[i+1].x-spacing;if(min<=max)p.x=clamp(x,min,max)}
+ p.y=clamp(Math.round(y*10)/10,0,10);t.profileConfirmed=true;
+ const idx=all.findIndex(a=>a.id===t.id);
+ const neighbor=oldx===0?all[idx-1]:oldx===1?all[idx+1]:null;
+ if(neighbor){const q=profileEnsure(neighbor);(oldx===0?q.at(-1):q[0]).y=p.y;/* keep neighbor's prior confirmation status */}
+}
+function pChange(dx,dy,absTime=null,absLevel=null){
+ const z=pSelectedPoint();if(!z?.p)return;const {t,p}=z,level=pBoundary(t,p,workTracks());pSnapshot();pSet(t,p.id,absTime===null?p.x+dx/t.duration:absTime/t.duration,absLevel===null?level+dy:absLevel);pSave();
+}
+document.querySelectorAll('[data-pmode]').forEach(b=>b.onclick=()=>{pMode=b.dataset.pmode;pAdding=false;pZoom=1;if(pMode==='range'){pFrom=Math.max(0,workTracks().findIndex(t=>t.id===project.selected));pTo=Math.min(workTracks().length-1,pFrom+2)}drawProfile()});
+$('profileFrom').onchange=e=>{pFrom=Number(e.target.value);pTo=Math.max(pFrom,pTo);drawProfile()};
+$('profileTo').onchange=e=>{pTo=Number(e.target.value);pFrom=Math.min(pFrom,pTo);drawProfile()};
+$('profileZoomIn').onclick=()=>{pZoom=Math.min(8,pZoom*1.5);drawProfile()};
+$('profileZoomOut').onclick=()=>{pZoom=Math.max(1,pZoom/1.5);drawProfile()};
+$('profileFit').onclick=()=>{pZoom=1;drawProfile();$('profileScroll').scrollLeft=0};
+$('profileAdd').onclick=()=>{pAdding=!pAdding;drawProfile()};
+$('profileUndo').onclick=()=>{const h=pHistory.pop();if(!h)return;for(const v of h){const t=project.tracks.find(t=>t.id===v.id);if(t){t.profile=v.profile;t.profileConfirmed=v.confirmed}}pSelected=null;pSave()};
+$('profileDelete').onclick=()=>{const z=pSelectedPoint();if(!z?.p||z.p.x===0||z.p.x===1)return;pSnapshot();z.t.profile=profileEnsure(z.t).filter(p=>p.id!==z.p.id);z.t.profileConfirmed=true;pSelected=null;pSave()};
+$('profileEarlier').onclick=()=>pChange(-1,0);$('profileLater').onclick=()=>pChange(1,0);$('profileLower').onclick=()=>pChange(0,-.5);$('profileHigher').onclick=()=>pChange(0,.5);
+$('profileTime').onchange=e=>{const n=time(e.target.value);if(n!==null)pChange(0,0,n);else drawProfile()};
+$('profileLevel').onchange=e=>{if(e.target.value.trim()!==''&&Number.isFinite(Number(e.target.value)))pChange(0,0,null,Number(e.target.value));else drawProfile()};
+$('profileConfirm').onclick=()=>{pSnapshot();for(const t of pView()){profileEnsure(t);t.profileConfirmed=true}pSave();status('Profili visualizzati confermati.')};
+function pCoords(e){const svg=$('profileSvg'),r=svg.getBoundingClientRect(),g=pLayout;if(!g||!r.width||!r.height)return null;const px=(e.clientX-r.left)*g.width/r.width,py=(e.clientY-r.top)*230/r.height;return {px,py,sec:clamp((px-g.left)/(g.right-g.left)*g.duration,0,g.duration),level:clamp((g.bottom-py)/(g.bottom-g.top)*10,0,10)}}
+const pSvg=$('profileSvg');
+pSvg.addEventListener('pointerdown',e=>{
+ if(!pLayout||pDrag||e.button!==0)return;const c=pCoords(e);if(!c)return;
+ if(pAdding){
+  if(c.py<pLayout.top||c.py>pLayout.bottom||c.px<pLayout.left||c.px>pLayout.right)return;
+  const b=pLayout.bands.find(b=>c.sec>=b.start&&c.sec<b.end)||pLayout.bands.at(-1);const t=b.t,pp=profilePoints(t),x=clamp((c.sec-b.start)/t.duration,.001,.999);
+  if(pp.some(p=>Math.abs(p.x-x)<Math.min(.01,1/t.duration))){status('Punto troppo vicino: usa il punto esistente.');return}
+  pSnapshot();const id=uid();t.profile=[...profileEnsure(t),{id,x,y:Math.round(c.level*10)/10}].sort((a,b)=>a.x-b.x);t.profileConfirmed=true;pSelected={track:t.id,point:id};pAdding=false;pSave();return
+ }
+ const hit=pLayout.points.map(z=>({z,d:Math.hypot(pLayout.gx(z.x)-c.px,pLayout.gy(z.y)-c.py)})).sort((a,b)=>a.d-b.d)[0];
+ if(!hit||hit.d>23)return;
+ const z=hit.z;pSelected={track:z.t.id,point:z.p.id};pDrag={pointer:e.pointerId,track:z.t.id,point:z.p.id,startX:c.px,startY:c.py,pointX:z.x,pointY:z.y,changed:false};
+ pSvg.setPointerCapture(e.pointerId);drawProfile();e.preventDefault();
+});
+pSvg.addEventListener('pointermove',e=>{
+ if(!pDrag||pDrag.pointer!==e.pointerId||!pLayout)return;const c=pCoords(e);if(!c)return;
+ const t=project.tracks.find(t=>t.id===pDrag.track),b=pLayout.bands.find(b=>b.t.id===pDrag.track);if(!t||!b)return;
+ if(!pDrag.changed&&Math.hypot(c.px-pDrag.startX,c.py-pDrag.startY)<3)return;
+ if(!pDrag.changed){pSnapshot();pDrag.changed=true}
+ const sec=pDrag.pointX+(c.px-pDrag.startX)/(pLayout.right-pLayout.left)*pLayout.duration,y=pDrag.pointY-(c.py-pDrag.startY)/(pLayout.bottom-pLayout.top)*10;
+ pSet(t,pDrag.point,(sec-b.start)/t.duration,y);drawProfile();e.preventDefault()
+});
+function finishProfileDrag(e){if(!pDrag||pDrag.pointer!==e.pointerId)return;const changed=pDrag.changed;pDrag=null;if(changed)pSave();else drawProfile()}
+pSvg.addEventListener('pointerup',finishProfileDrag);pSvg.addEventListener('pointercancel',finishProfileDrag);pSvg.addEventListener('lostpointercapture',finishProfileDrag);
+$('exportProfile').onclick=()=>{if(!exported||!profileAllConfirmed())return;const tracks=workTracks(),g=pGeometry(tracks);const payload={schema:'allspinning.lesson-profile.v1',name:project.name,notes:exported,durationSec:g.total,tracks:tracks.map(t=>({title:t.title,durationSec:t.duration,rpm:Number(t.rpm),points:profilePoints(t).map(p=>({fraction:p.x,intensity:pBoundary(t,p,tracks)}))})),points:g.points.map(z=>({sec:z.x,intensity:z.y}))};download('allspinning-profilo-lezione.json',JSON.stringify(payload,null,2),'application/json')};
+window.addEventListener('resize',()=>{if(!pDrag)drawProfile()});
+
+let activePane='playlist';
+function updateStudioHeader(){
+ const t=track(),index=project.tracks.findIndex(x=>x.id===project.selected);
+ $('activeSong').textContent=t?(index+1)+'/'+project.tracks.length+' · '+t.title+' · '+fmt(t.duration)+' · '+(cadenceFor(t)||'?')+' RPM':'Nessun brano selezionato';
+ const sel=$('songSelect');sel.replaceChildren();project.tracks.forEach((v,i)=>sel.add(new Option((i+1)+'. '+v.title,v.id)));sel.value=t?.id||'';
+ $('songPrev').disabled=index<=0;$('songNext').disabled=index<0||index>=project.tracks.length-1;
+ $('songMetaSummary').textContent=t?'Durata e cadenza · '+fmt(t.duration)+' · '+(cadenceFor(t)||'?')+' RPM':'Durata e cadenza';
+}
+function studioPane(p,scroll=true){
+ if(p==='study'&&!track()){status('Seleziona prima un brano nella playlist.');p='playlist'}
+ activePane=p;const ids={playlist:'playlistPane',study:'editor',profile:'profileSection',export:'exportPane'};
+ for(const [key,id] of Object.entries(ids))$(id).classList.toggle('studioOff',key!==p);
+ document.querySelectorAll('[data-pane]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.pane===p)));
+ updateStudioHeader();
+ if(p==='study'){const t=track();$('songMeta').open=!t.duration||!cadenceFor(t);drawMarkers()}
+ if(p==='profile')drawProfile();
+ if(scroll)window.scrollTo({top:0,behavior:'instant'});
+}
+function layoutMarkerLabels(){
+ const tl=$('timeline'),width=tl.clientWidth;if(!width)return;
+ const pins=[...tl.querySelectorAll('.pin')],ends=[-100,-100,-100,-100],labelW=36;
+ for(const pin of pins){
+  const b=pin.firstElementChild,x=parseFloat(pin.style.left)*width/100;
+  const left=Math.max(0,Math.min(width-labelW,x+2));
+  let row=ends.findIndex(end=>left>=end+2);if(row<0){if(pin.classList.contains('active'))row=3;else{b.style.display='none';continue}}
+  ends[row]=left+labelW;b.style.display='';b.style.left=(left-x)+'px';b.style.top=(2+row*13)+'px';
+ }
+}
+document.querySelectorAll('[data-pane]').forEach(b=>b.onclick=()=>studioPane(b.dataset.pane));
+function moveSong(d){const i=project.tracks.findIndex(t=>t.id===project.selected),next=project.tracks[i+d];if(next){selectTrack(next.id);studioPane('study',false)}}
+$('songPrev').onclick=()=>moveSong(-1);$('songNext').onclick=()=>moveSong(1);
+$('songSelect').onchange=e=>{selectTrack(e.target.value);studioPane('study',false)};
+const addOriginal=$('addTrack').onclick;$('addTrack').onclick=()=>{addOriginal();studioPane('study')};
+window.addEventListener('resize',layoutMarkerLabels);
+render();updatePreviousPlaylistButton();studioPane('playlist',false);callback();
+
+</script></body></html>
