@@ -1,4 +1,4 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AllSpinning Studio V2.6</title><style>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AllSpinning Studio V2.6.1</title><style>
 *{box-sizing:border-box}body{margin:0;background:#080e19;color:#f1f5f9;font:15px system-ui,sans-serif}main{max-width:880px;margin:auto;padding:12px}h1{font-size:26px;margin:6px 0}h2{font-size:18px;margin:0 0 12px}p{line-height:1.45}small,.muted{color:#a7b6c9}section{background:#111c2c;border:1px solid #334155;border-radius:16px;padding:13px;margin:12px 0}button,input,select,textarea{font:inherit;color:inherit;background:#1e293b;border:1px solid #475569;border-radius:9px;padding:10px;min-width:0}button{cursor:pointer;font-weight:700}button:disabled{opacity:.45}button.primary{background:#0369a1;border-color:#0284c7}button.good{background:#166534}button.danger{background:#7f1d1d}input,select,textarea{width:100%}textarea{min-height:100px;resize:vertical;font-family:monospace}label{display:block;color:#b9c9dc;font-size:13px;margin:6px 0}label input,label select{display:block;margin-top:5px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.clock{font:800 36px ui-monospace,monospace;color:#38bdf8}.tag{color:#fbbf24;font-size:12px;font-weight:700}.track{display:flex;gap:6px;align-items:center;margin:5px 0}.track>button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}.selected{outline:2px solid #38bdf8}#timeline{position:relative;height:90px;touch-action:pan-y;background:#0b1220;border:1px solid #334155;border-radius:8px;margin:14px 0 4px;overflow:hidden}#timeline .block{position:absolute;top:44px;height:44px;display:grid;place-items:center;overflow:hidden;font-size:10px;font-weight:800;border-right:1px solid #94a3b8;text-align:center}#timeline .pin{position:absolute;top:0;bottom:0;width:2px;background:#a5b4fc;pointer-events:none}#timeline .pin b{position:absolute;top:2px;left:2px;font:10px monospace;color:#f8fafc;white-space:nowrap}#timeline .pin.active{background:#facc15;width:3px}#head{position:absolute;top:22px;bottom:0;width:2px;background:white;pointer-events:none;z-index:5}.marker{margin:6px 0;display:grid;grid-template-columns:80px 1fr;gap:6px;align-items:center}.notice{padding:9px;background:#0c1421;border-radius:8px;color:#cbd5e1;white-space:pre-wrap;overflow-wrap:anywhere}.warn{color:#fbbf24}.ok{color:#86efac}details summary{cursor:pointer;font-weight:700}details{margin:10px 0}input[type=range]{padding:0;accent-color:#38bdf8}a{color:#7dd3fc}.full{width:100%}[hidden]{display:none!important}
 #profileScroll{overflow-x:auto;background:#0b1220;border:1px solid #334155;border-radius:10px;margin:12px 0;overscroll-behavior-x:contain}#profileSvg{display:block;touch-action:none;user-select:none;min-width:100%;height:230px}#profileSvg text{pointer-events:none;font-family:system-ui,sans-serif}#profileSvg circle{cursor:grab}#profileSvg circle:active{cursor:grabbing}.profileModes button{flex:1 1 0;font-size:13px;padding:10px 5px}#profileInfo{min-height:44px}.profileHint{font-size:12px;color:#a7b6c9}.profileActions button{font-size:13px}.profileActions{margin:8px 0}
 /* Compact mobile workspace. No changes to exercise parser or profile geometry. */
@@ -16,7 +16,17 @@
 #markBar{position:sticky;bottom:0;background:#111c2c;padding:3px 0 6px;z-index:8}
 #markerQuick{font-size:13px}#profileSection h2{margin-bottom:6px}
 @media(max-width:600px){main{padding:8px}h1{font-size:21px}section{padding:10px;margin:8px 0}h2{font-size:16px;margin:0 0 8px}button,input,select{padding:9px;font-size:14px}label{margin:4px 0;font-size:12px}.row{gap:5px}.grid{gap:5px}.notice{padding:7px}.clock{font-size:32px}.track{gap:4px}.track>button:not(:first-child){padding:9px 7px}.profileHint{font-size:11px}}
-</style></head><body><main><span class="tag">STUDIO V2.6 · COLLAUDO INDIPENDENTE</span><h1>AllSpinning Studio</h1><small>Studia la musica, segna i cambi, genera le note. Archivio separato dall'app ufficiale.</small>
+/* Searchable Spotify playlist picker, scoped to Studio. */
+#playlistFilter{color:#fff;-webkit-text-fill-color:#fff;opacity:1;font-size:16px;background:#0b1525}
+#playlistFilter::placeholder{color:#a7b6c9;-webkit-text-fill-color:#a7b6c9;opacity:1}
+#playlistPicked{margin:8px 0;padding:11px 12px;border:1px solid #475569;border-radius:10px;background:#0b1525;color:#cbd5e1;overflow-wrap:anywhere;font-size:15px}
+#playlistPicked[data-picked=true]{border:2px solid #38bdf8;background:#075985;color:#fff;font-weight:800;-webkit-text-fill-color:#fff}
+#playlistResults{display:grid;gap:5px;max-height:250px;overflow:auto;overscroll-behavior:contain}
+#playlistResults button{width:100%;text-align:left;min-height:44px;background:#1e293b;color:#fff;-webkit-text-fill-color:#fff;font-weight:600;overflow-wrap:anywhere;white-space:normal}
+#playlistResults button[aria-pressed=true]{background:#075985;border:2px solid #38bdf8;font-weight:800}
+#playlistResults button:focus-visible,#playlistMore:focus-visible{outline:2px solid #fbbf24;outline-offset:-2px}
+#playlistMore{margin-top:5px;color:#f8fafc}
+</style></head><body><main><span class="tag">STUDIO V2.6.1 · COLLAUDO INDIPENDENTE</span><h1>AllSpinning Studio</h1><small>Studia la musica, segna i cambi, genera le note. Archivio separato dall'app ufficiale.</small>
 <nav id="studioNav" aria-label="Sezioni Studio"><button data-pane="playlist" aria-pressed="true">Playlist</button><button data-pane="study" aria-pressed="false">Marker</button><button data-pane="profile" aria-pressed="false">Grafico</button><button data-pane="export" aria-pressed="false">Esporta</button></nav><div id="activeSong"></div><div id="spotifyBadge" class="notice" role="status" style="font-size:13px;margin:3px 0">● Spotify non collegato</div><div id="status" class="notice" role="status"></div><section id="playlistPane" class="studioPane"><h2>1 · Playlist e brani</h2><label>Nome lezione<input id="lessonName" placeholder="All spinning 015"></label><details id="spotifyPanel" open><summary id="spotifySummary">Spotify · Non collegato</summary>
 <p id="spotifyStatus" class="notice" role="status">Non collegato</p>
 <button id="login" class="primary full" type="button">Collega Spotify</button>
@@ -24,8 +34,11 @@
 <div id="playlistChooser" hidden>
 <h2 style="margin-top:14px">Le mie playlist</h2>
 <button id="refreshPlaylists" class="full" type="button">Aggiorna elenco playlist</button>
-<label>Cerca playlist<input id="playlistFilter" type="search" placeholder="Es. All spinning"></label>
-<label>Scegli playlist<select id="myPlaylist"><option value="">Seleziona una playlist</option></select></label>
+<label>Cerca playlist<input id="playlistFilter" type="search" placeholder="Scrivi parte del nome…" autocomplete="off"></label>
+<input id="myPlaylist" type="hidden" value="">
+<div id="playlistPicked" role="status" aria-live="polite">Nessuna playlist selezionata</div>
+<div id="playlistResults" role="group" aria-label="Playlist trovate"></div>
+<button id="playlistMore" class="full" type="button" hidden>Mostra altre playlist</button>
 <p id="playlistListStatus" class="muted" role="status"></p>
 <button id="importPlaylist" class="primary full" disabled>Importa playlist selezionata</button>
 <details><summary>Oppure incolla un link Spotify</summary><label>Link della tua playlist<input id="playlistUrl" placeholder="https://open.spotify.com/playlist/..."></label><button id="importLink" class="full">Importa dal link</button></details>
@@ -437,7 +450,7 @@ function spotifyUI(state,message){
 }
 function clearSpotifySession(message){
  authGeneration++;storeSpotifySession(null);refreshInFlight=null;spotifySample=null;playlistList=[];
- $('playlistFilter').value='';$('playlistUrl').value='';renderPlaylistOptions();spotifyUI('off',message);
+ $('playlistFilter').value='';$('playlistUrl').value='';playlistLimit=PLAYLIST_PAGE_SIZE;renderPlaylistOptions();spotifyUI('off',message);
 }
 $('logout').onclick=()=>{clearSpotifySession('Spotify scollegato da Studio. Playlist e libreria conservate.');status('Spotify scollegato da Studio.')};
 $('login').onclick=async()=>{try{
@@ -499,17 +512,34 @@ async function api(path){
  if(!res.ok){if(res.status===401)clearSpotifySession('Sessione scaduta: ricollega Spotify.');throw Error('Spotify HTTP '+res.status)}
  return res.json()
 }
+const PLAYLIST_PAGE_SIZE=8;
+let playlistLimit=PLAYLIST_PAGE_SIZE;
+function playlistLabel(p){return p.name+(Number.isInteger(p.total)?' · '+p.total+' brani':'')}
 function renderPlaylistOptions(){
- const sel=$('myPlaylist'),old=sel.value,query=norm($('playlistFilter').value);
+ const sel=$('myPlaylist'),query=norm($('playlistFilter').value);
  const visible=playlistList.filter(p=>!query||norm(p.name).includes(query));
- sel.replaceChildren(new Option('Seleziona una playlist',''));
- for(const p of visible)sel.add(new Option(p.name+(Number.isInteger(p.total)?' · '+p.total+' brani':''),p.id));
- if(visible.some(p=>p.id===old))sel.value=old;
+ const selected=visible.find(p=>p.id===sel.value);
+ if(!selected)sel.value='';
+ const picked=$('playlistPicked');
+ picked.dataset.picked=String(!!selected);
+ picked.textContent=selected?'✓ '+playlistLabel(selected):'Nessuna playlist selezionata';
+ const results=$('playlistResults');
+ results.replaceChildren();
+ for(const p of visible.slice(0,playlistLimit)){
+  const b=document.createElement('button');b.type='button';
+  b.textContent=(p.id===sel.value?'✓ ':'')+playlistLabel(p);
+  b.setAttribute('aria-pressed',String(p.id===sel.value));
+  b.onclick=()=>{sel.value=p.id;renderPlaylistOptions();};
+  results.appendChild(b);
+ }
+ const more=$('playlistMore'),remaining=Math.max(0,visible.length-playlistLimit);
+ more.hidden=!remaining;
+ more.textContent='Mostra altre '+Math.min(PLAYLIST_PAGE_SIZE,remaining)+' playlist';
  $('importPlaylist').disabled=!token||!sel.value||importBusy;
- $('playlistListStatus').textContent=listBusy?'Caricamento playlist…':visible.length+' di '+playlistList.length+' playlist';
+ $('playlistListStatus').textContent=listBusy?'Caricamento playlist…':visible.length+' di '+playlistList.length+' playlist'+(visible.length?' · '+Math.min(visible.length,playlistLimit)+' mostrate':query?' · Nessun risultato':'');
 }
-$('playlistFilter').oninput=renderPlaylistOptions;
-$('myPlaylist').onchange=()=>{$('importPlaylist').disabled=!token||!$('myPlaylist').value||importBusy};
+$('playlistFilter').oninput=()=>{playlistLimit=PLAYLIST_PAGE_SIZE;renderPlaylistOptions();$('playlistResults').scrollTop=0};
+$('playlistMore').onclick=()=>{playlistLimit+=PLAYLIST_PAGE_SIZE;renderPlaylistOptions()};
 async function loadMyPlaylists(){
  if(!token||listBusy)return;
  listBusy=true;const generation=authGeneration;$('refreshPlaylists').disabled=true;$('playlistListStatus').textContent='Caricamento playlist…';
