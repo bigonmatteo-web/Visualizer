@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AllSpinning – Collaudo timer fluido</title>
+    <title>AllSpinning – Collaudo timer fluido V2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -235,7 +235,7 @@ body[data-device-layout="large"] #noteEditorChangeTimes .change-time {font-size:
     <!-- ===================================================================== -->
     <!-- MODALITÀ PREPARAZIONE E CONTROLLO                                     -->
     <!-- ===================================================================== -->
-    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;padding:5px;font-weight:800">COLLAUDO TIMER FLUIDO · archivio di prova separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;localStorage.setItem('timer_collaudo_allspinning_device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;localStorage.setItem('timer_collaudo_allspinning_graph_theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
+    <div id="prepModeContainer" class="flex-1 flex flex-col justify-between"><div style="background:#facc15;color:#111827;text-align:center;padding:5px;font-weight:800">COLLAUDO TIMER FLUIDO V2 · archivio di prova separato</div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="deviceLayout">Display</label><select id="deviceLayout" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.deviceLayout=this.value;localStorage.setItem('timer_collaudo_allspinning_device_layout',this.value)"><option value="phone">Telefono</option><option value="large">Tablet / PC</option></select></div><div style="padding:6px;display:flex;align-items:center;gap:8px;font-size:12px"><label for="previewTheme">Tema grafico</label><select id="previewTheme" style="background:#1e293b;color:white;padding:6px;border-radius:6px" onchange="document.body.dataset.previewTheme=this.value;localStorage.setItem('timer_collaudo_allspinning_graph_theme',this.value)"><option value="classic">Originale arancione</option><option value="ice">Ice blu</option><option value="lime">Lime verde</option></select></div>
         <!-- HEADER PRINCIPALE -->
         <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -2697,10 +2697,24 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
 
         /* ==================== MOTORE RIPRODUZIONE LOCALE ==================== */
         let spotifyClockCorrection = 0;
+        let spotifyClockErrors = [];
         let spotifyPollEpoch = 0, spotifyPollInFlight = null;
         function spotifySlew(error, dt) {
-            const step = Math.sign(error) * Math.min(Math.abs(error), dt * 0.12);
-            return step;
+            return Math.sign(error) * Math.min(Math.abs(error), dt * 0.02);
+        }
+        function spotifyResetClockCorrection() {
+            spotifyClockCorrection = 0;
+            spotifyClockErrors = [];
+        }
+        function spotifyObserveClockError(error) {
+            spotifyClockErrors.push(error);
+            if (spotifyClockErrors.length > 3) spotifyClockErrors.shift();
+            if (spotifyClockErrors.length < 3) return;
+            const ordered = spotifyClockErrors.slice().sort((a,b)=>a-b);
+            const median = ordered[1];
+            // Ignore sub-150 ms jitter; correct only persistent offsets.
+            const sameDirection = ordered.every(v=>Math.sign(v)===Math.sign(median) && Math.abs(v)>=0.15);
+            spotifyClockCorrection = sameDirection ? Math.sign(median)*Math.max(0,Math.abs(median)-0.10) : 0;
         }
         function animationLoop(timestamp) {
             if (!state.lastFrameTime) state.lastFrameTime = timestamp;
@@ -2852,7 +2866,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             previewCancelRecovery();
             setMode('spotify',true);
             if(state.currentTrackIndex!==idx){state.currentTrackIndex=idx;renderCurrentTrackStructure();}
-            state.trackElapsedSec=(d.progress_ms||0)/1000;state.isPlaying=true;state.lastFrameTime=performance.now();spotifyClockCorrection=0;previewLastSpotifySync=Date.now();
+            state.trackElapsedSec=(d.progress_ms||0)/1000;state.isPlaying=true;state.lastFrameTime=performance.now();spotifyResetClockCorrection();previewLastSpotifySync=Date.now();
             updatePlayButtonUI();updateDynamicPlayheadUI();syncVideoWithPlaybackState();startSpotifyPolling();
             showToast('Spotify riallineato');
           }catch(e){}finally{previewRecoveryBusy=false;}
@@ -3110,7 +3124,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
         function stopSpotifyPolling() {
             spotifyPollEpoch++;
             spotifyPollInFlight = null;
-            spotifyClockCorrection = 0;
+            spotifyResetClockCorrection();
             if (state.spotifyPollTimer) {
                 clearInterval(state.spotifyPollTimer);
                 state.spotifyPollTimer = null;
@@ -3183,7 +3197,7 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                 });
                 if (epoch !== spotifyPollEpoch || state.mode !== 'spotify') return;
                 if (res.status === 204) {
-                    spotifyClockCorrection = 0;
+                    spotifyResetClockCorrection();
                     document.getElementById('spotifyStatusSubtitle').textContent = 'Nessun dispositivo Spotify attivo. Avvia la riproduzione su Spotify!';
                     state.isPlaying = false;
                     updateDynamicPlayheadUI();
@@ -3228,14 +3242,16 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
                     if (changed || playing !== state.isPlaying || !playing || (rtt <= 1.5 && Math.abs(error) >= 1.5)) {
                         state.trackElapsedSec = target;
                         state.lastFrameTime = now;
-                        spotifyClockCorrection = 0;
+                        spotifyResetClockCorrection();
                     } else if (rtt <= 1.5) {
-                        spotifyClockCorrection = Math.abs(error) < 0.045 ? 0 : error;
+                        spotifyObserveClockError(error);
+                    } else {
+                        spotifyResetClockCorrection();
                     }
                     state.isPlaying = playing;
                     document.getElementById('spotifyStatusSubtitle').textContent = 'Sincronizzato con: "' + spotifyTitle + '"';
                 } else {
-                    spotifyClockCorrection = 0;
+                    spotifyResetClockCorrection();
                     state.isPlaying = false;
                     document.getElementById('spotifyStatusSubtitle').textContent = 'In riproduzione su Spotify: "' + spotifyTitle + '" (non presente nella nota)';
                 }
