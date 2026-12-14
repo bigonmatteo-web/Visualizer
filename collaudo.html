@@ -3040,6 +3040,19 @@ body[data-preview-theme="lime"] #fsCleanProfile stop:last-child {stop-color:#4d7
             if(!q.has('code')&&!q.has('error'))return false;
             const nonce=q.get('state')||'';
             history.replaceState({},document.title,location.pathname);
+            // Analyzer V0.3.1: dedicated PKCE return, independent of other apps.
+            if(/^allspinning_analyzer031_[A-Za-z0-9_-]{32}$/.test(nonce)){
+                const link=new URL('allspinning-analyzer://spotify');
+                link.searchParams.set('state',nonce);
+                if(q.has('code'))link.searchParams.set('code',q.get('code'));
+                if(q.has('error'))link.searchParams.set('error',q.get('error'));
+                const overlay=document.createElement('div');
+                overlay.style.cssText='position:fixed;inset:0;z-index:20000;background:#070a11;color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center';
+                const title=document.createElement('h2');title.textContent='AllSpinning Analyzer · Spotify';
+                const message=document.createElement('p');message.textContent='Torna ad Analyzer per completare il collegamento. Il codice non viene salvato in questa pagina.';
+                const a=document.createElement('a');a.href=link.href;a.textContent='Torna ad Analyzer';a.style.cssText='background:#15803d;color:white;font-weight:bold;padding:14px 20px;border-radius:12px';
+                overlay.append(title,message,a);document.body.appendChild(overlay);return true;
+            }
             // Isolated V35 Android return: only this distinct PKCE state format uses the deep link.
             if(/^(?:allspinning_native(?:35|36)|allspinning_studio3)_[a-f0-9]{48}$/.test(nonce)){
                 const official=nonce.startsWith('allspinning_native36_'),studio=nonce.startsWith('allspinning_studio3_');
