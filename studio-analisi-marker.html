@@ -1,0 +1,117 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; connect-src 'none';"><title>AllSpinning Studio · Laboratorio marker V0.1</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080e19;color:#f1f5f9;font:15px system-ui,sans-serif}main{max-width:780px;margin:auto;padding:14px}h1{font-size:25px;margin:6px 0}h2{font-size:18px;margin:0 0 12px}.tag{color:#facc15;font-size:12px;font-weight:800}.muted{color:#a7b6c9;font-size:13px}section{background:#111c2c;border:1px solid #334155;border-radius:14px;padding:13px;margin:12px 0}label{display:block;color:#cbd5e1;font-size:13px;margin:10px 0 5px}input,select,button{font:inherit;color:inherit;background:#1e293b;border:1px solid #475569;border-radius:9px;padding:10px;min-width:0}input,select,audio,canvas{width:100%}button{font-weight:700;cursor:pointer}button:disabled{opacity:.45}button.primary{background:#0369a1;border-color:#0284c7}button.good{background:#166534}.full{width:100%;margin:7px 0}.row{display:flex;gap:7px;flex-wrap:wrap}.row>*{flex:1}.marker{display:grid;grid-template-columns:94px minmax(0,1fr) 40px 40px;gap:5px;align-items:center;margin:6px 0}.marker span{font-size:12px;color:#cbd5e1}.marker button{padding:9px 5px}.notice{padding:9px;background:#0a1220;border-radius:8px;line-height:1.45}canvas{height:184px;border-radius:8px;display:block}.legend{font-size:12px;line-height:1.7}.legend b{white-space:nowrap}a{color:#7dd3fc}#compare div{font-variant-numeric:tabular-nums;font-size:13px;margin:3px 0}</style></head><body><main>
+<div class="tag">COLLAUDO SEPARATO V0.1 · AUDIO LOCALE</div><h1>AllSpinning Studio · Analisi marker</h1><p class="muted">Proposte di cambi musicali da assegnare. Nessuna modifica alle app installate, nessun accesso a Spotify, nessun caricamento dell'audio su Internet.</p>
+<section><h2>1 · Carica un brano</h2><label for="audioFile">File audio autorizzato (MP3, WAV, M4A, altri formati supportati dal browser)</label><input id="audioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg"><label for="sensitivity">Sensibilità</label><select id="sensitivity"><option value="low">Bassa · cambi più marcati</option><option value="medium" selected>Media · cambi principali</option><option value="high">Alta · variazioni più frequenti</option></select><button id="analyse" class="primary full" disabled>Analizza brano</button><div id="status" class="notice" role="status">Scegli un file audio locale.</div><audio id="player" controls preload="metadata"></audio></section>
+<section><h2>2 · Marker suggeriti</h2><canvas id="graph" aria-label="Grafico energia, bassi e marker"></canvas><div class="legend"><b style="color:#38bdf8">─ Intensità</b> · <b style="color:#fbbf24">─ Bassi</b> · <b>│ Suggeriti</b> · <b style="color:#f59e0b">│ Manuali</b> · <b style="color:#4ade80">│ Riproduzione</b></div><p class="muted">Tocca il grafico per spostare l'ascolto. Le linee sono stime, non marker già confermati.</p><div class="row"><button id="regenerate" disabled>Rigenera marker</button><button id="add" disabled>+ Marker al tempo attuale</button></div><p id="count"></p><div class="marker"><input value="00:00.0" disabled aria-label="Inizio fisso"><span>Da assegnare · inizio fisso</span></div><div id="rows"></div><button id="export" class="good full" disabled>Salva proposta JSON</button><p class="muted">File di collaudo separato; non importarlo ancora come lezione in Studio. Precisione dell'anteprima: 0,1 s; l'attuale Studio usa secondi interi.</p></section>
+<section><h2>3 · Confronto 017 / 018</h2><label for="reference">Carica uno o più backup / lezioni definitive Studio JSON</label><input id="reference" type="file" multiple accept=".json,application/json"><label for="refTrack">Brano di riferimento (seleziona lo stesso mix)</label><select id="refTrack"></select><label for="tolerance">Tolleranza di confronto</label><select id="tolerance"><option value="1">±1 secondo</option><option value="2" selected>±2 secondi</option><option value="4">±4 secondi</option></select><div id="compare"></div></section><p class="muted">Analisi sperimentale: variazioni di energia, distribuzione delle frequenze e attacchi spettrali. Non identifica con certezza le battute forti, le frasi o i drop. Verifica sempre ascoltando.</p></main><script>
+const SETTINGS={low:{gap:18,threshold:0.72},medium:{gap:12,threshold:0.53},high:{gap:8,threshold:0.38}};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function quantile(a,p){if(!a.length)return 0;const b=Array.from(a).sort((x,y)=>x-y);return b[Math.floor((b.length-1)*p)];}
+function fft(re,im){
+ const n=re.length;
+ for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){let v=re[i];re[i]=re[j];re[j]=v;v=im[i];im[i]=im[j];im[j]=v;}}
+ for(let size=2;size<=n;size*=2){const angle=-2*Math.PI/size,cr=Math.cos(angle),ci=Math.sin(angle);for(let i=0;i<n;i+=size){let wr=1,wi=0;for(let j=0;j<size/2;j++){const p=i+j,q=p+size/2,tr=wr*re[q]-wi*im[q],ti=wr*im[q]+wi*re[q];re[q]=re[p]-tr;im[q]=im[p]-ti;re[p]+=tr;im[p]+=ti;const r=wr*cr-wi*ci;wi=wr*ci+wi*cr;wr=r;}}}
+}
+async function extractFeatures(buffer,progress=()=>{}){
+ const rate=11025,n=2048,hop=1024,step=hop/rate,ratio=buffer.sampleRate/rate,len=Math.floor(buffer.length/ratio);
+ const channels=Array.from({length:Math.min(2,buffer.numberOfChannels)},(_,i)=>buffer.getChannelData(i));
+ const mono=new Float32Array(len);
+ for(let i=0;i<len;i++){const a=Math.floor(i*ratio),b=Math.max(a+1,Math.min(buffer.length,Math.floor((i+1)*ratio)));let sum=0;for(let j=a;j<b;j++)for(const c of channels)sum+=c[j];mono[i]=sum/((b-a)*channels.length);if(i%500000===0){progress(0.10*i/len);await new Promise(r=>setTimeout(r,0));}}
+ const frames=[],re=new Float64Array(n),im=new Float64Array(n),prev=new Float64Array(n/2),win=Float64Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(n-1)));
+ for(let offset=0;offset<len;offset+=hop){
+  let power=0;for(let j=0;j<n;j++){const v=mono[offset+j]||0;power+=v*v;re[j]=v*win[j];im[j]=0;}
+  fft(re,im);let low=0,mid=0,high=0,flux=0;
+  for(let k=1;k<n/2;k++){const hz=k*rate/n,p=(re[k]*re[k]+im[k]*im[k])/(n*n),mag=Math.sqrt(p);if(hz>=35&&hz<180)low+=p;else if(hz<2000&&hz>=180)mid+=p;else if(hz>=2000)high+=p;flux+=Math.max(0,mag-prev[k]);prev[k]=mag;}
+  const db=v=>10*Math.log10(Math.max(1e-10,v));
+  frames.push([db(power/n),db(low),db(mid),db(high),Math.log1p(flux*1000)]);
+  if(frames.length%128===0){progress(.1+.9*offset/len);await new Promise(r=>setTimeout(r,0));}
+ }
+ progress(1);return {frames,step,duration:buffer.duration};
+}
+function suggestMarkers(data,level='medium'){
+ const {frames,step,duration}=data,cfg=SETTINGS[level]||SETTINGS.medium,N=frames.length;
+ if(N<10||duration<12)return [];
+ const scales=[1.5,3.8].map(t=>Math.max(2,Math.round(t/step)));
+ const columns=Array.from({length:5},(_,k)=>frames.map(f=>f[k]));
+ const spans=columns.map((a,k)=>Math.max(k===4?.6:4,quantile(a,.9)-quantile(a,.1)));
+ const prefix=columns.map(a=>{const p=new Float64Array(N+1);for(let i=0;i<N;i++)p[i+1]=p[i]+a[i];return p});
+ const mean=(k,a,b)=>{a=clamp(a,0,N);b=clamp(b,0,N);return b>a?(prefix[k][b]-prefix[k][a])/(b-a):0};
+ const delta=(i,w)=>spans.map((s,k)=>(mean(k,i,i+w)-mean(k,i-w,i))/s);
+ const score=d=>Math.sqrt(d.reduce((s,v,k)=>s+[.26,.34,.15,.08,.17][k]*Math.min(3,Math.abs(v))**2,0));
+ const scores=new Float64Array(N),short=scales[0],long=scales[1];
+ for(let i=long;i<N-long;i++)scores[i]=Math.max(score(delta(i,short)),score(delta(i,long))*.92);
+ const noise=quantile(Array.from(scores).filter(x=>x>0),.5);
+ const threshold=Math.max(cfg.threshold,noise*(level==='high'?1.5:level==='low'?2.4:1.9));
+ const radius=Math.max(2,Math.round(.8/step)),candidates=[];
+ for(let i=long;i<N-long;i++){
+  if(scores[i]<threshold||i*step<4||duration-i*step<4)continue;
+  let peak=true;for(let j=Math.max(long,i-radius);j<=Math.min(N-long-1,i+radius);j++)if(scores[j]>scores[i]||(j<i&&scores[j]===scores[i])){peak=false;break;}if(!peak)continue;
+  let best=i,bestScore=-1;const w=Math.max(2,Math.round(.5/step));
+  for(let j=Math.max(w,i-radius);j<=Math.min(N-w-1,i+radius);j++){const v=score(delta(j,w));if(v>bestScore){bestScore=v;best=j;}}
+  const change=delta(best,short),bass=change[1],energy=change[0],rhythm=change[4];
+  const reason=Math.abs(bass)>=.28&&Math.abs(bass)>=Math.abs(energy)*.65?(bass>0?'Entrata / aumento dei bassi':'Riduzione dei bassi'):Math.abs(energy)>=.25?(energy>0?'Aumento intensità':'Calo intensità'):Math.abs(rhythm)>=.22?'Variazione ritmica':'Cambio di struttura sonora';
+  const time=clamp(Math.round((best*step+1024/11025)*10)/10,0,duration);
+  candidates.push({time,score:scores[i],reason});
+ }
+ candidates.sort((a,b)=>b.score-a.score);const selected=[];
+ for(const c of candidates)if(c.time>=4&&duration-c.time>=4&&selected.every(x=>Math.abs(x.time-c.time)>=cfg.gap))selected.push(c);
+ return selected.sort((a,b)=>a.time-b.time);
+}
+function compareMarkers(suggested,manual,tolerance=2){
+ const a=suggested.map(x=>typeof x==='number'?x:x.time).filter(x=>x>0).sort((a,b)=>a-b),b=manual.filter(x=>x>0).sort((a,b)=>a-b),n=a.length,m=b.length;
+ // Dynamic programming: maximize matched pairs, then minimize total distance.
+ const d=Array.from({length:n+1},()=>Array.from({length:m+1},()=>({count:0,cost:0,pairs:[]})));
+ const better=(x,y)=>x.count>y.count||(x.count===y.count&&x.cost<y.cost)?x:y;
+ for(let i=1;i<=n;i++)for(let j=1;j<=m;j++){let v=better(d[i-1][j],d[i][j-1]);const diff=Math.abs(a[i-1]-b[j-1]);if(diff<=tolerance){const p=d[i-1][j-1];v=better(v,{count:p.count+1,cost:p.cost+diff,pairs:[...p.pairs,{suggested:a[i-1],manual:b[j-1],difference:a[i-1]-b[j-1]}]});}d[i][j]=v;}
+ return {...d[n][m],suggested:n,manual:m};
+}
+function readReferences(json){
+ if(json?.version!==1||!Array.isArray(json.project?.tracks))throw Error('Scegli un backup Studio o una lezione definitiva Studio in formato JSON (versione 1).');
+ return json.project.tracks.filter(t=>!t.cooldown&&typeof t.title==='string'&&Number.isFinite(t.duration)&&t.duration>0&&Array.isArray(t.markers)).map((t,i)=>({title:t.title,duration:t.duration,lesson:json.project.name||'Lezione Studio',index:i,markers:[...new Set(t.markers.filter(m=>Number.isFinite(m.t)&&m.t>=0&&m.t<t.duration&&m.phase!=='unassigned').map(m=>m.t))].sort((a,b)=>a-b)}));
+}
+
+
+const $=id=>document.getElementById(id);
+let featureData=null,proposals=[],refs=[],audioUrl=null,busy=false,sourceName='',runId=0;
+const fmt=t=>{const s=Math.round(t*10)/10,m=Math.floor(s/60),r=(s-m*60).toFixed(1);return String(m).padStart(2,'0')+':'+r.padStart(4,'0')};
+const sec=t=>{const m=String(t).trim().match(/^(\d{1,2}):([0-5]\d)(?:[.,](\d))?$/);return m?Number(m[1])*60+Number(m[2])+Number(m[3]||0)/10:NaN;};
+const selectedRef=()=>refs[Number($('refTrack').value)]||null;
+function status(s){$('status').textContent=s;}
+function el(tag,txt){const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e;}
+function renderRefs(){const selected=$('refTrack').value;$('refTrack').replaceChildren(new Option('Nessun confronto','-1'));refs.forEach((r,i)=>$('refTrack').add(new Option(r.lesson+' · '+r.title+' · '+fmt(r.duration),String(i))));$('refTrack').value=Array.from($('refTrack').options).some(o=>o.value===selected)?selected:'-1';render();}
+function draw(){
+ const canvas=$('graph'),w=Math.max(280,canvas.clientWidth),h=184,dpr=Math.min(2,devicePixelRatio||1);canvas.width=w*dpr;canvas.height=h*dpr;const c=canvas.getContext('2d');c.scale(dpr,dpr);c.fillStyle='#0a1220';c.fillRect(0,0,w,h);
+ if(!featureData){c.fillStyle='#94a3b8';c.font='13px system-ui';c.fillText('Carica un audio locale per visualizzare l’analisi',12,40);return;}
+ const dur=featureData.duration,frames=featureData.frames,x=t=>8+(w-16)*t/dur;
+ const energy=frames.map(f=>f[0]),bass=frames.map(f=>f[1]),a=quantile(energy,.05),b=Math.max(a+8,quantile(energy,.95)),ba=quantile(bass,.05),bb=Math.max(ba+8,quantile(bass,.95));
+ for(let k=0;k<2;k++){c.beginPath();c.strokeStyle=k?'#fbbf24':'#38bdf8';c.lineWidth=1.4;for(let i=0;i<frames.length;i++){const v=k?clamp((bass[i]-ba)/(bb-ba),0,1):clamp((energy[i]-a)/(b-a),0,1);const xx=x(i*featureData.step),yy=112-v*87;if(i===0)c.moveTo(xx,yy);else c.lineTo(xx,yy);}c.stroke();}
+ const line=(t,color,y1,y2)=>{if(t<0||t>dur)return;c.beginPath();c.strokeStyle=color;c.lineWidth=1.4;c.moveTo(x(t),y1);c.lineTo(x(t),y2);c.stroke();};
+ const r=selectedRef();if(r)for(const t of r.markers)line(t,'#f59e0b',119,151);
+ for(const p of proposals)line(p.time,'#ffffff',15,115);
+ line($('player').currentTime||0,'#4ade80',12,153);
+ c.fillStyle='#cbd5e1';c.font='11px system-ui';c.fillText('00:00',8,174);c.textAlign='right';c.fillText(fmt(dur),w-8,174);
+}
+function render(){
+ $('count').textContent=proposals.length+' marker suggeriti / modificati, oltre all’inizio fisso 00:00.';
+ $('rows').replaceChildren();
+ for(const p of proposals){const row=el('div');row.className='marker';const input=el('input');input.value=fmt(p.time);input.setAttribute('aria-label','Tempo marker '+fmt(p.time));input.onchange=()=>{const t=sec(input.value);if(!Number.isFinite(t)||t<=0||t>=featureData.duration||proposals.some(q=>q!==p&&Math.abs(q.time-t)<.05)){status('Tempo non valido o già presente.');render();return;}p.time=t;sort();render();};const label=el('span',p.reason);const seek=el('button','▶');seek.title='Ascolta da questo marker';seek.onclick=()=>{$('player').currentTime=p.time;$('player').play().catch(()=>{});};const del=el('button','×');del.title='Elimina marker';del.onclick=()=>{proposals=proposals.filter(q=>q!==p);render();};row.append(input,label,seek,del);$('rows').append(row);}
+ const ref=selectedRef(),out=$('compare');out.replaceChildren();
+ if(ref&&featureData){const diff=featureData.duration-ref.duration;const warning=el('p',Math.abs(diff)>1?'Attenzione: durata audio e durata Studio differiscono di '+diff.toFixed(1)+' s. Il confronto non è affidabile se il mix è diverso.':'Durate compatibili: verifica comunque che si tratti dello stesso mix.');warning.className='muted';out.append(warning);
+ const s=compareMarkers(proposals,ref.markers,Number($('tolerance').value));out.append(el('strong',s.count+' / '+s.manual+' marker manuali ritrovati · '+s.suggested+' suggeriti'));out.append(el('p',s.count?'Scarto assoluto medio dei marker abbinati: '+(s.cost/s.count).toFixed(2)+' s.':'Nessuna corrispondenza entro la tolleranza.'));for(const p of s.pairs)out.append(el('div',fmt(p.manual)+' → '+fmt(p.suggested)+' ('+(p.difference>=0?'+':'')+p.difference.toFixed(1)+' s)'));
+ }else out.append(el('p','Facoltativo: carica il JSON della lezione 017 o 018 e scegli il brano corrispondente. I marker manuali sono soltanto letti.'));
+ $('export').disabled=!featureData||busy;$('add').disabled=!featureData||busy;$('analyse').disabled=busy||!$('audioFile').files.length;$('regenerate').disabled=!featureData||busy;draw();
+}
+function sort(){proposals.sort((a,b)=>a.time-b.time)}
+function regenerate(){if(!featureData)return;proposals=suggestMarkers(featureData,$('sensitivity').value);render();status('Analisi terminata. Ascolta e controlla i marker prima di usarli.');}
+$('audioFile').onchange=()=>{runId++;featureData=null;proposals=[];if(audioUrl){$('player').pause();URL.revokeObjectURL(audioUrl);audioUrl=null;}$('player').removeAttribute('src');const f=$('audioFile').files[0];sourceName=f?.name||'';if(f){audioUrl=URL.createObjectURL(f);$('player').src=audioUrl;status('File selezionato. Premi Analizza brano.');}else status('Scegli un file audio.');render();};
+$('analyse').onclick=async()=>{if(busy)return;const f=$('audioFile').files[0];if(!f)return;if(f.size>80*1024*1024){status('File troppo grande per questo prototipo (limite 80 MB).');return;}const id=++runId;busy=true;$('audioFile').disabled=true;render();let ctx;try{status('Decodifica del file audio…');const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Analisi audio non disponibile in questo browser.');ctx=new AC();const buffer=await ctx.decodeAudioData(await f.arrayBuffer());if(buffer.duration>900)throw Error('Per il collaudo usa un singolo brano di massimo 15 minuti.');const result=await extractFeatures(buffer,p=>{if(id===runId)status('Analisi audio locale: '+Math.round(p*100)+'%');});if(id!==runId)return;featureData=result;regenerate();}catch(e){if(id===runId)status('Analisi non riuscita: '+e.message);}finally{if(ctx)await ctx.close().catch(()=>{});busy=false;$('audioFile').disabled=false;render();}};
+$('regenerate').onclick=()=>{if(proposals.length&&!confirm('Rigenerare i suggerimenti? Le modifiche manuali di questa anteprima verranno sostituite.'))return;regenerate();};
+$('sensitivity').onchange=()=>{if(featureData)status('Premi Rigenera marker per applicare la sensibilità scelta.');};
+$('reference').onchange=async e=>{try{for(const f of e.target.files){const items=readReferences(JSON.parse(await f.text()));refs.push(...items);}renderRefs();status(refs.length+' brani di riferimento caricati in sola lettura.');}catch(err){status(err.message);}finally{e.target.value='';}};
+$('refTrack').onchange=render;$('tolerance').onchange=render;
+$('add').onclick=()=>{const t=Math.round($('player').currentTime*10)/10;if(!featureData||t<=0||t>=featureData.duration||proposals.some(p=>Math.abs(p.time-t)<.05)){status('Sposta il lettore in un punto valido senza marker.');return;}proposals.push({time:t,reason:'Aggiunto manualmente'});sort();render();};
+$('player').ontimeupdate=draw;window.addEventListener('resize',draw);
+$('graph').onclick=e=>{if(featureData){const r=e.currentTarget.getBoundingClientRect();$('player').currentTime=clamp((e.clientX-r.left-8)/(r.width-16),0,1)*featureData.duration;}};
+$('export').onclick=()=>{if(!featureData)return;const r=selectedRef();const data={version:1,type:'allspinning-audio-marker-proposal',title:r?.title||sourceName,sourceFile:sourceName,duration:featureData.duration,referenceLesson:r?.lesson||null,sensitivity:$('sensitivity').value,markers:[{t:0,phase:'unassigned'},...proposals.map(p=>({t:p.time,phase:'unassigned',reason:p.reason}))]};const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='Marker suggeriti - '+(r?.title||sourceName).replace(/[\\/:*?"<>|]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);status('Proposta esportata. Non è ancora un file importabile direttamente in Studio.');};
+renderRefs();
+</script></body></html>
